@@ -1,0 +1,110 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-128
+features:
+- pacs
+- migrant
+expected_codes:
+- migrant_heir
+- pacs_dues_nominee
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-ka-128
+  record:
+    state: KA
+    owners:
+    - ಬಸವರಾಜ ವೆಂಕಟೇಶ
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: ಬಸವರಾಜ
+      to_name: ಬಸವರಾಜ ವೆಂಕಟೇಶ
+      note: null
+    listed_heirs:
+    - ಗೌರಮ್ಮ ವೆಂಕಟೇಶ
+    - ವೆಂಕಟೇಶ ನಾಗರಾಜ
+    - ವೆಂಕಟೇಶ ಮಲ್ಲೇಶ
+    - ವೆಂಕಟೇಶ ಸಿದ್ದಪ್ಪ
+    - ಲಕ್ಷ್ಮಮ್ಮ ಮಂಜುನಾಥ
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: true
+    pacs_nominee: ವೆಂಕಟೇಶ ನಾಗರಾಜ
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Basavaraj Venkatesh
+      gender: M
+      death_date: '2020-12-23'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 4
+      birth_year: null
+    members:
+    - id: W
+      name: Gouramma Venkatesh
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: S1
+      name: Venkatesh Nagaraj
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: true
+      residence: Hyderabad
+      birth_year: null
+    - id: S2
+      name: Venkatesh Mallesh
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: S3
+      name: Venkatesh Siddappa
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: Dg1
+      name: Lakshmamma Manjunath
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null

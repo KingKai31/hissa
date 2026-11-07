@@ -1,0 +1,159 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-mh-115
+features:
+- multigen
+expected_codes:
+- multi_generation
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-mh-115
+  record:
+    state: MH
+    owners:
+    - संजय विजय पवार
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: विजय पवार
+      to_name: संजय विजय पवार
+      note: null
+    listed_heirs:
+    - मंगल संजय पवार
+    - महेश संजय पवार
+    - गणेश संजय पवार
+    - शोभा सुरेश देशमुख
+    - सुनीता रमेश कुलकर्णी
+    - सुनंदा विठ्ठल पवार
+    - अनिल विठ्ठल पवार
+    - वंदना विठ्ठल पवार
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Sanjay Vijay Pawar
+      gender: M
+      death_date: '2021-05-12'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 5
+      birth_year: null
+    members:
+    - id: W
+      name: Mangal Sanjay Pawar
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S2
+      name: Mahesh Sanjay Pawar
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S3
+      name: Ganesh Sanjay Pawar
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: Dg1
+      name: Shobha Suresh Deshmukh
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: Dg2
+      name: Sunita Ramesh Kulkarni
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Pandhare
+      birth_year: null
+    - id: S1
+      name: Vitthal Sanjay Pawar
+      relation: son
+      gender: M
+      alive: false
+      death_date: '2006-04-08'
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: null
+      birth_year: null
+    - id: W1
+      name: Sunanda Vitthal Pawar
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: S1
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: G1
+      name: Anil Vitthal Pawar
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: G2
+      name: Vandana Vitthal Pawar
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null

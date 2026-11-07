@@ -1,0 +1,98 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-133
+features:
+- unlisted_daughter
+- name_mismatch
+- migrant
+expected_codes:
+- migrant_heir
+- daughter_not_listed
+- name_mismatch
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-ka-133
+  record:
+    state: KA
+    owners:
+    - ಸಿದ್ದಪ್ಪ
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: ಮಲ್ಲೇಶ
+      to_name: ಸಿದ್ದಪ್ಪ
+      note: null
+    listed_heirs:
+    - ಲಕ್ಷ್ಮಮ್ಮ ಸಿದ್ದಪ್ಪ
+    - ಸಿದ್ದಪ್ಪ ಪ್ರಕಾಶ
+    - ಸಿದ್ದಪ್ಪ ರಾಮೇಗೌಡ
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Mallesh Siddappa
+      gender: M
+      death_date: '2022-04-15'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 3
+      birth_year: null
+    members:
+    - id: W
+      name: Lakshmamma Siddappa
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: S1
+      name: Siddappa Prakash
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: true
+      residence: Mumbai
+      birth_year: null
+    - id: S2
+      name: Siddappa Ramegouda
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: Dg1
+      name: Rathnamma Nagaraj
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null

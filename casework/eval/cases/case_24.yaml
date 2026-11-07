@@ -1,0 +1,95 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-124
+features:
+- will
+expected_codes:
+- objection_risk
+expected_route: DLSA
+human_codes: null
+input:
+  id: syn-ka-124
+  record:
+    state: KA
+    owners:
+    - ವೆಂಕಟೇಶ ನಾಗರಾಜ
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: ವೆಂಕಟೇಶ
+      to_name: ವೆಂಕಟೇಶ ನಾಗರಾಜ
+      note: null
+    listed_heirs:
+    - ಕವಿತ ನಾಗರಾಜ
+    - ನಾಗರಾಜ ಮಂಜುನಾಥ
+    - ನಾಗರಾಜ ಶಿವಕುಮಾರ್
+    - ಶಾರದ ಮಲ್ಲೇಶ
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: false
+    dispute: false
+    will_exists: true
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Venkatesh Nagaraj
+      gender: M
+      death_date: '2012-12-24'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 3
+      birth_year: null
+    members:
+    - id: W
+      name: Kavitha Nagaraj
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: S1
+      name: Nagaraj Manjunath
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: S2
+      name: Nagaraj Shivakumar
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: Dg1
+      name: Sharada Mallesh
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null

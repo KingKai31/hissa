@@ -1,0 +1,13 @@
+[project]
+name = "hissa-case"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2", "pyyaml", "pytest"]
+
+[tool.uv]
+package = false
+
+# hissa_rules is imported read-only from ../rules (it is package=false there, so a path source cannot install it).
+[tool.pytest.ini_options]
+pythonpath = [".", "../rules"]
+testpaths = ["tests"]

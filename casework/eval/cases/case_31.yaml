@@ -1,0 +1,123 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-mh-131
+features:
+- dispute
+- migrant
+expected_codes:
+- migrant_heir
+- objection_risk
+expected_route: DLSA
+human_codes: null
+input:
+  id: syn-mh-131
+  record:
+    state: MH
+    owners:
+    - सुरेश विठ्ठल पाटील
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: विठ्ठल पाटील
+      to_name: सुरेश विठ्ठल पाटील
+      note: null
+    listed_heirs:
+    - सुनीता सुरेश पाटील
+    - प्रकाश सुरेश पाटील
+    - अनिल सुरेश पाटील
+    - महेश सुरेश पाटील
+    - अनिता विजय जाधव
+    - रेखा संजय मोरे
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: false
+    dispute: true
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: सुरेश विठ्ठल पाटील
+      gender: M
+      death_date: '2009-09-27'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 5
+      birth_year: null
+    members:
+    - id: W
+      name: सुनीता सुरेश पाटील
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: S1
+      name: प्रकाश सुरेश पाटील
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: true
+      residence: Pune
+      birth_year: null
+    - id: S2
+      name: अनिल सुरेश पाटील
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: S3
+      name: महेश सुरेश पाटील
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: Dg1
+      name: अनिता विजय जाधव
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Wadgaon
+      birth_year: null
+    - id: Dg2
+      name: रेखा संजय मोरे
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null

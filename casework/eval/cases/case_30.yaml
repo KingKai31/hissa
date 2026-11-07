@@ -1,0 +1,110 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-130
+features:
+- tenure
+- pacs
+expected_codes:
+- tenure_flag
+- pacs_dues_nominee
+expected_route: DLSA
+human_codes: null
+input:
+  id: syn-ka-130
+  record:
+    state: KA
+    owners:
+    - ರಾಮೇಗೌಡ ಶಿವಕುಮಾರ್
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: ರಾಮೇಗೌಡ
+      to_name: ರಾಮೇಗೌಡ ಶಿವಕುಮಾರ್
+      note: null
+    listed_heirs:
+    - ಶಾಂತ ಶಿವಕುಮಾರ್
+    - ಶಿವಕುಮಾರ್ ನಾಗರಾಜ
+    - ಶಿವಕುಮಾರ್ ಬಸವರಾಜ
+    - ಜಯಮ್ಮ ವೆಂಕಟೇಶ
+    - ರತ್ನಮ್ಮ ಸಿದ್ದಪ್ಪ
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: true
+    tenure_note: Granted land (PTCL Act)
+    pacs_dues: true
+    pacs_nominee: ಶಿವಕುಮಾರ್ ನಾಗರಾಜ
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: ರಾಮೇಗೌಡ ಶಿವಕುಮಾರ್
+      gender: M
+      death_date: '2021-08-02'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 4
+      birth_year: null
+    members:
+    - id: W
+      name: ಶಾಂತ ಶಿವಕುಮಾರ್
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: S1
+      name: ಶಿವಕುಮಾರ್ ನಾಗರಾಜ
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: S2
+      name: ಶಿವಕುಮಾರ್ ಬಸವರಾಜ
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: Dg1
+      name: ಜಯಮ್ಮ ವೆಂಕಟೇಶ
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: Dg2
+      name: ರತ್ನಮ್ಮ ಸಿದ್ದಪ್ಪ
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Hosahalli
+      birth_year: null

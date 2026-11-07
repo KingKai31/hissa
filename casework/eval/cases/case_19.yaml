@@ -1,0 +1,108 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-mh-119
+features:
+- pacs
+expected_codes:
+- pacs_dues_nominee
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-mh-119
+  record:
+    state: MH
+    owners:
+    - संजय प्रकाश गायकवाड
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: प्रकाश गायकवाड
+      to_name: संजय प्रकाश गायकवाड
+      note: null
+    listed_heirs:
+    - मंगल संजय गायकवाड
+    - सुरेश संजय गायकवाड
+    - रमेश संजय गायकवाड
+    - महेश संजय गायकवाड
+    - सुनंदा विजय पवार
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: true
+    pacs_nominee: सुरेश संजय गायकवाड
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Sanjay Prakash Gaikwad
+      gender: M
+      death_date: '2013-10-09'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 4
+      birth_year: null
+    members:
+    - id: W
+      name: Mangal Sanjay Gaikwad
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: S1
+      name: Suresh Sanjay Gaikwad
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: S2
+      name: Ramesh Sanjay Gaikwad
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: S3
+      name: Mahesh Sanjay Gaikwad
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: Dg1
+      name: Sunanda Vijay Pawar
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Wadgaon
+      birth_year: null

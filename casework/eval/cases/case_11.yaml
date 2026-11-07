@@ -1,0 +1,113 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-mh-111
+features:
+- objection
+expected_codes:
+- objection_risk
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-mh-111
+  record:
+    state: MH
+    owners:
+    - Ramesh Ganesh Pawar
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: Ganesh Pawar
+      to_name: Ramesh Ganesh Pawar
+      note: null
+    - date: '2015-03-09'
+      kind: objection
+      from_name: null
+      to_name: null
+      note: objection lodged by neighbouring holder
+    listed_heirs:
+    - Shobha Ramesh Pawar
+    - Vitthal Ramesh Pawar
+    - Vijay Ramesh Pawar
+    - Mahesh Ramesh Pawar
+    - Sunanda Suresh Deshmukh
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: true
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Ramesh Ganesh Pawar
+      gender: M
+      death_date: '2014-12-01'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 4
+      birth_year: null
+    members:
+    - id: W
+      name: Shobha Ramesh Pawar
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Wadgaon
+      birth_year: null
+    - id: S1
+      name: Vitthal Ramesh Pawar
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Wadgaon
+      birth_year: null
+    - id: S2
+      name: Vijay Ramesh Pawar
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Wadgaon
+      birth_year: null
+    - id: S3
+      name: Mahesh Ramesh Pawar
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Wadgaon
+      birth_year: null
+    - id: Dg1
+      name: Sunanda Suresh Deshmukh
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
