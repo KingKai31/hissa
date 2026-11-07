@@ -7,7 +7,7 @@ from app.statemachine import (
     EXITS, FORWARD, TERMINAL, Facts, GuardFailed, InvalidTransition, State, check_transition,
 )
 
-FULL = Facts(True, 1, 2, 2, 2, True)
+FULL = Facts(True, 1, 2, 2, 2, True, 2)
 PAYLOAD = {"certificate_ref": "C-1", "reason": "x"}
 
 
@@ -47,7 +47,9 @@ GUARD_CASES = [
     (State.DRAFT, State.INTAKE, Facts(False, 1, 2, 2, 2, True), {}),
     (State.INTAKE, State.HEIR_GRAPH, Facts(True, 0, 2, 2, 2, True), {}),
     (State.HEIR_GRAPH, State.REACH, Facts(True, 1, 0, 0, 0, True), {}),
-    (State.REACH, State.SAMVAD, Facts(True, 1, 2, 0, 0, True), {}),
+    (State.REACH, State.SAMVAD, Facts(True, 1, 2, 0, 0, True, 0), {}),
+    (State.REACH, State.SAMVAD, Facts(True, 1, 2, 2, 2, True, 1), {}),  # one heir un-noticed
+    (State.REACH, State.SAMVAD, Facts(True, 1, 0, 0, 0, True, 0), {}),  # no heirs
     (State.SAMVAD, State.PACKET_READY, Facts(True, 1, 2, 2, 1, True), {}),  # one heir unresolved
     (State.SAMVAD, State.PACKET_READY, Facts(True, 1, 0, 0, 0, True), {}),  # no heirs
     (State.PACKET_READY, State.HANDED_OVER, Facts(True, 1, 2, 2, 2, False), {}),
@@ -66,7 +68,7 @@ def test_guard_blocks(cur, to, facts, payload):
 
 facts_st = st.builds(
     Facts, st.booleans(), st.integers(0, 3), st.integers(0, 4), st.integers(0, 4),
-    st.integers(0, 4), st.booleans(),
+    st.integers(0, 4), st.booleans(), st.integers(0, 4),
 )
 
 
@@ -76,5 +78,7 @@ def test_property_never_escapes_graph(cur, to, facts, payload):
     if ok(cur, to, facts, payload):
         assert cur not in TERMINAL
         assert FORWARD.get(cur) == to or to in EXITS
+        if to == State.SAMVAD:
+            assert facts.heir_count >= 1 and facts.heirs_noticed == facts.heir_count
         if to == State.PACKET_READY:
             assert facts.heir_count >= 1 and facts.heirs_resolved == facts.heir_count

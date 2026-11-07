@@ -57,6 +57,8 @@ class Facts:
     # heirs whose consent is 'granted' or the explicit 'undetermined' route
     heirs_resolved: int = 0
     has_packet: bool = False
+    # heirs with at least one notice record
+    heirs_noticed: int = 0
 
 
 Guard = Callable[[Facts, dict], Optional[str]]
@@ -70,7 +72,9 @@ GUARDS: dict[tuple[State, State], Guard] = {
     (S.DRAFT, S.INTAKE): lambda f, p: _need(f.has_parcel, "parcel required"),
     (S.INTAKE, S.HEIR_GRAPH): lambda f, p: _need(f.document_count >= 1, "at least one document required"),
     (S.HEIR_GRAPH, S.REACH): lambda f, p: _need(f.heir_count >= 1, "at least one heir required"),
-    (S.REACH, S.SAMVAD): lambda f, p: _need(f.consent_total >= 1, "at least one consent record required"),
+    (S.REACH, S.SAMVAD): lambda f, p: _need(
+        f.heir_count >= 1 and f.heirs_noticed == f.heir_count, "every heir needs a notice record"
+    ),
     (S.SAMVAD, S.PACKET_READY): lambda f, p: _need(
         f.heir_count >= 1 and f.heirs_resolved == f.heir_count,
         "every heir needs a granted consent or an explicit 'undetermined' route",
@@ -78,7 +82,7 @@ GUARDS: dict[tuple[State, State], Guard] = {
     (S.PACKET_READY, S.HANDED_OVER): lambda f, p: _need(f.has_packet, "packet required"),
     (S.HANDED_OVER, S.NOTICE_PERIOD): lambda f, p: None,
     (S.NOTICE_PERIOD, S.CERTIFIED): lambda f, p: _need(
-        isinstance(p.get("certificate_ref"), str) and p["certificate_ref"].strip() != "",
+        isinstance(p.get("certificate_ref"), str) and 0 < len(p["certificate_ref"].strip()) <= 200,
         "payload.certificate_ref required",
     ),
 }
