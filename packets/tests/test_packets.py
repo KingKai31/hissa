@@ -84,7 +84,7 @@ def test_fonts_render_indic():
                      ("NotoSansKannada-Regular.ttf", "ರಾಮಪ್ಪ ಪೌತಿ ಖಾತೆ")):
         cmap = TTFont(FONT_DIR / fn).getBestCmap()
         assert all(ord(c) in cmap for c in text if c != " ")
-    assert "रामचंद्र पाटील" in pdf_text(build_mh_packet(mh()).pdf)
+    assert "रामचंद्र पाटील" in " ".join(pdf_text(build_mh_packet(mh()).pdf).split())
     assert "ರಾಮಪ್ಪ" in pdf_text(build_ka_packet(ka()).pdf)
 
 
