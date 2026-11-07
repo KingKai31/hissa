@@ -1,0 +1,52 @@
+# Female owner: husband, son, daughter and predeceased son's child are four s.15(1)(a) units, 1/4 each; source irrelevant as issue exist.
+id: g10_female_with_issue_husband
+advocate_reviewed: false
+reasoning: 'Female owner: husband, son, daughter and predeceased son''s child are four s.15(1)(a) units, 1/4 each; source irrelevant as issue exist.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: F
+    death_date: '2019-09-01'
+    personal_law: HINDU
+    spouse_ids:
+    - H
+  property_type: separate
+  persons:
+  - id: H
+    gender: M
+    alive: true
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - H
+  - id: D
+    gender: F
+    alive: true
+    parent_ids:
+    - owner
+    - H
+  - id: S2
+    gender: M
+    alive: false
+    death_date: '2015-01-01'
+    parent_ids:
+    - owner
+    - H
+  - id: G
+    gender: F
+    alive: true
+    parent_ids:
+    - S2
+expected:
+  status: COMPUTED
+  shares:
+    H: 1/4
+    S: 1/4
+    D: 1/4
+    G: 1/4
+  rules:
+  - HSA_S15_1_A
+  - HSA_S16_R2

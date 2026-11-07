@@ -1,0 +1,57 @@
+# No sibling alive: Class II entry IV, brother's son and sister's daughter, 1/2 each.
+id: g16_class2_nephew_niece
+advocate_reviewed: false
+reasoning: 'No sibling alive: Class II entry IV, brother''s son and sister''s daughter, 1/2 each.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2016-01-01'
+    personal_law: HINDU
+    parent_ids:
+    - FA
+    - MO
+  property_type: separate
+  persons:
+  - id: FA
+    gender: M
+    alive: false
+    death_date: '1990-01-01'
+    spouse_ids:
+    - MO
+  - id: MO
+    gender: F
+    alive: false
+    death_date: '1995-01-01'
+  - id: Br
+    gender: M
+    alive: false
+    death_date: '2000-01-01'
+    parent_ids:
+    - FA
+    - MO
+  - id: Sr
+    gender: F
+    alive: false
+    death_date: '2001-01-01'
+    parent_ids:
+    - FA
+    - MO
+  - id: N
+    gender: M
+    alive: true
+    parent_ids:
+    - Br
+  - id: ND
+    gender: F
+    alive: true
+    parent_ids:
+    - Sr
+expected:
+  status: COMPUTED
+  shares:
+    N: 1/2
+    ND: 1/2
+  rules:
+  - HSA_SCH_CL2_IV

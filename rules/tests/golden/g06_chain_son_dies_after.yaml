@@ -1,0 +1,42 @@
+# Owner's estate: widow 1/2, son 1/2. Son dies 2012: his 1/2 goes to his wife, child and mother (1/6 each). Widow ends with 2/3.
+id: g06_chain_son_dies_after
+advocate_reviewed: false
+reasoning: 'Owner''s estate: widow 1/2, son 1/2. Son dies 2012: his 1/2 goes to his wife, child and mother (1/6 each). Widow ends with 2/3.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2010-01-01'
+    personal_law: HINDU
+  property_type: separate
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: false
+    death_date: '2012-01-01'
+    parent_ids:
+    - owner
+    - W
+  - id: SW
+    gender: F
+    alive: true
+    spouse_ids:
+    - S
+  - id: K
+    gender: F
+    alive: true
+    parent_ids:
+    - S
+    - SW
+expected:
+  status: COMPUTED
+  shares:
+    W: 2/3
+    SW: 1/6
+    K: 1/6

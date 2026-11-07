@@ -1,0 +1,41 @@
+# Died 2010: notional partition among owner, son, daughter (1/3 each); owner's 1/3 splits widow/son/daughter 1/9 each: W 1/9, S 4/9, D 4/9 (Vineeta Sharma).
+id: g18_coparcenary_post_2005
+advocate_reviewed: false
+reasoning: 'Died 2010: notional partition among owner, son, daughter (1/3 each); owner''s 1/3 splits widow/son/daughter 1/9 each: W 1/9, S 4/9, D 4/9 (Vineeta Sharma).'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2010-01-01'
+    personal_law: HINDU
+  property_type: coparcenary
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: D
+    gender: F
+    alive: true
+    parent_ids:
+    - owner
+    - W
+expected:
+  status: COMPUTED_WITH_ASSUMPTIONS
+  shares:
+    W: 1/9
+    S: 4/9
+    D: 4/9
+  assumptions:
+  - NOTIONAL_PARTITION_SCOPE
+  rules:
+  - HSA_S6_2005
+  - HSA_S6_NOTIONAL_PARTITION

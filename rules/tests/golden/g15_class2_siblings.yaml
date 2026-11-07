@@ -1,0 +1,45 @@
+# Father dead, so Class II entry II: full brother and full sister take 1/2 each.
+id: g15_class2_siblings
+advocate_reviewed: false
+reasoning: 'Father dead, so Class II entry II: full brother and full sister take 1/2 each.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2016-01-01'
+    personal_law: HINDU
+    parent_ids:
+    - FA
+    - MO
+  property_type: separate
+  persons:
+  - id: FA
+    gender: M
+    alive: false
+    death_date: '1990-01-01'
+    spouse_ids:
+    - MO
+  - id: MO
+    gender: F
+    alive: false
+    death_date: '1995-01-01'
+  - id: B
+    gender: M
+    alive: true
+    parent_ids:
+    - FA
+    - MO
+  - id: Sis
+    gender: F
+    alive: true
+    parent_ids:
+    - FA
+    - MO
+expected:
+  status: COMPUTED
+  shares:
+    B: 1/2
+    Sis: 1/2
+  rules:
+  - HSA_SCH_CL2_II

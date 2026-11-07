@@ -1,0 +1,38 @@
+# Registered partition dated 2001 (before 20-12-2004) may defeat the daughter's share: advocate needed.
+id: g24_partition_registered_pre_2004
+advocate_reviewed: false
+reasoning: 'Registered partition dated 2001 (before 20-12-2004) may defeat the daughter''s share: advocate needed.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2012-03-01'
+    personal_law: HINDU
+  property_type: coparcenary
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: D
+    gender: F
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  flags:
+    prior_partition:
+      date: '2001-03-04'
+      registered_deed_or_decree: true
+expected:
+  status: UNDETERMINED
+  reasons:
+  - PRIOR_PARTITION_REGISTERED_BEFORE_2004_12_20

@@ -1,0 +1,39 @@
+# Daughter's 1/3 came from her father and she dies childless: s.15(2)(a) sends it to the father's heirs (widow and son, 1/2 each) = 1/6 each. W 1/2, S 1/2.
+id: g07_daughter_dies_childless_s15_2a
+advocate_reviewed: false
+reasoning: 'Daughter''s 1/3 came from her father and she dies childless: s.15(2)(a) sends it to the father''s heirs (widow and son, 1/2 each) = 1/6 each. W 1/2, S 1/2.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2010-01-01'
+    personal_law: HINDU
+  property_type: separate
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: D
+    gender: F
+    alive: false
+    death_date: '2012-01-01'
+    parent_ids:
+    - owner
+    - W
+expected:
+  status: COMPUTED
+  shares:
+    W: 1/2
+    S: 1/2
+  rules:
+  - HSA_S15_2_A
+  - HSA_S16_R3

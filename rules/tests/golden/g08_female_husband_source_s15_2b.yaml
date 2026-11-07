@@ -1,0 +1,36 @@
+# Childless widow's property came from her husband: s.15(2)(b) goes to the husband's heirs (his mother, Class I), not her own parent.
+id: g08_female_husband_source_s15_2b
+advocate_reviewed: false
+reasoning: 'Childless widow''s property came from her husband: s.15(2)(b) goes to the husband''s heirs (his mother, Class I), not her own parent.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: F
+    death_date: '2018-04-01'
+    personal_law: HINDU
+    parent_ids:
+    - FF
+  property_type: separate
+  persons:
+  - id: H
+    gender: M
+    alive: false
+    death_date: '2010-01-01'
+    parent_ids:
+    - HM
+    spouse_ids:
+    - owner
+  - id: HM
+    gender: F
+    alive: true
+  - id: FF
+    gender: M
+    alive: true
+  property_source: husband
+expected:
+  status: COMPUTED
+  shares:
+    HM: '1'
+  rules:
+  - HSA_S15_2_B

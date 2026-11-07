@@ -1,0 +1,39 @@
+# Unmarried childless woman, property from father: s.15(2)(a) goes to the father's heirs: his widow (her mother) and son, 1/2 each.
+id: g09_female_father_source_s15_2a
+advocate_reviewed: false
+reasoning: 'Unmarried childless woman, property from father: s.15(2)(a) goes to the father''s heirs: his widow (her mother) and son, 1/2 each.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: F
+    death_date: '2018-04-01'
+    personal_law: HINDU
+    parent_ids:
+    - FF
+    - FM
+  property_type: separate
+  persons:
+  - id: FF
+    gender: M
+    alive: false
+    death_date: '2005-01-01'
+    spouse_ids:
+    - FM
+  - id: FM
+    gender: F
+    alive: true
+  - id: B
+    gender: M
+    alive: true
+    parent_ids:
+    - FF
+    - FM
+  property_source: father
+expected:
+  status: COMPUTED
+  shares:
+    FM: 1/2
+    B: 1/2
+  rules:
+  - HSA_S15_2_A
