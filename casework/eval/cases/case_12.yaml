@@ -1,0 +1,100 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-112
+features:
+- objection
+expected_codes:
+- objection_risk
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-ka-112
+  record:
+    state: KA
+    owners:
+    - ಬಸವರಾಜ ವೆಂಕಟೇಶ
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: ಬಸವರಾಜ
+      to_name: ಬಸವರಾಜ ವೆಂಕಟೇಶ
+      note: null
+    - date: '2012-03-09'
+      kind: objection
+      from_name: null
+      to_name: null
+      note: objection lodged by neighbouring holder
+    listed_heirs:
+    - ಸವಿತ ವೆಂಕಟೇಶ
+    - ವೆಂಕಟೇಶ ಶಿವಕುಮಾರ್
+    - ವೆಂಕಟೇಶ ಪ್ರಕಾಶ
+    - ರತ್ನಮ್ಮ ನಾಗರಾಜ
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: true
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Basavaraj Venkatesh
+      gender: M
+      death_date: '2011-01-15'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 3
+      birth_year: null
+    members:
+    - id: W
+      name: Savitha Venkatesh
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Mandya
+      birth_year: null
+    - id: S1
+      name: Venkatesh Shivakumar
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Mandya
+      birth_year: null
+    - id: S2
+      name: Venkatesh Prakash
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Mandya
+      birth_year: null
+    - id: Dg1
+      name: Rathnamma Nagaraj
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null

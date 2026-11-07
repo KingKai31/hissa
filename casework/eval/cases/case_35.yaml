@@ -1,0 +1,160 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-135
+features:
+- migrant
+- unlisted_daughter
+- objection
+- name_mismatch
+- multigen
+- pacs
+expected_codes:
+- migrant_heir
+- daughter_not_listed
+- objection_risk
+- name_mismatch
+- multi_generation
+- pacs_dues_nominee
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-ka-135
+  record:
+    state: KA
+    owners:
+    - ಬಸವರಾಜ
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: ಪ್ರಕಾಶ
+      to_name: ಬಸವರಾಜ
+      note: null
+    - date: '2013-03-09'
+      kind: objection
+      from_name: null
+      to_name: null
+      note: objection lodged by neighbouring holder
+    listed_heirs:
+    - ಶಾಂತ ಬಸವರಾಜ
+    - ಬಸವರಾಜ ರಾಮೇಗೌಡ
+    - ಬಸವರಾಜ ವೆಂಕಟೇಶ
+    - ಪಾರ್ವತಿ ಮಲ್ಲೇಶ
+    - ಮಲ್ಲೇಶ ನಾಗರಾಜ
+    - ಸವಿತ ಮಲ್ಲೇಶ
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: true
+    pacs_nominee: ಬಸವರಾಜ ರಾಮೇಗೌಡ
+    objection_filed: true
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Prakash Basavaraj
+      gender: M
+      death_date: '2012-07-20'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 4
+      birth_year: null
+    members:
+    - id: W
+      name: Shantha Basavaraj
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: S2
+      name: Basavaraj Ramegouda
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: true
+      residence: Mumbai
+      birth_year: null
+    - id: S3
+      name: Basavaraj Venkatesh
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: Dg1
+      name: Sharada Siddappa
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Mandya
+      birth_year: null
+    - id: S1
+      name: Basavaraj Mallesh
+      relation: son
+      gender: M
+      alive: false
+      death_date: '2000-07-13'
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: null
+      birth_year: null
+    - id: W1
+      name: Parvathi Mallesh
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: S1
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: G1
+      name: Mallesh Nagaraj
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: G2
+      name: Savitha Mallesh
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null

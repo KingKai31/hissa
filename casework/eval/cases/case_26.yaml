@@ -1,0 +1,147 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-126
+features:
+- multigen
+- unlisted_daughter
+expected_codes:
+- daughter_not_listed
+- multi_generation
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-ka-126
+  record:
+    state: KA
+    owners:
+    - ಬಸವರಾಜ ಶಿವಕುಮಾರ್
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: ಬಸವರಾಜ
+      to_name: ಬಸವರಾಜ ಶಿವಕುಮಾರ್
+      note: null
+    listed_heirs:
+    - ಗೌರಮ್ಮ ಶಿವಕುಮಾರ್
+    - ಶಿವಕುಮಾರ್ ಮಲ್ಲೇಶ
+    - ಕವಿತ ಸಿದ್ದಪ್ಪ
+    - ಶಾಂತ ಮಂಜುನಾಥ
+    - ಮಂಜುನಾಥ ರಾಮೇಗೌಡ
+    - ಶಾರದ ಮಂಜುನಾಥ
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: ಬಸವರಾಜ ಶಿವಕುಮಾರ್
+      gender: M
+      death_date: '2020-12-09'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 4
+      birth_year: null
+    members:
+    - id: W
+      name: ಗೌರಮ್ಮ ಶಿವಕುಮಾರ್
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: S2
+      name: ಶಿವಕುಮಾರ್ ಮಲ್ಲೇಶ
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: Dg1
+      name: ಸವಿತ ವೆಂಕಟೇಶ
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: Dg2
+      name: ಕವಿತ ಸಿದ್ದಪ್ಪ
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Hosahalli
+      birth_year: null
+    - id: S1
+      name: ಶಿವಕುಮಾರ್ ಮಂಜುನಾಥ
+      relation: son
+      gender: M
+      alive: false
+      death_date: '2000-11-15'
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: null
+      birth_year: null
+    - id: W1
+      name: ಶಾಂತ ಮಂಜುನಾಥ
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: S1
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: G1
+      name: ಮಂಜುನಾಥ ರಾಮೇಗೌಡ
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null
+    - id: G2
+      name: ಶಾರದ ಮಂಜುನಾಥ
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null

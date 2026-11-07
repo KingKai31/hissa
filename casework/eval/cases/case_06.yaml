@@ -1,0 +1,120 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-106
+features:
+- initials
+expected_codes: []
+expected_route: FREE_CAMP
+human_codes: null
+input:
+  id: syn-ka-106
+  record:
+    state: KA
+    owners:
+    - M. Nagaraj
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: Mallesh
+      to_name: M. Nagaraj
+      note: null
+    listed_heirs:
+    - Savitha Nagaraj
+    - Nagaraj Siddappa
+    - Nagaraj Venkatesh
+    - Nagaraj Ramegouda
+    - Rathnamma Prakash
+    - Gouramma Shivakumar
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Mallesh Nagaraj
+      gender: M
+      death_date: '2011-05-05'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 5
+      birth_year: null
+    members:
+    - id: W
+      name: Savitha Nagaraj
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Hosahalli
+      birth_year: null
+    - id: S1
+      name: Nagaraj Siddappa
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Hosahalli
+      birth_year: null
+    - id: S2
+      name: Nagaraj Venkatesh
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Hosahalli
+      birth_year: null
+    - id: S3
+      name: Nagaraj Ramegouda
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Hosahalli
+      birth_year: null
+    - id: Dg1
+      name: Rathnamma Prakash
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: Dg2
+      name: Gouramma Shivakumar
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null

@@ -1,0 +1,121 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-120
+features:
+- pacs
+expected_codes:
+- pacs_dues_nominee
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-ka-120
+  record:
+    state: KA
+    owners:
+    - ಪ್ರಕಾಶ ರಾಮೇಗೌಡ
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: ಪ್ರಕಾಶ
+      to_name: ಪ್ರಕಾಶ ರಾಮೇಗೌಡ
+      note: null
+    listed_heirs:
+    - ಪಾರ್ವತಿ ರಾಮೇಗೌಡ
+    - ರಾಮೇಗೌಡ ಮಲ್ಲೇಶ
+    - ರಾಮೇಗೌಡ ಸಿದ್ದಪ್ಪ
+    - ರಾಮೇಗೌಡ ಬಸವರಾಜ
+    - ಲಕ್ಷ್ಮಮ್ಮ ನಾಗರಾಜ
+    - ಜಯಮ್ಮ ಶಿವಕುಮಾರ್
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: true
+    pacs_nominee: ರಾಮೇಗೌಡ ಮಲ್ಲೇಶ
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Prakash Ramegouda
+      gender: M
+      death_date: '2021-02-11'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 5
+      birth_year: null
+    members:
+    - id: W
+      name: Parvathi Ramegouda
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Mandya
+      birth_year: null
+    - id: S1
+      name: Ramegouda Mallesh
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Mandya
+      birth_year: null
+    - id: S2
+      name: Ramegouda Siddappa
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Mandya
+      birth_year: null
+    - id: S3
+      name: Ramegouda Basavaraj
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Mandya
+      birth_year: null
+    - id: Dg1
+      name: Lakshmamma Nagaraj
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Hosahalli
+      birth_year: null
+    - id: Dg2
+      name: Jayamma Shivakumar
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Channapatna
+      birth_year: null

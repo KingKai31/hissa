@@ -1,0 +1,119 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-ka-104
+features: []
+expected_codes: []
+expected_route: FREE_CAMP
+human_codes: null
+input:
+  id: syn-ka-104
+  record:
+    state: KA
+    owners:
+    - ಶಿವಕುಮಾರ್ ಬಸವರಾಜ
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: ಶಿವಕುಮಾರ್
+      to_name: ಶಿವಕುಮಾರ್ ಬಸವರಾಜ
+      note: null
+    listed_heirs:
+    - ಜಯಮ್ಮ ಬಸವರಾಜ
+    - ಬಸವರಾಜ ನಾಗರಾಜ
+    - ಬಸವರಾಜ ವೆಂಕಟೇಶ
+    - ಬಸವರಾಜ ಸಿದ್ದಪ್ಪ
+    - ಶಾಂತ ರಾಮೇಗೌಡ
+    - ಶಾರದ ಮಂಜುನಾಥ
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: ಶಿವಕುಮಾರ್ ಬಸವರಾಜ
+      gender: M
+      death_date: '2020-10-02'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 5
+      birth_year: null
+    members:
+    - id: W
+      name: ಜಯಮ್ಮ ಬಸವರಾಜ
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: S1
+      name: ಬಸವರಾಜ ನಾಗರಾಜ
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: S2
+      name: ಬಸವರಾಜ ವೆಂಕಟೇಶ
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: S3
+      name: ಬಸವರಾಜ ಸಿದ್ದಪ್ಪ
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: Dg1
+      name: ಶಾಂತ ರಾಮೇಗೌಡ
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Kolar
+      birth_year: null
+    - id: Dg2
+      name: ಶಾರದ ಮಂಜುನಾಥ
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Mandya
+      birth_year: null

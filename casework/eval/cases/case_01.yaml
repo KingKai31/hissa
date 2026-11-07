@@ -1,0 +1,119 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-mh-101
+features: []
+expected_codes: []
+expected_route: FREE_CAMP
+human_codes: null
+input:
+  id: syn-mh-101
+  record:
+    state: MH
+    owners:
+    - सुरेश गणेश गायकवाड
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: गणेश गायकवाड
+      to_name: सुरेश गणेश गायकवाड
+      note: null
+    listed_heirs:
+    - सविता सुरेश गायकवाड
+    - विजय सुरेश गायकवाड
+    - रमेश सुरेश गायकवाड
+    - महेश सुरेश गायकवाड
+    - सुनंदा विठ्ठल मोरे
+    - वंदना प्रकाश शिंदे
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Suresh Ganesh Gaikwad
+      gender: M
+      death_date: '2011-02-02'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 5
+      birth_year: null
+    members:
+    - id: W
+      name: Savita Suresh Gaikwad
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S1
+      name: Vijay Suresh Gaikwad
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S2
+      name: Ramesh Suresh Gaikwad
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S3
+      name: Mahesh Suresh Gaikwad
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: Dg1
+      name: Sunanda Vitthal More
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: Dg2
+      name: Vandana Prakash Shinde
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null

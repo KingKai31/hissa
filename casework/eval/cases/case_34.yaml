@@ -1,0 +1,148 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-mh-134
+features:
+- multigen
+- name_mismatch
+expected_codes:
+- name_mismatch
+- multi_generation
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-mh-134
+  record:
+    state: MH
+    owners:
+    - संजय शिंदे
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: महेश शिंदे
+      to_name: संजय शिंदे
+      note: null
+    listed_heirs:
+    - लता संजय शिंदे
+    - विजय संजय शिंदे
+    - विठ्ठल संजय शिंदे
+    - वंदना प्रकाश कुलकर्णी
+    - सविता अनिल शिंदे
+    - गणेश अनिल शिंदे
+    - रेखा अनिल शिंदे
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: संजय महेश शिंदे
+      gender: M
+      death_date: '2014-07-04'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 4
+      birth_year: null
+    members:
+    - id: W
+      name: लता संजय शिंदे
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: S2
+      name: विजय संजय शिंदे
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: S3
+      name: विठ्ठल संजय शिंदे
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: Dg1
+      name: वंदना प्रकाश कुलकर्णी
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Wadgaon
+      birth_year: null
+    - id: S1
+      name: अनिल संजय शिंदे
+      relation: son
+      gender: M
+      alive: false
+      death_date: '2002-11-08'
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: null
+      birth_year: null
+    - id: W1
+      name: सविता अनिल शिंदे
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: S1
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: G1
+      name: गणेश अनिल शिंदे
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null
+    - id: G2
+      name: रेखा अनिल शिंदे
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Shirur
+      birth_year: null

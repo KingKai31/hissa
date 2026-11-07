@@ -1,0 +1,150 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-mh-129
+features:
+- multigen
+- migrant
+- pacs
+expected_codes:
+- migrant_heir
+- multi_generation
+- pacs_dues_nominee
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-mh-129
+  record:
+    state: MH
+    owners:
+    - Vijay Ramesh Patil
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: Ramesh Patil
+      to_name: Vijay Ramesh Patil
+      note: null
+    listed_heirs:
+    - Sunanda Vijay Patil
+    - Suresh Vijay Patil
+    - Lata Anil Jadhav
+    - Anita Ganesh Gaikwad
+    - Mangal Prakash Patil
+    - Sanjay Prakash Patil
+    - Savita Prakash Patil
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: true
+    pacs_nominee: Suresh Vijay Patil
+    objection_filed: false
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: Vijay Ramesh Patil
+      gender: M
+      death_date: '2012-03-10'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 4
+      birth_year: null
+    members:
+    - id: W
+      name: Sunanda Vijay Patil
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S2
+      name: Suresh Vijay Patil
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: true
+      residence: Hyderabad
+      birth_year: null
+    - id: Dg1
+      name: Lata Anil Jadhav
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Wadgaon
+      birth_year: null
+    - id: Dg2
+      name: Anita Ganesh Gaikwad
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S1
+      name: Prakash Vijay Patil
+      relation: son
+      gender: M
+      alive: false
+      death_date: '2000-06-24'
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: null
+      birth_year: null
+    - id: W1
+      name: Mangal Prakash Patil
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: S1
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: G1
+      name: Sanjay Prakash Patil
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: G2
+      name: Savita Prakash Patil
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: S1
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null

@@ -1,0 +1,115 @@
+# human_codes: second label column. null = unlabelled; [] = no codes; else list of stall codes.
+id: syn-mh-127
+features:
+- name_mismatch
+- objection
+expected_codes:
+- objection_risk
+- name_mismatch
+expected_route: HISSA_CASE
+human_codes: null
+input:
+  id: syn-mh-127
+  record:
+    state: MH
+    owners:
+    - रमेश मोरे
+    mutations:
+    - date: '1996-04-12'
+      kind: inheritance
+      from_name: विठ्ठल मोरे
+      to_name: रमेश मोरे
+      note: null
+    - date: '2014-03-09'
+      kind: objection
+      from_name: null
+      to_name: null
+      note: objection lodged by neighbouring holder
+    listed_heirs:
+    - अनिता रमेश मोरे
+    - महेश रमेश मोरे
+    - गणेश रमेश मोरे
+    - अनिल रमेश मोरे
+    - लता संजय गायकवाड
+    property_type: separate
+    property_source: unknown
+    tenure_restricted: false
+    tenure_note: null
+    pacs_dues: false
+    pacs_nominee: null
+    objection_filed: true
+    dispute: false
+    will_exists: false
+    prior_release: false
+    prior_partition: null
+  family:
+    deceased:
+      name: रमेश विठ्ठल मोरे
+      gender: M
+      death_date: '2013-07-22'
+      personal_law: HINDU
+      religion: Hindu
+      married: true
+      declared_children: 4
+      birth_year: null
+    members:
+    - id: W
+      name: अनिता रमेश मोरे
+      relation: spouse
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S1
+      name: महेश रमेश मोरे
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S2
+      name: गणेश रमेश मोरे
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: S3
+      name: अनिल रमेश मोरे
+      relation: son
+      gender: M
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Karjat
+      birth_year: null
+    - id: Dg1
+      name: लता संजय गायकवाड
+      relation: daughter
+      gender: F
+      alive: true
+      death_date: null
+      is_minor: false
+      parent: null
+      spouse_of: null
+      migrated: false
+      residence: Wadgaon
+      birth_year: null
