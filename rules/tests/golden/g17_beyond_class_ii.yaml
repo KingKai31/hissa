@@ -1,0 +1,17 @@
+# No Class I or Class II heir at all: agnates/cognates not supported.
+id: g17_beyond_class_ii
+advocate_reviewed: false
+reasoning: 'No Class I or Class II heir at all: agnates/cognates not supported.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2014-01-01'
+    personal_law: HINDU
+  property_type: separate
+  persons: []
+expected:
+  status: UNDETERMINED
+  reasons:
+  - BEYOND_CLASS_II

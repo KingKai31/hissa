@@ -9,3 +9,5 @@
 7. Never commit secrets or files in data/raw/. Synthetic or redacted data only in tests.
 8. LLM proposes, rules engine decides. LLM output is typed JSON validated by code. No Aadhaar/OTP handling.
 9. End each session by: running your tests, appending to docs/STATE.md, committing to a branch named after the session (e.g. s2-rules), and opening a PR. Do not merge.
+
+10. Commits and PRs contain no AI attribution: no Co-Authored-By, no 'Generated with', no tool names. Use the repo's configured git user. Conventional messages (feat:, fix:, test:, chore:, docs:).

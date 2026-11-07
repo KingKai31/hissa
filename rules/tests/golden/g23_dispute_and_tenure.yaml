@@ -1,0 +1,38 @@
+# Dispute and tenure restriction: both reasons reported.
+id: g23_dispute_and_tenure
+advocate_reviewed: false
+reasoning: 'Dispute and tenure restriction: both reasons reported.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2015-03-01'
+    personal_law: HINDU
+  property_type: separate
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: D
+    gender: F
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  flags:
+    dispute: true
+    tenure_restricted: true
+expected:
+  status: UNDETERMINED
+  reasons:
+  - DISPUTE
+  - TENURE_RESTRICTED

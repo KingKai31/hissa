@@ -1,0 +1,38 @@
+# A will and a release both exist: both reasons reported.
+id: g22_will_and_release
+advocate_reviewed: false
+reasoning: 'A will and a release both exist: both reasons reported.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2015-03-01'
+    personal_law: HINDU
+  property_type: separate
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: D
+    gender: F
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  flags:
+    will_exists: true
+    prior_release: true
+expected:
+  status: UNDETERMINED
+  reasons:
+  - WILL_EXISTS
+  - PRIOR_RELEASE
