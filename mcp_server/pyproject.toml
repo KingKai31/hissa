@@ -1,0 +1,30 @@
+[project]
+name = "hissa-mcp"
+version = "0.1.0"
+description = "Hissa MCP server: typed tools over the rules engine, valuation band and backend API"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp==2.3.0",
+    "httpx>=0.27",
+    "pydantic>=2",
+    "pyyaml",
+    "numpy",
+    "pandas",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hissa_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# rules/ and valuation/ are imported read-only from the repo (sibling folders)
+pythonpath = [".", "../rules", "../valuation"]
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
