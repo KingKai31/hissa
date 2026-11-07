@@ -156,3 +156,56 @@ def test_router():
     assert r["title_status"] == "red" and r["actions"][0]["action"] == "open_case"
     assert c.post("/lendability/card.pdf", json=body).content.startswith(b"%PDF")
     assert c.post("/lendability/card", json={**body, "name": "x"}).status_code == 422
+
+
+# --- complex-script shaping -------------------------------------------------
+from hissa_packets import shaping  # noqa: E402
+
+WORDS = {"deva": ["क्षत्रिय", "श्रीकृष्ण"], "knda": ["ಶ್ರೀನಿವಾಸ", "ಕ್ಷೇತ್ರ"]}
+
+
+def test_shaped_glyph_sequences():
+    g = lambda w, s: [x[0] for x in shaping.shape(w, s)]  # noqa: E731
+    k = g("क्षत्रिय", "deva")
+    assert k == ["k_ssa-deva", "iMatra-deva.04", "t_ra-deva", "ya-deva"]  # conjuncts formed, i-matra reordered before
+    s = g("श्रीकृष्ण", "deva")
+    assert s[0] == "sh_ra-deva" and len(s) == 6
+    for w in WORDS["deva"]:
+        assert len(shaping.shape(w, "deva")) < len(w)
+    kn = g("ಕ್ಷೇತ್ರ", "knda")
+    assert kn[0] == "kassevowelknda" and "rasubscriptknda" in kn and len(kn) < len("ಕ್ಷೇತ್ರ")
+    assert "rasubscriptknda" in g("ಶ್ರೀನಿವಾಸ", "knda")
+
+
+class _Rec:
+    def __init__(self): self.drawn = []
+    def setFont(self, f, s): self.f = f
+    def drawString(self, x, y, t): self.drawn.append((self.f, t))
+    def beginText(self, x, y): return _T()
+    def drawText(self, t): pass
+
+
+class _T:
+    def __getattr__(self, n): return lambda *a, **k: None
+
+
+def test_drawn_glyphs_are_the_shaped_sequence():
+    from hissa_packets.pdfkit import S
+    for script, words in WORDS.items():
+        for w in words:
+            f = shaping.Shaped(w, S["p"])
+            f.wrap(400, 100)
+            f.canv = _Rec()
+            f.draw()
+            got = [(fn, ord(ch) - shaping.PUA) for fn, t in f.canv.drawn for ch in t]
+            want = [(shaping.FONTS[script][2], x[1]) for x in shaping.shape(w, script)]
+            assert got == want
+
+
+def test_samples_use_shaped_fonts_and_stay_searchable():
+    from hissa_packets.samples import build_samples
+    for pdf in build_samples().values():
+        assert b"NotoSansDevanagari" in pdf or b"NotoSansKannada" in pdf
+    mh_pdf, ka_pdf = build_samples()["mh"], build_samples()["ka"]
+    assert "क्षत्रिय" in pdf_text(mh_pdf) and "श्रीकृष्ण" in pdf_text(mh_pdf)
+    assert "ಶ್ರೀನಿವಾಸ" in pdf_text(ka_pdf) and "ಕ್ಷೇತ್ರ" in pdf_text(ka_pdf)

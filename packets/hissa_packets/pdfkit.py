@@ -17,6 +17,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from .shaping import Shaped, has_indic, register as _reg_shaping
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 FONT_DIR = Path(__file__).parent / "fonts"
@@ -39,14 +40,7 @@ _INDIC = re.compile(r"([ऀ-ॿ᳐-᳿꣠-ꣿ]+|[ಀ-೿]+)(?:[‌‍]?)")
 
 
 def register_fonts() -> None:
-    global _registered
-    if _registered:
-        return
-    pdfmetrics.registerFont(TTFont(DEVA, str(FONT_DIR / "NotoSansDevanagari-Regular.ttf")))
-    pdfmetrics.registerFont(TTFont(KANN, str(FONT_DIR / "NotoSansKannada-Regular.ttf")))
-    for f in (DEVA, KANN):
-        pdfmetrics.registerFontFamily(f, normal=f, bold=f, italic=f, boldItalic=f)
-    _registered = True
+    _reg_shaping()
 
 
 def m(text: str) -> str:
@@ -79,8 +73,12 @@ S = {
 }
 
 
-def P(text: str, style: str = "p") -> Paragraph:
-    return Paragraph(m(text), S[style])
+def _cell(text: str, style: str):
+    return Shaped(text, S[style]) if has_indic(text) else Paragraph(escape(text), S[style])
+
+
+def P(text: str, style: str = "p"):
+    return _cell(text, style)
 
 
 def table(rows: list[list[str]], widths: list[float] | None = None, header: bool = True,
@@ -89,7 +87,7 @@ def table(rows: list[list[str]], widths: list[float] | None = None, header: bool
         if i == 0 and header:
             return "small"
         return "mono" if j in mono_cols else "p"
-    data = [[Paragraph(m(str(c)), S[sty(i, j)]) for j, c in enumerate(r)] for i, r in enumerate(rows)]
+    data = [[_cell(str(c), sty(i, j)) for j, c in enumerate(r)] for i, r in enumerate(rows)]
     t = Table(data, colWidths=widths, repeatRows=1 if header else 0)
     st = [("GRID", (0, 0), (-1, -1), 0.4, colors.grey), ("VALIGN", (0, 0), (-1, -1), "TOP")]
     if header:
