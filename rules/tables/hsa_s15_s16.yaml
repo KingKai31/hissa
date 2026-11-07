@@ -1,0 +1,60 @@
+- id: HSA_S15_1_A
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.15(1)(a)
+  text: 'Female Hindu intestate: first, sons, daughters (including children of predeceased son or daughter) and the husband, simultaneously.'
+  signed_off: false
+- id: HSA_S15_1_B
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.15(1)(b)
+  text: 'Failing (a): heirs of the husband.'
+  signed_off: false
+- id: HSA_S15_1_C
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.15(1)(c)
+  text: 'Failing (b): mother and father.'
+  signed_off: false
+- id: HSA_S15_1_D
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.15(1)(d)
+  text: 'Failing (c): heirs of the father.'
+  signed_off: false
+- id: HSA_S15_1_E
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.15(1)(e)
+  text: 'Failing (d): heirs of the mother. (Not implemented: returns UNDETERMINED.)'
+  signed_off: false
+- id: HSA_S15_2_A
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.15(2)(a)
+  text: Property inherited from her father or mother devolves, absent any son or daughter (or their children), on the heirs of the father.
+  signed_off: false
+- id: HSA_S15_2_B
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.15(2)(b)
+  text: Property inherited from her husband or father-in-law devolves, absent any son or daughter (or their children), on the heirs of the husband.
+  signed_off: false
+- id: HSA_S16_R1
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.16 Rule 1
+  text: Among heirs of a female, those in one entry of s.15(1) take before those in a later entry; those in the same entry take simultaneously and equally.
+  signed_off: false
+- id: HSA_S16_R2
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.16 Rule 2
+  text: Children of a predeceased son or daughter of a female intestate take between them the share the predeceased child would have taken.
+  signed_off: false
+- id: HSA_S16_R3
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.16 Rule 3
+  text: Devolution under s.15(2) is as if the property were the separate property of the person from whom she inherited it, and he had died intestate immediately after her.
+  signed_off: false

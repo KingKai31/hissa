@@ -1,0 +1,35 @@
+# Both widows together take one share (1/4 each) and the son the other half (s.10 Rules 1-2).
+id: g03_two_widows_one_son
+advocate_reviewed: false
+reasoning: Both widows together take one share (1/4 each) and the son the other half (s.10 Rules 1-2).
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2014-01-10'
+    personal_law: HINDU
+  property_type: separate
+  persons:
+  - id: W1
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: W2
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W1
+expected:
+  status: COMPUTED
+  shares:
+    W1: 1/4
+    W2: 1/4
+    S: 1/2

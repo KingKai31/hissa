@@ -1,0 +1,42 @@
+- id: HSA_S6_PRE_2005
+  effective_from: '1956-06-17'
+  effective_to: '2005-09-08'
+  citation: Hindu Succession Act, 1956, s.6 (unamended)
+  text: 'Pre-2005 Mitakshara coparcenary devolution (survivorship; daughters not coparceners). Not supported: UNDETERMINED.'
+  signed_off: false
+- id: HSA_S6_2005
+  effective_from: '2005-09-09'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.6 (as substituted by Act 39 of 2005); Vineeta Sharma v. Rakesh Sharma (2020) 9 SCC 1
+  text: Daughter of a coparcener is a coparcener by birth with the same rights and liabilities as a son, whether the father was alive on 9-9-2005 or not.
+  signed_off: false
+- id: HSA_S6_NOTIONAL_PARTITION
+  effective_from: '2005-09-09'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.6 (as substituted by Act 39 of 2005)(3)
+  text: Deceased coparcener's interest is the share allotted on a notional partition immediately before death; surviving child of a predeceased child takes that child's share; the interest devolves by succession.
+  signed_off: false
+- id: HSA_S6_PRIOR_PARTITION
+  effective_from: '2005-09-09'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.6 (as substituted by Act 39 of 2005)(1) proviso and Explanation
+  text: Rights of daughters not affected by a disposition or partition made before 20-12-2004; only a partition by registered deed or court decree counts.
+  signed_off: false
+  params:
+    cutoff_date: '2004-12-20'
+- id: STATE_AMEND_MH_1994
+  effective_from: '1994-06-22'
+  effective_to: null
+  citation: Hindu Succession (Maharashtra Amendment) Act, 1994, in force 22-6-1994 [citation to be verified]
+  text: Maharashtra amendment making daughters coparceners (for future use; not applied by the engine).
+  signed_off: false
+  params:
+    state: MH
+- id: STATE_AMEND_KA_1994
+  effective_from: '1994-07-30'
+  effective_to: null
+  citation: Hindu Succession (Karnataka Amendment) Act, 1990, in force 30-7-1994 [citation to be verified]
+  text: Karnataka amendment making daughters coparceners (for future use; not applied by the engine).
+  signed_off: false
+  params:
+    state: KA

@@ -1,0 +1,34 @@
+# Muslim personal law governs: not supported.
+id: g21_muslim_owner
+advocate_reviewed: false
+reasoning: 'Muslim personal law governs: not supported.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2015-03-01'
+    personal_law: MUSLIM
+  property_type: separate
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: D
+    gender: F
+    alive: true
+    parent_ids:
+    - owner
+    - W
+expected:
+  status: UNDETERMINED
+  reasons:
+  - PERSONAL_LAW_NOT_SUPPORTED

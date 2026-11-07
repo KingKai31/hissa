@@ -1,0 +1,32 @@
+# Childless unmarried woman, own acquisition: s.15(1)(c) mother and father take equally.
+id: g11_female_other_source_parents
+advocate_reviewed: false
+reasoning: 'Childless unmarried woman, own acquisition: s.15(1)(c) mother and father take equally.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: F
+    death_date: '2020-02-02'
+    personal_law: HINDU
+    parent_ids:
+    - FF
+    - FM
+  property_type: separate
+  persons:
+  - id: FF
+    gender: M
+    alive: true
+    spouse_ids:
+    - FM
+  - id: FM
+    gender: F
+    alive: true
+  property_source: other
+expected:
+  status: COMPUTED
+  shares:
+    FF: 1/2
+    FM: 1/2
+  rules:
+  - HSA_S15_1_C

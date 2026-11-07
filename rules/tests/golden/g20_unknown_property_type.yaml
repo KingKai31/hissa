@@ -1,0 +1,38 @@
+# Same family as g01 but property type unknown: computed as separate property with a shown assumption.
+id: g20_unknown_property_type
+advocate_reviewed: false
+reasoning: 'Same family as g01 but property type unknown: computed as separate property with a shown assumption.'
+case:
+  state: KA
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2015-03-01'
+    personal_law: HINDU
+  property_type: unknown
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: D
+    gender: F
+    alive: true
+    parent_ids:
+    - owner
+    - W
+expected:
+  status: COMPUTED_WITH_ASSUMPTIONS
+  shares:
+    W: 1/3
+    S: 1/3
+    D: 1/3
+  assumptions:
+  - ASSUMED_SEPARATE_PROPERTY

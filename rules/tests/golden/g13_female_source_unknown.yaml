@@ -1,0 +1,23 @@
+# Childless unmarried woman with unknown source of property: s.15(2) cannot be applied.
+id: g13_female_source_unknown
+advocate_reviewed: false
+reasoning: 'Childless unmarried woman with unknown source of property: s.15(2) cannot be applied.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: F
+    death_date: '2020-02-02'
+    personal_law: HINDU
+    parent_ids:
+    - FF
+  property_type: separate
+  persons:
+  - id: FF
+    gender: M
+    alive: true
+  property_source: unknown
+expected:
+  status: UNDETERMINED
+  reasons:
+  - SOURCE_OF_PROPERTY_UNKNOWN
