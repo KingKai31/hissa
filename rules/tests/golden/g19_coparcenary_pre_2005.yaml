@@ -1,0 +1,34 @@
+# Owner died 2003 (before 9-9-2005): older coparcenary law not supported.
+id: g19_coparcenary_pre_2005
+advocate_reviewed: false
+reasoning: 'Owner died 2003 (before 9-9-2005): older coparcenary law not supported.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2003-05-01'
+    personal_law: HINDU
+  property_type: coparcenary
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: D
+    gender: F
+    alive: true
+    parent_ids:
+    - owner
+    - W
+expected:
+  status: UNDETERMINED
+  reasons:
+  - PRE_2005_COPARCENARY

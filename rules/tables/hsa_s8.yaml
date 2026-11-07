@@ -1,0 +1,97 @@
+- id: HSA_S8_CLASS_I
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.8 read with Schedule Class I
+  text: 'Male Hindu dying intestate: property devolves first on Class I heirs of the Schedule (widow(s), sons, daughters, mother, and heirs of predeceased sons/daughters to three generations, as amended
+    2005).'
+  signed_off: false
+- id: HSA_S8_CLASS_II
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.8(b), s.9, s.11 and Schedule Class II
+  text: If there is no Class I heir, property devolves on Class II heirs; an earlier entry excludes later entries; heirs in one entry take simultaneously and equally.
+  signed_off: false
+- id: HSA_S10_R1
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.10 Rule 1
+  text: Intestate's widow(s) together take one share.
+  signed_off: false
+- id: HSA_S10_R2
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.10 Rule 2
+  text: Surviving sons, daughters and the mother of the intestate take one share each.
+  signed_off: false
+- id: HSA_S10_R3
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.10 Rule 3
+  text: The heirs in the branch of each predeceased son or daughter together take one share (per stirpes).
+  signed_off: false
+- id: HSA_S10_R4
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, s.10 Rule 4
+  text: Within a predeceased son's branch the widow(s) and each surviving child take equal portions; within a predeceased daughter's branch the surviving children take equally.
+  signed_off: false
+- id: HSA_S24
+  effective_from: '1956-06-17'
+  effective_to: '2005-09-08'
+  citation: Hindu Succession Act, 1956, s.24 (omitted by Act 39 of 2005)
+  text: Widow of a predeceased son, of a predeceased son of a predeceased son, or of a brother, who has remarried when succession opens, is not entitled to succeed. Section 24 omitted w.e.f. 9-9-2005.
+  signed_off: false
+- id: HSA_SCH_CL2_I
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, Schedule, Class II, entry I
+  text: 'Class II entry I: Father.'
+  signed_off: false
+- id: HSA_SCH_CL2_II
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, Schedule, Class II, entry II
+  text: 'Class II entry II: Son''s daughter''s son, son''s daughter''s daughter, brother, sister.'
+  signed_off: false
+- id: HSA_SCH_CL2_III
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, Schedule, Class II, entry III
+  text: 'Class II entry III: Daughter''s son''s son, daughter''s son''s daughter, daughter''s daughter''s son, daughter''s daughter''s daughter.'
+  signed_off: false
+- id: HSA_SCH_CL2_IV
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, Schedule, Class II, entry IV
+  text: 'Class II entry IV: Brother''s son, sister''s son, brother''s daughter, sister''s daughter.'
+  signed_off: false
+- id: HSA_SCH_CL2_V
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, Schedule, Class II, entry V
+  text: 'Class II entry V: Father''s father, father''s mother.'
+  signed_off: false
+- id: HSA_SCH_CL2_VI
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, Schedule, Class II, entry VI
+  text: 'Class II entry VI: Father''s widow, brother''s widow.'
+  signed_off: false
+- id: HSA_SCH_CL2_VII
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, Schedule, Class II, entry VII
+  text: 'Class II entry VII: Father''s brother, father''s sister.'
+  signed_off: false
+- id: HSA_SCH_CL2_VIII
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, Schedule, Class II, entry VIII
+  text: 'Class II entry VIII: Mother''s father, mother''s mother.'
+  signed_off: false
+- id: HSA_SCH_CL2_IX
+  effective_from: '1956-06-17'
+  effective_to: null
+  citation: Hindu Succession Act, 1956, Schedule, Class II, entry IX
+  text: 'Class II entry IX: Mother''s brother, mother''s sister.'
+  signed_off: false

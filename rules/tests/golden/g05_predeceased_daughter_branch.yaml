@@ -1,0 +1,47 @@
+# A predeceased daughter's children take her half between them (1/4 each); her husband is not an heir; son takes 1/2.
+id: g05_predeceased_daughter_branch
+advocate_reviewed: false
+reasoning: A predeceased daughter's children take her half between them (1/4 each); her husband is not an heir; son takes 1/2.
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2012-06-01'
+    personal_law: HINDU
+  property_type: separate
+  persons:
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+  - id: D
+    gender: F
+    alive: false
+    death_date: '2008-01-01'
+    parent_ids:
+    - owner
+    spouse_ids:
+    - DH
+  - id: DH
+    gender: M
+    alive: true
+  - id: G1
+    gender: M
+    alive: true
+    parent_ids:
+    - D
+    - DH
+  - id: G2
+    gender: F
+    alive: true
+    parent_ids:
+    - D
+    - DH
+expected:
+  status: COMPUTED
+  shares:
+    S: 1/2
+    G1: 1/4
+    G2: 1/4

@@ -1,0 +1,42 @@
+# Widow, son, daughter and mother are four Class I units: 1/4 each.
+id: g02_widow_children_mother
+advocate_reviewed: false
+reasoning: 'Widow, son, daughter and mother are four Class I units: 1/4 each.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2016-05-01'
+    personal_law: HINDU
+    parent_ids:
+    - Mo
+  property_type: separate
+  persons:
+  - id: W
+    gender: F
+    alive: true
+    spouse_ids:
+    - owner
+  - id: S
+    gender: M
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: D
+    gender: F
+    alive: true
+    parent_ids:
+    - owner
+    - W
+  - id: Mo
+    gender: F
+    alive: true
+expected:
+  status: COMPUTED
+  shares:
+    W: 1/4
+    S: 1/4
+    D: 1/4
+    Mo: 1/4

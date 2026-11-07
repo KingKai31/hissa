@@ -1,0 +1,24 @@
+# No Class I heir: Class II entry I, the living father, takes all.
+id: g14_class2_father
+advocate_reviewed: false
+reasoning: 'No Class I heir: Class II entry I, the living father, takes all.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: M
+    death_date: '2016-01-01'
+    personal_law: HINDU
+    parent_ids:
+    - FA
+  property_type: separate
+  persons:
+  - id: FA
+    gender: M
+    alive: true
+expected:
+  status: COMPUTED
+  shares:
+    FA: '1'
+  rules:
+  - HSA_SCH_CL2_I

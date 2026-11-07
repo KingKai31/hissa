@@ -1,0 +1,37 @@
+# Childless widow, own acquisition: s.15(1)(b) heirs of husband; with no Class I heir the husband's living father (Class II entry I) takes all.
+id: g12_female_other_source_husband_heirs_class2
+advocate_reviewed: false
+reasoning: 'Childless widow, own acquisition: s.15(1)(b) heirs of husband; with no Class I heir the husband''s living father (Class II entry I) takes all.'
+case:
+  state: MH
+  deceased:
+    id: owner
+    gender: F
+    death_date: '2018-04-01'
+    personal_law: HINDU
+    parent_ids:
+    - FF
+  property_type: separate
+  persons:
+  - id: H
+    gender: M
+    alive: false
+    death_date: '2000-01-01'
+    parent_ids:
+    - HF
+    spouse_ids:
+    - owner
+  - id: HF
+    gender: M
+    alive: true
+  - id: FF
+    gender: M
+    alive: true
+  property_source: other
+expected:
+  status: COMPUTED
+  shares:
+    HF: '1'
+  rules:
+  - HSA_S15_1_B
+  - HSA_SCH_CL2_I
