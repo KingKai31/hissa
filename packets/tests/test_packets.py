@@ -209,3 +209,29 @@ def test_samples_use_shaped_fonts_and_stay_searchable():
     mh_pdf, ka_pdf = build_samples()["mh"], build_samples()["ka"]
     assert "क्षत्रिय" in pdf_text(mh_pdf) and "श्रीकृष्ण" in pdf_text(mh_pdf)
     assert "ಶ್ರೀನಿವಾಸ" in pdf_text(ka_pdf) and "ಕ್ಷೇತ್ರ" in pdf_text(ka_pdf)
+
+
+# --- layout: no duplicates ---------------------------------------------------
+def test_checklist_items_once_per_packet():
+    from hissa_packets.revenue import PACS_ITEMS
+    for p in (build_mh_packet(mh()), build_ka_packet(ka()), build_pacs_checklist("CASE-X-ONE", "KA")):
+        t = " ".join(pdf_text(p.pdf).split())
+        for item, _ in PACS_ITEMS:
+            assert t.count(item) == 1, item
+        assert t.count("PACS / bank checklist") == 1
+    from pypdf import PdfReader
+    import io
+    assert len(PdfReader(io.BytesIO(build_mh_packet(mh()).pdf)).pages) <= 2
+
+
+def test_deceased_never_a_heir_row():
+    from hissa_packets.revenue import _tree_rows
+    rows = _tree_rows(ka().tree)
+    assert [r[0] for r in rows] == ["Lakshmi"]
+    assert all(r[1].lower() != "deceased" for r in rows)
+    t = " ".join(pdf_text(build_ka_packet(ka()).pdf).split())
+    assert t.count("deceased deceased") == 0
+    m = build_mh_packet(mh())
+    t = pdf_text(m.pdf)
+    assert t.index("Deceased") < t.index("Heir list (names and relations only)")
+    assert t.index("Deceased\n") < t.index("Ram Patil")

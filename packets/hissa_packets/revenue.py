@@ -113,6 +113,7 @@ class KAPacketInput(_M):
     taluka: str
     district: str
     deceased_name: str
+    date_of_death: Optional[date] = None
     tree: list[TreeNode] = Field(min_length=1)
     affidavits: list[Affidavit] = Field(default_factory=list)
     death_certificates: list[DeathCert] = Field(default_factory=list)
@@ -153,10 +154,14 @@ PACS_ITEMS = [
 ]
 
 
-def _pacs(story: list, heading: str = "h2") -> None:
+def _pacs(story: list, signers: list[tuple[str, str]], heading: str = "h2") -> None:
+    """Checklist once (Item | Who signs | Signature | Date), then one signature row per signer."""
     story += [P("PACS / bank checklist", heading),
-              table([["Item", "Who signs"]] + [[a, b] for a, b in PACS_ITEMS], [110 * mm_, 55 * mm_]),
-              Spacer(1, 6), P("Signatures", "h2"), sig_lines([a for a, _ in PACS_ITEMS])]
+              table([["Item", "Who signs", "Signature", "Date"]] + [[a, b, "", ""] for a, b in PACS_ITEMS],
+                    [75 * mm_, 40 * mm_, 35 * mm_, 15 * mm_]),
+              Spacer(1, 6), P("Signatures", "h2"),
+              table([["Name", "Role", "Signature", "Date"]] + [[n, r, "", ""] for n, r in signers] +
+                    [["Society secretary", "PACS", "", ""]], [55 * mm_, 40 * mm_, 55 * mm_, 15 * mm_])]
 
 
 def _finish(kind: str, state: str, inp: _M, story, footer, extra: dict) -> Packet:
@@ -178,14 +183,14 @@ def build_mh_packet(inp: MHPacketInput) -> Packet:
                        ["Packet contents", "Heir list, deceased details, document checklist, affidavit draft, "
                         "declaration, PACS/bank checklist"]], [50 * mm_, 115 * mm_], header=False),
                 P(NO_GUARANTEE, "h2"),
-                P("Heir list (names and relations only)", "h2"),
-                table([["No.", "Name", "Relation to deceased"]] +
-                      [[str(i), h.name, h.relation] for i, h in enumerate(inp.heirs, 1)],
-                      [15 * mm_, 85 * mm_, 65 * mm_]),
                 P("Deceased", "h2"),
                 table([["Name", d.name], ["Date of death", d.date_of_death.isoformat()],
                        ["Death certificate ref", d.death_certificate_ref or "to be attached"]],
                       [50 * mm_, 115 * mm_], header=False),
+                P("Heir list (names and relations only)", "h2"),
+                table([["No.", "Name", "Relation to deceased"]] +
+                      [[str(i), h.name, h.relation] for i, h in enumerate(inp.heirs, 1)],
+                      [15 * mm_, 85 * mm_, 65 * mm_]),
                 P("Document checklist", "h2"),
                 table([["Document", "SHA-256"]] + [[x.title, x.sha256] for x in inp.documents]
                       if inp.documents else [["Document", "SHA-256"], ["(none attached yet)", ""]],
@@ -206,14 +211,19 @@ def build_mh_packet(inp: MHPacketInput) -> Packet:
                     [[h.name, h.statement_recorded_on.isoformat() if h.statement_recorded_on else "pending"]
                      for h in inp.heirs], [100 * mm_, 65 * mm_]))
     st.append(sig_lines(["Applicant signature", "Date"]))
-    _pacs(st)
+    _pacs(st, [(h.name, h.relation) for h in inp.heirs])
     return _finish("mh_varas", "MH", inp, st, BASE_FOOTER,
                    {"sections": ["cover", "heirs", "deceased", "documents", "same_person_affidavit",
                                  "declaration", "pacs_checklist"],
                     "documents": [{"title": x.title, "sha256": x.sha256} for x in inp.documents]})
 
 
+def _is_deceased(n: TreeNode) -> bool:
+    return n.relation.strip().lower() == "deceased"
+
+
 def _tree_rows(nodes: list[TreeNode]) -> list[list[str]]:
+    nodes = [n for n in nodes if not _is_deceased(n)]  # the deceased is a header line, never a row
     kids: dict[Optional[str], list[TreeNode]] = {}
     ids = {n.id for n in nodes}
     for n in nodes:
@@ -230,9 +240,19 @@ def _tree_rows(nodes: list[TreeNode]) -> list[list[str]]:
     return rows
 
 
+def _dod(inp: KAPacketInput):
+    if inp.date_of_death:
+        return inp.date_of_death.isoformat()
+    for c in inp.death_certificates:
+        if c.name == inp.deceased_name:
+            return c.date_of_death.isoformat()
+    return None
+
+
 def build_ka_packet(inp: KAPacketInput) -> Packet:
     st: list = [P("Pauti Khate input file — Karnataka", "h1"), P("ಪೌತಿ ಖಾತೆ / Pauti Khate", "h2"),
-                table([["Case", inp.case_id], ["Survey no.", inp.parcel_id], ["Deceased", inp.deceased_name],
+                table([["Case", inp.case_id], ["Survey no.", inp.parcel_id],
+                       ["Deceased", inp.deceased_name + (f" (died {_dod(inp)})" if _dod(inp) else "")],
                        ["Village / taluka / district", f"{inp.village} / {inp.taluka} / {inp.district}"]],
                       [50 * mm_, 115 * mm_], header=False),
                 P(NO_GUARANTEE, "h2"), P(KA_FOOTER, "p"),
@@ -249,7 +269,7 @@ def build_ka_packet(inp: KAPacketInput) -> Packet:
                       [[c.name, c.date_of_death.isoformat(), c.cert_ref] for c in inp.death_certificates]
                       or [["Name", "Date of death", "Certificate ref"], ["(none yet)", "", ""]],
                       [75 * mm_, 40 * mm_, 50 * mm_])]
-    _pacs(st)
+    _pacs(st, [(n.name, n.relation) for n in inp.tree if not _is_deceased(n) and n.alive])
     return _finish("ka_pauti_khate", "KA", inp, st, [KA_FOOTER] + BASE_FOOTER,
                    {"sections": ["cover", "family_tree", "affidavits", "death_certificates", "pacs_checklist"],
                     "counts": {"affidavits": len(inp.affidavits), "death_certificates": len(inp.death_certificates)}})
@@ -262,7 +282,7 @@ def build_pacs_checklist(case_id: str, state: str) -> Packet:
         state: str
     inp = _I(case_id=case_id, state=state)
     st: list = [P(f"Case {case_id} — {state}")]
-    _pacs(st, "h1")
+    _pacs(st, [], "h1")
     return _finish("pacs_checklist", state, inp, st, BASE_FOOTER, {"sections": ["pacs_checklist"]})
 
 
