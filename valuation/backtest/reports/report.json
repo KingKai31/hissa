@@ -1,0 +1,63 @@
+{
+  "data": "synthetic(seed=0)",
+  "n_comps": 2600,
+  "temporal_split": {
+    "n": 781,
+    "answered": 727,
+    "abstain_rate": 0.06914212548015364,
+    "grades": {
+      "A": 53,
+      "B": 365,
+      "C": 309
+    },
+    "p10_breach_rate": 0.10453920220082531,
+    "p90_exceed_rate": 0.13067400275103164,
+    "coverage_p10_p90": 0.7647867950481431,
+    "overestimate_rate": 0.24209078404401652,
+    "median_band_width": 0.6771476291738419,
+    "baseline_same_subset": {
+      "p10_breach_rate": 0.29298486932599727,
+      "overestimate_rate": 0.13342503438789546,
+      "median_band_width": 0.0,
+      "abstain_rate": 0.0
+    },
+    "baseline_all": {
+      "p10_breach_rate": 0.29449423815621,
+      "overestimate_rate": 0.1382842509603073,
+      "median_band_width": 0.0,
+      "abstain_rate": 0.0
+    },
+    "train_n": 1819,
+    "test_n": 781,
+    "g_est": 0.07809440482336516,
+    "beta": 0.09779119262021405
+  },
+  "leave_one_village_out": {
+    "n": 2592,
+    "answered": 634,
+    "abstain_rate": 0.7554012345679012,
+    "grades": {
+      "A": 0,
+      "B": 0,
+      "C": 634
+    },
+    "p10_breach_rate": 0.10094637223974763,
+    "p90_exceed_rate": 0.13564668769716087,
+    "coverage_p10_p90": 0.7634069400630915,
+    "overestimate_rate": 0.2697160883280757,
+    "median_band_width": 0.8401821031242928,
+    "baseline_same_subset": {
+      "p10_breach_rate": 0.2539432176656151,
+      "overestimate_rate": 0.12933753943217666,
+      "median_band_width": 0.0,
+      "abstain_rate": 0.0
+    },
+    "baseline_all": {
+      "p10_breach_rate": 0.31905864197530864,
+      "overestimate_rate": 0.15933641975308643,
+      "median_band_width": 0.0,
+      "abstain_rate": 0.0
+    },
+    "villages": 115
+  }
+}
