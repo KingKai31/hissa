@@ -37,6 +37,7 @@ class Channel(str, enum.Enum):
     whatsapp = "whatsapp"
     in_person = "in_person"
     sms = "sms"
+    sakhi = "sakhi"
 
 
 class PersonRole(str, enum.Enum):
@@ -81,6 +82,12 @@ class Case(Base):
     version: Mapped[int] = mapped_column(default=0)
     operator_id: Mapped[Optional[uuid.UUID]] = mapped_column(sa.ForeignKey("operators.id"))
     created_at: Mapped[datetime] = _now()
+    fee_eligible: Mapped[bool] = mapped_column(default=True, server_default=sa.true())
+    dlsa_flag: Mapped[bool] = mapped_column(default=False, server_default=sa.false())
+    cool_off_until: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))
+    women_baseline: Mapped[Optional[int]]
+    women_at_packet: Mapped[Optional[int]]
+    women_at_certification: Mapped[Optional[int]]
     parcel: Mapped[Optional["Parcel"]] = relationship(uselist=False, back_populates="case")
 
 
@@ -112,6 +119,7 @@ class Person(Base):
     alive: Mapped[bool] = mapped_column(default=True)
     death_date: Mapped[Optional[date]]
     is_minor: Mapped[bool] = mapped_column(default=False)
+    listed: Mapped[bool] = mapped_column(default=True, server_default=sa.true())
 
 
 class Relation(Base):
@@ -139,10 +147,16 @@ class Document(Base):
 
 
 class Consent(Base):
+    """One row per (person, purpose). Free-form details live in `record` (JSON)."""
+
     __tablename__ = "consents"
+    __table_args__ = (sa.UniqueConstraint("person_id", "purpose", name="uq_consents_person_purpose"),)
     id: Mapped[uuid.UUID] = _uuid()
     case_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("cases.id"), index=True)
-    person_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("persons.id"), unique=True)
+    person_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("persons.id"))
+    purpose: Mapped[str] = mapped_column(sa.String(50), default="succession_processing",
+                                         server_default="succession_processing")
+    guardian_person_id: Mapped[Optional[uuid.UUID]] = mapped_column(sa.ForeignKey("persons.id"))
     status: Mapped[ConsentStatus] = mapped_column(
         _enum(ConsentStatus, "consent_status"), default=ConsentStatus.pending
     )
@@ -205,3 +219,28 @@ class Outbox(Base):
     created_at: Mapped[datetime] = _now()
     delivered_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))
     attempts: Mapped[int] = mapped_column(default=0)
+
+
+class Notice(Base):
+    """Per-heir notice. Women heirs: channel must be sakhi/in_person, never the initiator."""
+
+    __tablename__ = "notices"
+    id: Mapped[uuid.UUID] = _uuid()
+    case_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("cases.id"), index=True)
+    person_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("persons.id"), index=True)
+    channel: Mapped[str] = mapped_column(sa.String(32))
+    via_initiator: Mapped[bool] = mapped_column(default=False, server_default=sa.false())
+    sent_at: Mapped[datetime] = mapped_column(sa.DateTime(timezone=True))
+    acknowledged_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))
+    created_at: Mapped[datetime] = _now()
+
+
+class ApiKey(Base):
+    """Only the sha256 of the key is stored."""
+
+    __tablename__ = "api_keys"
+    id: Mapped[uuid.UUID] = _uuid()
+    operator_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("operators.id"))
+    key_hash: Mapped[str] = mapped_column(sa.String(64), unique=True)
+    created_at: Mapped[datetime] = _now()
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))

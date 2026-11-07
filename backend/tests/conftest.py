@@ -1,5 +1,6 @@
 import os
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 import psycopg
@@ -20,9 +21,12 @@ os.environ["DATABASE_URL"] = TEST_URL.render_as_string(hide_password=False)
 
 from app.db import get_engine, get_sessionmaker  # noqa: E402
 from app.models import (  # noqa: E402
-    Consent, ConsentStatus, Document, Packet, Person, PersonRole,
+    Consent, ConsentStatus, Document, Notice, Packet, Person, PersonRole,
 )
+from app.security import create_operator, limiter  # noqa: E402
 from app.services import create_case  # noqa: E402
+
+CTX: dict = {}
 
 PARCEL = dict(state="MH", district="Pune", taluka="Haveli", village="Uruli", survey_no="12", hissa_no="3A")
 
@@ -46,9 +50,11 @@ def _database():
 def _clean():
     with get_engine().begin() as c:
         c.execute(text(
-            "truncate outbox, events, consents, relations, documents, packets, stall_codes, "
-            "persons, parcels, cases, operators restart identity cascade"
+            "truncate outbox, events, consents, notices, relations, documents, packets, stall_codes, "
+            "persons, parcels, cases, api_keys, operators restart identity cascade"
         ))
+    limiter.reset()
+    CTX["op_a"] = make_operator("A")
 
 
 @pytest.fixture
@@ -57,16 +63,33 @@ def session():
         yield s
 
 
+def make_operator(name="X"):
+    with get_sessionmaker().begin() as s:
+        op, key = create_operator(s, name)
+        return {"id": op.id, "key": key}
+
+
+def client_for(op):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    return TestClient(app, headers={"X-API-Key": op["key"]})
+
+
 @pytest.fixture
 def client():
+    return client_for(CTX["op_a"])
+
+
+@pytest.fixture
+def anon():
     from fastapi.testclient import TestClient
     from app.main import app
     return TestClient(app)
 
 
-def new_case() -> uuid.UUID:
+def new_case(op=None) -> uuid.UUID:
     with get_sessionmaker().begin() as s:
-        return create_case(s, PARCEL).id
+        return create_case(s, PARCEL, (op or CTX["op_a"])["id"]).id
 
 
 def seed_ready_for_packet(case_id, consent=ConsentStatus.granted, heirs=2):
@@ -77,5 +100,6 @@ def seed_ready_for_packet(case_id, consent=ConsentStatus.granted, heirs=2):
             p = Person(case_id=case_id, role=PersonRole.heir, name_enc=f"Heir {i}", gender="F")
             s.add(p)
             s.flush()
+            s.add(Notice(case_id=case_id, person_id=p.id, channel="sakhi", sent_at=datetime.now(timezone.utc)))
             s.add(Consent(case_id=case_id, person_id=p.id, status=consent))
         s.add(Packet(case_id=case_id, kind="e-Hakk"))
