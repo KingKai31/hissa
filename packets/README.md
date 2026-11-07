@@ -1,0 +1,9 @@
+# packets — `hissa_packets`: revenue packet PDFs, family view, lendability card
+- Revenue packets (reportlab, deterministic PDF + JSON manifest): `build_mh_packet` (e-Hakk varas file), `build_ka_packet` (Pauti Khate input; footer "Input for VAO inquiry, not verified by Hissa"), `build_pacs_checklist`, `build_batch_cover` (per-village camp-day sheet).
+- Heirs appear by name + relation only. Inputs forbid a share field and reject any fraction/percentage text (`7/12` extract name is allowed). Every packet says "No guarantee of mutation; revenue officers decide".
+- QR = `hissa:v1:<case_id>:<content_sha256>` (hash of canonical input JSON). No PII. Manifest also has `pdf_sha256`.
+- `build_family_view`: default shares from `hissa_rules` with rules + inputs; UNDETERMINED prints "Undetermined — free legal aid (DLSA)" and no numbers. One identical PDF for all heirs.
+- Lendability card (`build_card`, `card_pdf`, router `hissa_packets.api.router`, POST `/lendability/card` and `/lendability/card.pdf`): title green/amber/red, heir status, one state's charges (MH: MCS s.48 + MH 1974 Act; KA: boja + KA 1974 Act), P10 + grade or ABSTAIN, route notes (CGTMSE only for trader/processing units). Red adds an `open_case` action. Only case id + parcel id.
+- Fonts: Noto Sans Devanagari/Kannada in `hissa_packets/fonts` (SIL OFL, licence included). Limitation: reportlab does no complex-script shaping, so conjuncts/matras may render unshaped; keep Indic text to short labels/names until a shaping step is added.
+- Statute names/sections are as supplied in the task brief; counsel must verify before production.
+- Run (from `packets/`): `python -m uv venv .venv && python -m uv pip install --python .venv/Scripts/python.exe reportlab pydantic pyyaml fastapi numpy pandas pytest httpx pypdf fonttools` then `.venv/Scripts/python.exe -m pytest` (reads `../rules`, `../valuation`).
