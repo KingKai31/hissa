@@ -1,0 +1,14 @@
+flow: hissa-heir-event
+version: 1
+description: Branch on heir event type
+trigger: {type: webhook, auth: hmac_sha256_header, header: X-Hissa-Signature}
+steps:
+  - id: route
+    type: branch
+    on: "{{trigger.body.event_type}}"
+    cases:
+      consent_given:   [{type: http, method: POST, url: "{{env.BACKEND_URL}}/cases/{{trigger.body.case_id}}/heirs/{{trigger.body.heir_id}}/consent"}]
+      consent_refused: [{type: http, method: POST, url: "{{env.BACKEND_URL}}/cases/{{trigger.body.case_id}}/transition", body: {to: "DISPUTED"}}]
+      no_response:     [{type: agent, agent: hissa-reach, input: "{{trigger.body}}"}]
+      doc_uploaded:    [{type: http, method: POST, url: "{{env.BACKEND_URL}}/cases/{{trigger.body.case_id}}/documents/review"}]
+    default: [{type: http, method: POST, url: "{{env.BACKEND_URL}}/cases/{{trigger.body.case_id}}/audit", body: {note: "unknown_event"}}]

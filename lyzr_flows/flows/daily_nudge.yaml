@@ -1,0 +1,26 @@
+flow: hissa-daily-nudge
+version: 1
+description: Daily schedule; loop over pending heirs; agent proposes, backend constraints decide
+trigger: {type: schedule, cron: "0 8 * * *", timezone: Asia/Kolkata}
+steps:
+  - id: pending
+    type: http
+    method: GET
+    url: "{{env.BACKEND_URL}}/heirs/pending-consent"
+  - id: each
+    type: loop
+    over: "{{pending.output.heirs}}"
+    steps:
+      - id: propose
+        type: agent
+        agent: hissa-reach
+        input: "{{item}}"
+      - id: constrain
+        type: http   # applies deterministic constraints (hissa_lyzr.policy.apply_constraints)
+        method: POST
+        url: "{{env.BACKEND_URL}}/nudges/constrain"
+        body: {heir_id: "{{item.id}}", proposal: "{{propose.output}}"}
+      - id: send
+        type: condition
+        if: "{{constrain.output.allowed}} == true"
+        then: {type: http, method: POST, url: "{{env.BACKEND_URL}}/nudges/send", body: "{{constrain.output.plan}}"}
