@@ -21,28 +21,34 @@ def hash_key(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
-def create_operator(s: Session, name: str, phone: Optional[str] = None) -> tuple[Operator, str]:
-    """Returns (operator, plaintext key). The key is shown once and never stored."""
+def create_operator(s: Session, name: str, phone: Optional[str] = None,
+                    role: str = "operator") -> tuple[Operator, str]:
+    """Returns (operator, plaintext key). The key is shown once and never stored.
+    role 'lender' keys may only read lender views (value band); they own no cases."""
     op = Operator(name_enc=name, phone_enc=phone)
     s.add(op)
     s.flush()
     key = "hk_" + secrets.token_urlsafe(32)
-    s.add(ApiKey(operator_id=op.id, key_hash=hash_key(key)))
+    s.add(ApiKey(operator_id=op.id, key_hash=hash_key(key), role=role))
     s.flush()
     return op, key
 
 
-def authenticate(s: Session, key: Optional[str]) -> UUID:
+def authenticate_role(s: Session, key: Optional[str]) -> tuple[UUID, str]:
     """Look up the key as table owner (api_keys is not readable by the app role)."""
     if not key:
         raise HTTPException(401, "missing api key")
     row = s.execute(
-        select(ApiKey.operator_id).join(Operator, Operator.id == ApiKey.operator_id)
+        select(ApiKey.operator_id, ApiKey.role).join(Operator, Operator.id == ApiKey.operator_id)
         .where(ApiKey.key_hash == hash_key(key), ApiKey.revoked_at.is_(None), Operator.active.is_(True))
-    ).scalar_one_or_none()
+    ).first()
     if row is None:
         raise HTTPException(401, "invalid api key")
-    return row
+    return row[0], row[1]
+
+
+def authenticate(s: Session, key: Optional[str]) -> UUID:
+    return authenticate_role(s, key)[0]
 
 
 def scope_to_operator(s: Session, operator_id: UUID) -> None:
@@ -83,10 +89,26 @@ def rate_limit_per_min() -> int:
 def operator_session(x_api_key: Optional[str] = Header(default=None)):
     """FastAPI dependency: authenticated, rate-limited, RLS-scoped transaction."""
     with get_sessionmaker().begin() as s:
-        op_id = authenticate(s, x_api_key)
+        op_id, role = authenticate_role(s, x_api_key)
+        if role != "operator":
+            raise HTTPException(403, "lender keys cannot use operator endpoints")
         wait = limiter.check(op_id, rate_limit_per_min())
         if wait is not None:
             raise HTTPException(429, "rate limit exceeded", headers={"Retry-After": str(wait)})
         scope_to_operator(s, op_id)
-        s.info["operator_id"] = op_id
+        s.info["operator_id"], s.info["role"] = op_id, role
+        yield s
+
+
+def card_session(x_api_key: Optional[str] = Header(default=None)):
+    """Operator OR lender key. Operators are RLS-scoped to their own cases; a lender reads any case by id
+    (own-session, no RLS role) and is only ever used for the lendability card."""
+    with get_sessionmaker().begin() as s:
+        op_id, role = authenticate_role(s, x_api_key)
+        wait = limiter.check(op_id, rate_limit_per_min())
+        if wait is not None:
+            raise HTTPException(429, "rate limit exceeded", headers={"Retry-After": str(wait)})
+        if role == "operator":
+            scope_to_operator(s, op_id)
+        s.info["operator_id"], s.info["role"] = op_id, role
         yield s

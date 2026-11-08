@@ -13,14 +13,13 @@ from . import assemble, paths  # noqa: F401
 from . import valuation
 from .audit import append_event
 from .models import Case, Packet
-from .security import operator_session
+from .security import card_session, operator_session
 
 from hissa_case import Route, build_graph, triage  # noqa: E402
 from hissa_packets import (  # noqa: E402
     FamilyViewInput, KAPacketInput, LendabilityInput, MHPacketInput, build_card, build_family_view,
     build_ka_packet, build_mh_packet,
 )
-from hissa_packets.api import router as card_router  # noqa: E402,F401  (stateless POST /lendability/card[.pdf])
 from hissa_packets.revenue import Deceased as MHDeceased, Doc as MHDoc, Heir as MHHeir, TreeNode  # noqa: E402
 
 router = APIRouter()
@@ -127,7 +126,9 @@ def post_packet(case_id: UUID, s=Depends(operator_session)):
 
 
 @router.get("/cases/{case_id}/lendability")
-def get_lendability(case_id: UUID, s=Depends(operator_session)):
+def get_lendability(case_id: UUID, s=Depends(card_session)):
+    """Lender keys get the value band (P10 + grade); operator keys get the card with no value fields."""
+    lender = s.info["role"] == "lender"
     case = _case(s, case_id)
     p = case.parcel
     ci, heirs = _inputs(s, case)
@@ -139,7 +140,8 @@ def get_lendability(case_id: UUID, s=Depends(operator_session)):
     rec = ci.record
     docs = assemble.documents(s, case.id)
     meta = next((d.meta for d in reversed(docs) if d.meta and "area_ha" in d.meta), {}) or {}
-    v, src = valuation.band(p.state, p.taluka, p.village, meta.get("area_ha"), bool(meta.get("irrigated")))
+    v, src = (valuation.band(p.state, p.taluka, p.village, meta.get("area_ha"), bool(meta.get("irrigated")))
+              if lender else (None, None))  # operators: valuation is never even computed
     value = ({"grade": "ABSTAIN"} if v is None
              else {"grade": v.grade, "p10": v.lender_value})
     inp = LendabilityInput(
@@ -148,5 +150,8 @@ def get_lendability(case_id: UUID, s=Depends(operator_session)):
         heirs_documented=assemble.heirs_documented(s, case, heirs),
         dispute=bool(rec.dispute), value=value)
     card = build_card(inp).model_dump(mode="json")
+    if not lender:
+        del card["value"]
+        return card
     card["value_data_source"] = src
     return card

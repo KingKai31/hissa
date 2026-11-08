@@ -259,7 +259,6 @@ def consent_out(c, token: Optional[str] = None) -> ConsentOut:
 
 app = FastAPI(title="Hissa")
 app.include_router(integration.router)  # analysis, packet, GET lendability
-app.include_router(integration.card_router)  # stateless POST /lendability/card(.pdf)
 app.include_router(voice_wiring.voice_router())  # /voice/whatsapp/webhook
 
 

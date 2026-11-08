@@ -246,5 +246,6 @@ class ApiKey(Base):
     id: Mapped[uuid.UUID] = _uuid()
     operator_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("operators.id"))
     key_hash: Mapped[str] = mapped_column(sa.String(64), unique=True)
+    role: Mapped[str] = mapped_column(sa.String(20), default="operator", server_default="operator")
     created_at: Mapped[datetime] = _now()
     revoked_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))

@@ -25,6 +25,72 @@ def _demo():
     return m
 
 
+def _lender_client():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.security import create_operator
+    with get_sessionmaker().begin() as s:
+        _, key = create_operator(s, "L", role="lender")
+    return TestClient(app, headers={"X-API-Key": key})
+
+
+VALUE_KEYS = {"value", "value_data_source", "p10", "grade", "lender_p10"}
+
+
+def _has_value(o) -> bool:
+    if isinstance(o, dict):
+        return any(k in VALUE_KEYS or _has_value(v) for k, v in o.items())
+    return isinstance(o, list) and any(_has_value(v) for v in o)
+
+
+def test_lender_sees_value_operator_does_not(client, tmp_path, monkeypatch):
+    vdir = tmp_path / "val"
+    _demo().write_demo_valuation(vdir)
+    monkeypatch.setenv("VALUATION_DATA_DIR", str(vdir))
+    r = client.post("/cases", json={"parcel": dict(state="MH", district="Solapur", taluka="Akkalkot",
+                                                   village="Hannur", survey_no="118", hissa_no="2")})
+    cid = r.json()["id"]
+    d = _person(client, cid, name="Shivaji Patil", relation="owner", role="deceased")
+    client.put(f"/cases/{cid}/persons/{d['id']}/profile", json={"gender": "M", "alive": False, "death_date": "2014-03-12"})
+    _person(client, cid, name="Ramesh Patil", relation="son")
+    client.post(f"/cases/{cid}/documents", json={"type": "7/12", "sha256": "a" * 64, "source": "t",
+                                                 "meta": {"area_ha": 1.8, "irrigated": True,
+                                                          "record": {"property_type": "separate"}}})
+    op = client.get(f"/cases/{cid}/lendability")
+    assert op.status_code == 200 and not _has_value(op.json())
+    assert {"title_status", "heir_status", "charges", "route_notes"} <= set(op.json())
+    lender = _lender_client()
+    lc = lender.get(f"/cases/{cid}/lendability")
+    assert lc.status_code == 200 and lc.json()["value"]["grade"] in {"A", "B", "C"}
+    assert lc.json()["value"]["lender_p10"] > 0 and lc.json()["title_status"] == op.json()["title_status"]
+
+
+def test_lender_key_is_limited(client, anon):
+    lender = _lender_client()
+    cid = str(new_case())
+    assert lender.get(f"/cases/{cid}").status_code == 403  # operator endpoints refuse lender keys
+    assert lender.post("/cases", json={"parcel": dict(state="MH", district="d", taluka="t", village="v",
+                                                      survey_no="1", hissa_no="1")}).status_code == 403
+    assert lender.get("/metrics/women-retention").status_code == 403
+    assert anon.get(f"/cases/{cid}/lendability").status_code == 401
+    bad = anon.get(f"/cases/{cid}/lendability", headers={"X-API-Key": "hk_nope"})
+    assert bad.status_code == 401
+    assert lender.get("/cases/00000000-0000-0000-0000-000000000000/lendability").status_code == 404
+
+
+def test_cli_creates_lender_key():
+    import subprocess
+    import os
+    out = subprocess.run([sys.executable, "-m", "app.cli", "create-lender", "Bank X"], capture_output=True,
+                         text=True, cwd=ROOT / "backend", env=os.environ.copy())
+    assert out.returncode == 0 and "lender_id=" in out.stdout and "api_key=hk_" in out.stdout
+    key = out.stdout.split("api_key=")[1].split()[0]
+    from fastapi.testclient import TestClient
+    from app.main import app
+    cid = str(new_case())
+    assert TestClient(app, headers={"X-API-Key": key}).get(f"/cases/{cid}/lendability").status_code in (200, 422)
+
+
 def test_end_to_end_demo(client, tmp_path, monkeypatch):
     demo = _demo()
     from app.main import app
@@ -37,7 +103,7 @@ def test_end_to_end_demo(client, tmp_path, monkeypatch):
     res = demo.run_demo(
         client, tmp_path / "out",
         lambda: httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t", headers=hdr),
-        say=lines.append)
+        say=lines.append, lender=_lender_client())
     assert {"migrant_heir", "daughter_not_listed"} <= set(res["stall_codes"])
     assert res["verdicts"] == ["rejected", "rejected", "accepted"]
     assert [res[k]["title_status"] for k in ("card_red", "card_amber", "card_green")] == ["red", "amber", "green"]
@@ -84,7 +150,7 @@ def test_ka_packet_and_undetermined_card(client):
     assert p.json()["revenue"]["kind"] == "Pauti Khate (KA)"
     card = client.get(f"/cases/{cid}/lendability").json()
     assert card["title_status"] == "red" and card["state"] == "KA"
-    assert card["value"]["grade"] == "ABSTAIN"  # no area on any record -> no value shown
+    assert "value" not in card  # operator view never carries value fields
 
 
 def test_unknown_heir_gender_is_an_error_not_a_guess(client):
@@ -102,7 +168,7 @@ def test_voice_router_mounted_and_closed_by_default(anon):
     assert anon.post("/voice/whatsapp/webhook", content=b"{}",
                      headers={"x-hub-signature-256": "sha256=00"}).status_code == 403
     assert anon.get("/health").json() == {"ok": True}
-    assert anon.post("/lendability/card", json={}).status_code == 422  # packets router mounted
+    assert anon.post("/lendability/card", json={}).status_code == 404  # stateless value endpoint is not mounted
 
 
 # ---- outbox -------------------------------------------------------------------------------------

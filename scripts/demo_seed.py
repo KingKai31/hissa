@@ -52,8 +52,8 @@ def write_demo_valuation(d: Path) -> None:
     (d / "SYNTHETIC").write_text("synthetic data relabelled for the demo\n")
 
 
-def run_demo(c, out_dir: Path, async_http_factory, say=print) -> dict:
-    """`c`: sync client (httpx-like: get/post/put/patch) with the operator key.
+def run_demo(c, out_dir: Path, async_http_factory, say=print, lender=None) -> dict:
+    """`c`: sync client (httpx-like: get/post/put/patch) with the operator key; `lender`: same with a lender key.
     `async_http_factory()`: httpx.AsyncClient for the MCP backend adapter, same key."""
     import app.paths  # noqa: F401
     from hissa_intake import parse_mh, verify_detailed
@@ -94,9 +94,12 @@ def run_demo(c, out_dir: Path, async_http_factory, say=print) -> dict:
         say(f"  -> {r['state']} (v{r['version']})")
 
     def card(case_id, label):
-        k = ok(c.get(f"/cases/{case_id}/lendability"))
+        k = ok(lender.get(f"/cases/{case_id}/lendability"))
+        o = ok(c.get(f"/cases/{case_id}/lendability"))
+        assert "value" not in o and "value_data_source" not in o and o["title_status"] == k["title_status"]
         say(f"  Lendability card [{label}]: {k['title_status'].upper()} | {'; '.join(k['title_reasons'])}")
-        say(f"    heirs: {k['heir_status']} | value: {k['value']['text']} ({k['value_data_source']} data)")
+        say(f"    lender view:   heirs {k['heir_status']} | value: {k['value']['text']} ({k['value_data_source']} data)")
+        say(f"    operator view: heirs {o['heir_status']} | no value fields (keys: {', '.join(sorted(o))[:60]}...)")
         pdf, _ = card_pdf(LendabilityCard.model_validate(k))
         (out_dir / f"lendability_{label}.pdf").write_bytes(pdf)
         return k
@@ -253,17 +256,31 @@ def main() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     os.environ["VALUATION_DATA_DIR"] = tempfile.mkdtemp(prefix="hissa_demo_val_")
     write_demo_valuation(Path(os.environ["VALUATION_DATA_DIR"]))
-    hdr = {"X-API-Key": key}
+    lkey = os.environ.get("DEV_LENDER_KEY") or _create_dev_lender()
+    hdr, lhdr = {"X-API-Key": key}, {"X-API-Key": lkey}
     if a.url:
         c = httpx.Client(base_url=a.url, headers=hdr, timeout=120)
+        lender = httpx.Client(base_url=a.url, headers=lhdr, timeout=120)
         mk = lambda: httpx.AsyncClient(base_url=a.url, headers=hdr, timeout=120)  # noqa: E731
     else:
         from fastapi.testclient import TestClient
         from app.main import app
-        c = TestClient(app, headers=hdr)
+        c, lender = TestClient(app, headers=hdr), TestClient(app, headers=lhdr)
         mk = lambda: httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://hissa",  # noqa: E731
                                        headers=hdr, timeout=120)
-    run_demo(c, Path(a.out), mk)
+    run_demo(c, Path(a.out), mk, lender=lender)
+
+
+def _create_dev_lender() -> str:
+    """Create a dev lender key and keep it in .env (git-ignored) as DEV_LENDER_KEY."""
+    from app.db import get_sessionmaker
+    from app.security import create_operator
+    with get_sessionmaker().begin() as s:
+        _, key = create_operator(s, "dev lender", role="lender")
+    env = ROOT / ".env"
+    txt = env.read_text(encoding="utf-8") if env.exists() else ""
+    env.write_text(txt.rstrip("\r\n") + f"\nDEV_LENDER_KEY={key}\n", encoding="utf-8")
+    return key
 
 
 if __name__ == "__main__":

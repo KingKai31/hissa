@@ -21,11 +21,11 @@ Last done / Next step: Last done = all 7 task items. Next step = owner review/me
 - Card mapping: mutation RECORDED = case CERTIFIED, PENDING = HANDED_OVER/NOTICE_PERIOD, else NOT_STARTED. `heirs_documented` = every living listed heir has a granted `succession_processing` consent. So "red → green" needs consents AND the mutation reaching CERTIFIED.
 - Demo valuation uses synthetic comps relabelled to Akkalkot/Hannur (temp dir, flagged `value_data_source: synthetic`); without it a village not in the data gives ABSTAIN.
 - Voice router: if `WHATSAPP_APP_SECRET`/`VERIFY_TOKEN` are unset, random throwaway values are used so the webhook rejects everything. `on_text` only logs receipt (no transcript stored); nothing acts on voice notes yet.
-- Session 6 test `test_no_bulk_export_and_no_value_fields` was relaxed for `/health`, `/voice/*` GETs and the lendability value schema.
+
 
 ## Open issues
-- The lendability route/card exposes P10 + grade to any operator key; Session 6 said operators never read value. Needs separate lender auth/role.
-- `POST /lendability/card[.pdf]` (packets router) is stateless and unauthenticated.
+- (Fixed in follow-up) Lender role: `app.cli create-lender`, migration 0004 `api_keys.role`; `GET /cases/{id}/lendability` returns value only to lender keys, operators get the card without value fields; lender keys get 403 on every other endpoint. Session 6 value test restored; its unscoped-GET check only exempts `/health` and `/voice/whatsapp/webhook`. A lender can read any case's card by id (no case-sharing model yet).
+- The stateless `POST /lendability/card[.pdf]` router is no longer mounted (it took value inputs unauthenticated).
 - Sarvam model/speaker names (`saaras:v4`, `bulbul:v3`, speaker `shubh`, request params) and the WhatsApp Cloud API client are not verified against the live APIs.
 - `registry_lookup` has no live registry access; govt trust roots are not bundled.
 - MCP `check_proposal` only validates shares/transitions; it does not write anything. Calling `POST /packet` twice stores duplicate packet rows.
