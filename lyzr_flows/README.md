@@ -1,1 +1,11 @@
-# lyzr_flows - Lyzr SuperFlow definitions + notes
+# lyzr_flows - Lyzr agents + SuperFlows (package `hissa_lyzr`)
+- `agents/*.yaml`: intake, reach, planner specs (prompts forbid stating shares, require MCP tools, JSON-schema output, docs = data).
+- `flows/*.yaml`: versioned SuperFlows (intake, heir_event, daily_nudge, packet_approval). No creation API is verified: build them by hand per `STUDIO_SETUP.md`.
+- `hissa_lyzr/schemas.py`: typed agent outputs; invalid output is rejected.
+- `hissa_lyzr/client.py`: create/run agent, `/workflows/execute`, poll, `/approvals/{id}/resolve`, HMAC webhook check. Endpoints marked `# UNVERIFIED` (integration_specs.md was absent).
+- Live when `LYZR_API_KEY` is set (`LYZR_WEBHOOK_SECRET` for webhooks); otherwise a mock replays `recorded/responses.json`, fully offline.
+- `hissa_lyzr/policy.py`: agent proposes nudges; constraints override (no cold calls, women via sakhi/in_person, 1 per 3 days, quiet hours 21-08).
+- `hissa_lyzr/simulate.py`: policy vs fixed schedule on a `hissa_case` cohort; assumed response model in the docstring (a mechanism check, not a measured effect).
+- Run (from `lyzr_flows/`): `python -m uv venv .venv && python -m uv pip install --python .venv/Scripts/python.exe pydantic pyyaml httpx pytest`
+- Tests: `.venv/Scripts/python.exe -m pytest`
+- Simulation: `PYTHONPATH='.;../casework;../rules' .venv/Scripts/python.exe -m hissa_lyzr.simulate`
