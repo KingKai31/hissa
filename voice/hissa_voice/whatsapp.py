@@ -6,14 +6,17 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import logging
 import time
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
+from .audio import AudioError
 from .interfaces import STT, TTS, WhatsApp
 from .safety import is_sensitive_digits
 
 TTL_SECONDS = 30 * 24 * 3600
+log = logging.getLogger("hissa_voice")
 
 
 def verify_signature(app_secret: str, body: bytes, header: str | None) -> bool:
@@ -45,6 +48,7 @@ class WhatsAppHandler:
     log: MemoryAudioLog
     on_text: Callable[[str, str, Optional[str]], None]  # (sender_hash, text, lang)
     tts: Optional[TTS] = None
+    prepare_audio: Optional[Callable[[bytes], bytes]] = None  # e.g. audio.to_wav_16k
     now: Callable[[], float] = time.time
 
     def handle(self, payload: dict) -> int:
@@ -62,6 +66,12 @@ class WhatsAppHandler:
         audio = self.wa.download_media(m["audio"]["id"])
         self.log.add(AudioRecord(hashlib.sha256(audio).hexdigest(), sender_hash,
                                  self.now() + TTL_SECONDS))
+        if self.prepare_audio:
+            try:
+                audio = self.prepare_audio(audio)
+            except AudioError as e:
+                log.error("voice note skipped: %s", e)
+                return False
         tr = self.stt.transcribe(audio)
         lang = tr.language or "hi"
         if is_sensitive_digits(tr.text):

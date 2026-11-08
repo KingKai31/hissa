@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 
-from . import casework
+from . import casework, integration, voice_wiring
 from .casework import Refusal
 from .models import (
     Case, Channel, ConsentStatus, Event, Person, PersonRole, RelationKind,
@@ -96,6 +96,8 @@ class PersonPatch(Strict):
     name: Optional[str] = Field(default=None, min_length=1, max_length=200)
     relation: Optional[str] = Field(default=None, min_length=1, max_length=50)
     listed: Optional[bool] = None
+    migrated: Optional[bool] = None
+    residence: Optional[str] = Field(default=None, min_length=1, max_length=100)
 
     @model_validator(mode="after")
     def _any(self):
@@ -128,11 +130,14 @@ class PersonOut(BaseModel):
     is_minor: bool
     death_date: Optional[date]
     listed: bool
+    migrated: bool = False
+    residence: Optional[str] = None
 
 
 def person_out(p) -> PersonOut:
     return PersonOut(id=p.id, role=p.role, name=p.name_enc, relation=p.relation, gender=p.gender,
-                     alive=p.alive, is_minor=p.is_minor, death_date=p.death_date, listed=p.listed)
+                     alive=p.alive, is_minor=p.is_minor, death_date=p.death_date, listed=p.listed,
+                     migrated=p.migrated, residence=p.residence)
 
 
 class RelationIn(Strict):
@@ -253,6 +258,14 @@ def consent_out(c, token: Optional[str] = None) -> ConsentOut:
 
 
 app = FastAPI(title="Hissa")
+app.include_router(integration.router)  # analysis, packet, GET lendability
+app.include_router(integration.card_router)  # stateless POST /lendability/card(.pdf)
+app.include_router(voice_wiring.voice_router())  # /voice/whatsapp/webhook
+
+
+@app.get("/health")
+def health():
+    return {"ok": True}
 
 
 @app.exception_handler(Refusal)

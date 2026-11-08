@@ -1,4 +1,13 @@
 name: hissa
+# Secrets are never written here: values come from the root .env (docker compose --env-file .env ...).
+x-backend: &backend
+  build:
+    context: ..
+    dockerfile: infra/Dockerfile.backend
+  depends_on:
+    db:
+      condition: service_healthy
+
 services:
   db:
     container_name: hissa-db
@@ -16,5 +25,61 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  backend:
+    <<: *backend
+    container_name: hissa-backend
+    # run migrations, then serve
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      FIELD_KEY: ${FIELD_KEY:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_ID: ${WHATSAPP_PHONE_ID:-}
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-120}
+    ports:
+      - "${BACKEND_PORT:-8001}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  outbox:
+    <<: *backend
+    container_name: hissa-outbox
+    command: ["python", "-m", "app.outbox"]   # exits at once when LYZR_WEBHOOK_URL is empty
+    restart: on-failure
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      FIELD_KEY: ${FIELD_KEY:-}
+      LYZR_WEBHOOK_URL: ${LYZR_WEBHOOK_URL:-}
+      LYZR_WEBHOOK_SECRET: ${LYZR_WEBHOOK_SECRET:-}
+
+  mcp:
+    <<: *backend
+    container_name: hissa-mcp
+    working_dir: /srv/mcp_server
+    command: ["python", "-m", "hissa_mcp.server"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-}
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-http://127.0.0.1:8000}
+      HISSA_BACKEND_URL: http://backend:8000
+      HISSA_BACKEND_KEY: ${DEV_OPERATOR_KEY:-}
+      HISSA_RAW_DIR: /srv/data/raw
+    ports:
+      - "${MCP_PORT:-8000}:8000"
+
 volumes:
   hissa_pgdata:

@@ -6,4 +6,5 @@
 - Safety: any 6+ digit run is rejected (Aadhaar/OTP shaped); outbound calls only via `CallbackRegistry`; women-heir token is keyed in, never spoken or kept.
 - Eval: `python eval/metrics.py eval/samples/ref.txt eval/samples/hyp.txt` (CER, WER, read-back success; synthetic data).
 - Test: `cd voice && python -m pytest` (or `uv run pytest`).
-- Sarvam endpoints/model names (`saaras:v2.5`, `bulbul:v2`) are not verified against the live API.
+- Sarvam endpoints/model names (`saaras:v4`, `bulbul:v3`/`bulbul:v4-flash`, speaker `shubh`, request params) are not verified against the live API.
+- Session 12: STT `saaras:v4` (WAV upload); TTS `bulbul:v3` 8000 Hz WAV for IVR, `SarvamTTS.for_whatsapp()` = mp3, `bulbul:v4-flash` selectable. `audio.to_wav_16k` (ffmpeg) transcodes WhatsApp OGG/Opus; pass as `WhatsAppHandler(prepare_audio=...)`; no ffmpeg => note skipped with a logged error. `providers/whatsapp_cloud.py` = Cloud API client (unverified against live API).
