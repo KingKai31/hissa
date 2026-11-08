@@ -1,12 +1,12 @@
 flow: hissa-packet-approval
 version: 1
 description: Operator approval with a parallel deadline wait
-trigger: {type: webhook, auth: hmac_sha256_header, header: X-Hissa-Signature}
+trigger: {type: webhook, auth_header: X-Webhook-Secret}
 steps:
   - id: prepare
     type: http
     method: POST
-    url: "{{env.BACKEND_URL}}/cases/{{trigger.body.case_id}}/packet"
+    url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/packet"
   - id: wait
     type: parallel
     branches:
@@ -20,6 +20,6 @@ steps:
       approval:
         - type: condition
           if: "{{wait.approval.decision}} == 'approved'"
-          then: {type: http, method: POST, url: "{{env.BACKEND_URL}}/cases/{{trigger.body.case_id}}/transition", body: {to: "PACKET_APPROVED"}}
-          else: {type: http, method: POST, url: "{{env.BACKEND_URL}}/cases/{{trigger.body.case_id}}/transition", body: {to: "NEEDS_INFO"}}
-      deadline: [{type: http, method: POST, url: "{{env.BACKEND_URL}}/cases/{{trigger.body.case_id}}/escalate"}]
+          then: {type: http, method: POST, url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/transition", body: {to: "PACKET_APPROVED"}}
+          else: {type: http, method: POST, url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/transition", body: {to: "NEEDS_INFO"}}
+      deadline: [{type: http, method: POST, url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/escalate"}]

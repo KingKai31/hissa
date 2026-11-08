@@ -6,7 +6,7 @@ steps:
   - id: pending
     type: http
     method: GET
-    url: "{{env.BACKEND_URL}}/heirs/pending-consent"
+    url: "{{env.PUBLIC_BACKEND_URL}}/heirs/pending-consent"
   - id: each
     type: loop
     over: "{{pending.output.heirs}}"
@@ -18,9 +18,9 @@ steps:
       - id: constrain
         type: http   # applies deterministic constraints (hissa_lyzr.policy.apply_constraints)
         method: POST
-        url: "{{env.BACKEND_URL}}/nudges/constrain"
+        url: "{{env.PUBLIC_BACKEND_URL}}/nudges/constrain"
         body: {heir_id: "{{item.id}}", proposal: "{{propose.output}}"}
       - id: send
         type: condition
         if: "{{constrain.output.allowed}} == true"
-        then: {type: http, method: POST, url: "{{env.BACKEND_URL}}/nudges/send", body: "{{constrain.output.plan}}"}
+        then: {type: http, method: POST, url: "{{env.PUBLIC_BACKEND_URL}}/nudges/send", body: "{{constrain.output.plan}}"}

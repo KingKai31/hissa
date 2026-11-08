@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from hissa_lyzr import schemas, specs
-from hissa_lyzr.client import LyzrClient, LyzrError, parse_agent_output, sign, verify_signature
+from hissa_lyzr.client import AlreadyResolved, LyzrClient, LyzrError, check_webhook_secret, parse_agent_output
 from hissa_lyzr.mock import RECORDED
 from hissa_lyzr.policy import HeirState, apply_constraints, is_compliant
 from hissa_lyzr.schemas import Channel, NudgeProposal
@@ -85,20 +85,52 @@ def test_constraints_always_compliant():
                     assert is_compliant(apply_constraints(P(ch, T.replace(hour=hr)), h, T), h)
 
 
-def test_client_request_shapes():
+def _capture(responses=None):
     seen = []
 
     def handler(req):
-        seen.append((req.method, req.url.path, req.headers.get("x-api-key"), json.loads(req.content or b"{}")))
-        return httpx.Response(200, json={"execution_id": "e1", "status": "running", "response": "{}"})
+        seen.append((req.method, str(req.url), dict(req.headers), json.loads(req.content or b"{}")))
+        code = (responses or {}).get(len(seen), 200)
+        return httpx.Response(code, json={"execution_id": "e1", "status": "running", "response": "{}", "agent_id": "a1"})
+    return seen, handler
 
-    c = LyzrClient(api_key="k", transport=httpx.MockTransport(handler))
-    c.execute_workflow("f1", {"a": 1})
-    c.resolve_approval("ap1", True, "ok", "op")
-    assert seen[0][:3] == ("POST", "/v3/workflows/execute", "k")
-    assert seen[0][3] == {"flow_id": "f1", "input": {"a": 1}}
-    assert seen[1][:3] == ("POST", "/v3/approvals/ap1/resolve", "k")
-    assert seen[1][3] == {"decision": "approved", "comment": "ok", "resolved_by": "op"}
+
+def test_client_request_shapes():
+    seen, h = _capture()
+    c = LyzrClient(api_key="k", transport=httpx.MockTransport(h))
+    c.create_agent(specs.load_agent("intake"))
+    c.run_agent("a1", "hi", session_id="case-1", system_prompt_variables={"x": "y"})
+    c.execute_workflow("w1", {"a": 1}, webhook_secret="s")
+    c.execution("e1")
+    c.resolve_approval("ap1", True, {"note": "ok"})
+    urls = [(m, u) for m, u, _, _ in seen]
+    assert urls == [("POST", "https://agent-prod.studio.lyzr.ai/v3/agents/"),
+                    ("POST", "https://agent-prod.studio.lyzr.ai/v3/inference/chat/"),
+                    ("POST", "https://inference.studio.lyzr.ai/api/workflows/execute"),
+                    ("GET", "https://inference.studio.lyzr.ai/api/executions/e1"),
+                    ("POST", "https://inference.studio.lyzr.ai/api/approvals/ap1/resolve")]
+    assert all(hd["x-api-key"] == "k" for _, _, hd, _ in seen)
+    assert seen[1][3] == {"user_id": "hissa", "agent_id": "a1", "session_id": "case-1", "message": "hi",
+                          "system_prompt_variables": {"x": "y"}}
+    assert seen[2][3] == {"workflow_id": "w1", "input": [{"a": 1}]}
+    assert seen[2][2]["x-webhook-secret"] == "s"
+    assert seen[4][3] == {"approved": True, "data": {"note": "ok"}}
+
+
+def test_errors_and_retry():
+    seen, h = _capture({1: 401})
+    with pytest.raises(LyzrError) as e:
+        LyzrClient(api_key="bad", transport=httpx.MockTransport(h)).execution("e")
+    assert e.value.status == 401
+    seen, h = _capture({1: 503, 2: 503})
+    LyzrClient(api_key="k", transport=httpx.MockTransport(h), backoff=0).execution("e")
+    assert len(seen) == 3  # two 503s retried, then success
+    seen, h = _capture({1: 503, 2: 503, 3: 503})
+    with pytest.raises(LyzrError):
+        LyzrClient(api_key="k", transport=httpx.MockTransport(h), backoff=0).execution("e")
+    seen, h = _capture({1: 409})
+    with pytest.raises(AlreadyResolved):
+        LyzrClient(api_key="k", transport=httpx.MockTransport(h)).resolve_approval("a", True)
 
 
 def test_mock_mode_without_key(monkeypatch):
@@ -106,21 +138,24 @@ def test_mock_mode_without_key(monkeypatch):
     c = LyzrClient()
     assert not c.live
     ex = c.execute_workflow("hissa-intake", {})
-    st = c.poll(ex["execution_id"], interval=0)
-    assert st["status"] == "completed"
-    out = c.run_agent("hissa-intake", "narrative", schema=schemas.IntakeFacts)
+    assert c.poll(ex["execution_id"], interval=0)["status"] == "completed"
+    out = c.run_agent("hissa-intake", "narrative", session_id="s1", schema=schemas.IntakeFacts)
     assert out.members[1].migrated is True
-    assert c.resolve_approval("ap-1", False)["status"] == "rejected"
+    ex = c.execute_workflow("hissa-packet-approval", {})
+    st = c.poll(ex["execution_id"], interval=0)
+    assert st["status"] == "paused"
+    aid = st["pending_approval"]["awakeable_id"]
+    assert c.resolve_approval(aid, False)["approved"] is False
+    with pytest.raises(AlreadyResolved):
+        c.resolve_approval(aid, True)
     with pytest.raises(LyzrError):
         c.execute_workflow("nope", {})
 
 
-def test_webhook_signature():
-    body = b'{"x":1}'
-    sig = sign("s3cret", body)
-    assert verify_signature("s3cret", body, sig) and verify_signature("s3cret", body, "sha256=" + sig)
-    assert not verify_signature("s3cret", body + b" ", sig)
-    assert not verify_signature("", body, sig) and not verify_signature("s3cret", body, None)
+def test_webhook_secret():
+    assert check_webhook_secret("s3cret", "s3cret")
+    assert not check_webhook_secret("s3cret", "other")
+    assert not check_webhook_secret("", "") and not check_webhook_secret("s3cret", None)
 
 
 def test_simulation_deterministic_and_positive():

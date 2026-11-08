@@ -19,7 +19,7 @@
     }
   },
   "flows": {
-    "hissa-intake": {"transition": "INTAKE_DONE"},
-    "hissa-packet-approval": {"status": "waiting_approval", "approval_id": "ap-1"}
+    "hissa-intake": {"status": "completed", "output": {"transition": "INTAKE_DONE"}},
+    "hissa-packet-approval": {"status": "paused", "pending_approval": {"awakeable_id": "ap-1", "node": "Wait for Approval"}}
   }
 }
