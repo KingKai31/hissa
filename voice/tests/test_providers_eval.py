@@ -50,3 +50,27 @@ def test_readback_success_and_samples():
     hyp = metrics._lines(SAMPLES / "hyp.txt")
     assert 0 < metrics.corpus(ref, hyp, metrics.cer) < 0.1
     assert metrics.readback_success(ref, hyp) == pytest.approx(2 / 3)
+
+
+def test_sarvam_models_and_params():
+    import base64
+    import json
+    import httpx
+    from hissa_voice.providers.sarvam import SarvamSTT, SarvamTTS
+    seen = []
+
+    def h(req):
+        seen.append(req)
+        if req.url.path.endswith("text-to-speech"):
+            return httpx.Response(200, json={"audios": [base64.b64encode(b"x").decode()]})
+        return httpx.Response(200, json={"transcript": "hi", "language_code": "hi-IN"})
+
+    c = httpx.Client(transport=httpx.MockTransport(h))
+    SarvamSTT("k", client=c).transcribe(b"w", "hi")
+    assert b"saaras:v4" in seen[-1].content
+    SarvamTTS("k", client=c).synthesize("x", "hi")
+    j = json.loads(seen[-1].content)
+    assert (j["model"], j["speech_sample_rate"], j["output_audio_codec"]) == ("bulbul:v3", 8000, "wav")
+    SarvamTTS.for_whatsapp(api_key="k", client=c).synthesize("x", "hi")
+    assert json.loads(seen[-1].content)["output_audio_codec"] == "mp3"
+    SarvamTTS("k", model="bulbul:v4-flash", client=c)

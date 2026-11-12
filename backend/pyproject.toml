@@ -13,6 +13,21 @@ dependencies = [
     "pytest",
     "hypothesis",
     "httpx",
+    # sibling packages imported via app/paths.py (rules, casework, packets, valuation, voice, intake)
+    "pyyaml",
+    "numpy",
+    "pandas",
+    "reportlab",
+    "pypdf",
+    "fonttools",
+    "uharfbuzz",
+    "pdfplumber",
+    "rapidfuzz",
+    "indic-transliteration",
+    "opencv-python-headless",
+    "pyhanko",
+    "qrcode[pil]",
+    "mcp==2.3.0",  # demo/e2e call the MCP tools in-process (mcp_server/ on sys.path)
 ]
 
 [tool.uv]

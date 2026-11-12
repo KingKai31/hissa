@@ -15,3 +15,9 @@ Needs Python 3.11, uv (`pip install --user uv`, then `python -m uv ...`), Docker
 - RLS: migration 0002 adds role `hissa_app`; each request runs `SET LOCAL ROLE hissa_app` + `app.operator_id`. Needs a DB user that can SET ROLE (the compose superuser can).
 - Endpoints: persons (POST/GET/PATCH, PUT /profile for the heir's own flow), relations, documents (metadata+sha256), notices (+acknowledge), consents (POST, /confirm, /revoke, GET), GET /metrics/women-retention.
 - Women heirs: notice/consent via `sakhi`/`in_person` only; default `keep_share`; `safe_word` refusal; one-time confirmation token (PINs rejected); release/sale => 30-day cool-off + `dlsa_flag`; `fee_eligible=false` once a woman's release/sale is granted.
+
+## Session 12: integration
+- Wiring routes: `GET /cases/{id}/analysis`, `POST /cases/{id}/packet`, `GET /cases/{id}/lendability`, `/health`, `/voice/whatsapp/webhook`, `POST /lendability/card[.pdf]`. Sibling packages are put on `sys.path` by `app/paths.py`.
+- Persons PATCH accepts `migrated` + `residence` (stall-code inputs). The land record for the rules comes from the latest 7/12|RTC document's `meta.record`.
+- Outbox worker: `uv run python -m app.outbox` (needs `LYZR_WEBHOOK_URL` + `LYZR_WEBHOOK_SECRET`; idle/exit when the URL is empty).
+- Demo (from repo root, dev DB migrated, `DEV_OPERATOR_KEY` in `.env`): `python -m uv run --project backend python scripts/demo_seed.py` -> PDFs in `data/demo/`.

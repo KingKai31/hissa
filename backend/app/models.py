@@ -120,6 +120,8 @@ class Person(Base):
     death_date: Mapped[Optional[date]]
     is_minor: Mapped[bool] = mapped_column(default=False)
     listed: Mapped[bool] = mapped_column(default=True, server_default=sa.true())
+    migrated: Mapped[bool] = mapped_column(default=False, server_default=sa.false())
+    residence: Mapped[Optional[str]] = mapped_column(sa.String(100))
 
 
 class Relation(Base):
@@ -219,6 +221,8 @@ class Outbox(Base):
     created_at: Mapped[datetime] = _now()
     delivered_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))
     attempts: Mapped[int] = mapped_column(default=0)
+    next_attempt_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))
+    last_error: Mapped[Optional[str]] = mapped_column(sa.String(200))
 
 
 class Notice(Base):
@@ -242,5 +246,6 @@ class ApiKey(Base):
     id: Mapped[uuid.UUID] = _uuid()
     operator_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("operators.id"))
     key_hash: Mapped[str] = mapped_column(sa.String(64), unique=True)
+    role: Mapped[str] = mapped_column(sa.String(20), default="operator", server_default="operator")
     created_at: Mapped[datetime] = _now()
     revoked_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))

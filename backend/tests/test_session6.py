@@ -408,7 +408,9 @@ def test_no_bulk_export_and_no_value_fields(client):
         assert not re.search(r"export|bulk|dump|download|backup", path), path
         for method in ops:
             if method == "get":
-                assert "{case_id}" in path or path.startswith("/metrics/"), f"unscoped GET {path}"
+                # only exemptions: /health and the WhatsApp verify-token challenge (no case data)
+                assert ("{case_id}" in path or path.startswith("/metrics/") or path == "/health"
+                        or path == "/voice/whatsapp/webhook"), f"unscoped GET {path}"
     assert client.get("/cases").status_code == 405
     assert not [n for n in names if re.search(r"value|price|valuation|worth|amount|band|rupee", n, re.I)]
     # metrics are aggregates only
