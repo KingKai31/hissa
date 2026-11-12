@@ -1,0 +1,28 @@
+flow: hissa-intake
+version: 1
+description: Family narrative -> typed facts -> MCP validation -> backend transition
+trigger: {type: webhook, auth_header: X-Webhook-Secret}   # one trigger per flow; body must match trigger schema
+steps:
+  - id: extract
+    type: agent
+    agent: hissa-intake
+    input: "{{trigger.body.narrative}}"
+  - id: validate
+    type: mcp_tool
+    tool: check_proposal
+    input: "{{extract.output}}"
+  - id: gate
+    type: condition
+    if: "{{validate.output.ok}} == true"
+    then: transition
+    else: needs_clarification
+  - id: transition
+    type: http
+    method: POST
+    url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/transition"
+    body: {to: "INTAKE_DONE", facts: "{{extract.output}}"}
+  - id: needs_clarification
+    type: http
+    method: POST
+    url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/transition"
+    body: {to: "NEEDS_INFO", issues: "{{validate.output.issues}}"}

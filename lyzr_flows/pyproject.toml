@@ -1,0 +1,13 @@
+[project]
+name = "hissa-lyzr"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2", "pyyaml", "httpx", "pytest"]
+
+[tool.uv]
+package = false
+
+# casework (hissa_case) and rules (hissa_rules) are imported read-only via pythonpath.
+[tool.pytest.ini_options]
+pythonpath = [".", "../casework", "../rules"]
+testpaths = ["tests"]

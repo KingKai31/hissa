@@ -1,0 +1,25 @@
+{
+  "agents": {
+    "hissa-intake": {
+      "deceased_name": "Ramesh Patil", "deceased_gender": "M", "death_date": "2024-03-10",
+      "members": [
+        {"id": "m1", "name": "Sunita Patil", "relation": "spouse", "gender": "F", "alive": true},
+        {"id": "m2", "name": "Vijay Patil", "relation": "son", "gender": "M", "alive": true, "migrated": true}
+      ],
+      "land_notes": [], "language": "mr"
+    },
+    "hissa-reach": {
+      "notices": [{"heir_id": "m1", "language": "mr", "text": "आपली संमती आवश्यक आहे. कृपया सखीशी संपर्क करा."}],
+      "next_step": "nudge",
+      "nudges": [{"heir_id": "m1", "when": "2026-01-05T10:00:00", "channel": "sakhi"}]
+    },
+    "hissa-case-planner": {
+      "case_id": "c1",
+      "actions": [{"action": "contact_heir", "reason": "migrant heir needs consent", "stall_code": "migrant_heir"}]
+    }
+  },
+  "flows": {
+    "hissa-intake": {"status": "completed", "output": {"transition": "INTAKE_DONE"}},
+    "hissa-packet-approval": {"status": "paused", "pending_approval": {"awakeable_id": "ap-1", "node": "Wait for Approval"}}
+  }
+}

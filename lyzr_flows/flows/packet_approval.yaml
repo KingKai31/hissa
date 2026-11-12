@@ -1,0 +1,25 @@
+flow: hissa-packet-approval
+version: 1
+description: Operator approval with a parallel deadline wait
+trigger: {type: webhook, auth_header: X-Webhook-Secret}
+steps:
+  - id: prepare
+    type: http
+    method: POST
+    url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/packet"
+  - id: wait
+    type: parallel
+    branches:
+      approval: {type: wait_for_approval, assignee: operator, prompt: "Review packet for case {{trigger.body.case_id}}"}
+      deadline: {type: wait, duration: "72h"}
+    join: first_completed
+  - id: outcome
+    type: branch
+    on: "{{wait.winner}}"
+    cases:
+      approval:
+        - type: condition
+          if: "{{wait.approval.decision}} == 'approved'"
+          then: {type: http, method: POST, url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/transition", body: {to: "PACKET_APPROVED"}}
+          else: {type: http, method: POST, url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/transition", body: {to: "NEEDS_INFO"}}
+      deadline: [{type: http, method: POST, url: "{{env.PUBLIC_BACKEND_URL}}/cases/{{trigger.body.case_id}}/escalate"}]
