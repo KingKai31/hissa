@@ -85,6 +85,7 @@ class Case(Base):
     fee_eligible: Mapped[bool] = mapped_column(default=True, server_default=sa.true())
     dlsa_flag: Mapped[bool] = mapped_column(default=False, server_default=sa.false())
     cool_off_until: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))
+    erased_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))
     women_baseline: Mapped[Optional[int]]
     women_at_packet: Mapped[Optional[int]]
     women_at_certification: Mapped[Optional[int]]
@@ -248,4 +249,17 @@ class ApiKey(Base):
     key_hash: Mapped[str] = mapped_column(sa.String(64), unique=True)
     role: Mapped[str] = mapped_column(sa.String(20), default="operator", server_default="operator")
     created_at: Mapped[datetime] = _now()
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))
+
+
+class CaseAccess(Base):
+    """Explicit grant: a lender key may read a case's lendability card only while a live row exists."""
+
+    __tablename__ = "case_access"
+    __table_args__ = (sa.UniqueConstraint("case_id", "lender_id", name="uq_case_access"),)
+    id: Mapped[uuid.UUID] = _uuid()
+    case_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("cases.id"), index=True)
+    lender_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("operators.id"), index=True)
+    granted_by: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("operators.id"))
+    granted_at: Mapped[datetime] = _now()
     revoked_at: Mapped[Optional[datetime]] = mapped_column(sa.DateTime(timezone=True))

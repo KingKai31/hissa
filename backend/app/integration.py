@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from . import assemble, paths  # noqa: F401
 from . import valuation
+from .access import has_access
 from .audit import append_event
 from .models import Case, Packet
 from .security import card_session, operator_session
@@ -129,6 +130,8 @@ def post_packet(case_id: UUID, s=Depends(operator_session)):
 def get_lendability(case_id: UUID, s=Depends(card_session)):
     """Lender keys get the value band (P10 + grade); operator keys get the card with no value fields."""
     lender = s.info["role"] == "lender"
+    if lender and not has_access(s, case_id, s.info["operator_id"]):
+        raise HTTPException(404, "case not found")  # same answer as a missing case: no existence oracle
     case = _case(s, case_id)
     p = case.parcel
     ci, heirs = _inputs(s, case)

@@ -25,13 +25,31 @@ def _demo():
     return m
 
 
-def _lender_client():
-    from fastapi.testclient import TestClient
-    from app.main import app
-    from app.security import create_operator
-    with get_sessionmaker().begin() as s:
-        _, key = create_operator(s, "L", role="lender")
-    return TestClient(app, headers={"X-API-Key": key})
+class _Lender:
+    """Lender client that is granted access (by the case's operator) before each card read."""
+
+    def __init__(self, operator_client=None):
+        from fastapi.testclient import TestClient
+        from app.main import app
+        from app.security import create_operator
+        with get_sessionmaker().begin() as s:
+            op, key = create_operator(s, "L", role="lender")
+        self.id, self.op = op.id, operator_client
+        self._c = TestClient(app, headers={"X-API-Key": key})
+
+    def get(self, url, **kw):
+        if self.op is not None and url.endswith("/lendability"):
+            cid = url.split("/")[2]
+            r = self.op.post(f"/cases/{cid}/access", json={"lender_id": str(self.id)})
+            assert r.status_code in (200, 201), r.text
+        return self._c.get(url, **kw)
+
+    def __getattr__(self, name):
+        return getattr(self._c, name)
+
+
+def _lender_client(operator_client=None):
+    return _Lender(operator_client)
 
 
 VALUE_KEYS = {"value", "value_data_source", "p10", "grade", "lender_p10"}
@@ -59,7 +77,7 @@ def test_lender_sees_value_operator_does_not(client, tmp_path, monkeypatch):
     op = client.get(f"/cases/{cid}/lendability")
     assert op.status_code == 200 and not _has_value(op.json())
     assert {"title_status", "heir_status", "charges", "route_notes"} <= set(op.json())
-    lender = _lender_client()
+    lender = _lender_client(client)
     lc = lender.get(f"/cases/{cid}/lendability")
     assert lc.status_code == 200 and lc.json()["value"]["grade"] in {"A", "B", "C"}
     assert lc.json()["value"]["lender_p10"] > 0 and lc.json()["title_status"] == op.json()["title_status"]
@@ -88,7 +106,7 @@ def test_cli_creates_lender_key():
     from fastapi.testclient import TestClient
     from app.main import app
     cid = str(new_case())
-    assert TestClient(app, headers={"X-API-Key": key}).get(f"/cases/{cid}/lendability").status_code in (200, 422)
+    assert TestClient(app, headers={"X-API-Key": key}).get(f"/cases/{cid}/lendability").status_code == 404  # no grant
 
 
 def test_end_to_end_demo(client, tmp_path, monkeypatch):
@@ -103,7 +121,7 @@ def test_end_to_end_demo(client, tmp_path, monkeypatch):
     res = demo.run_demo(
         client, tmp_path / "out",
         lambda: httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t", headers=hdr),
-        say=lines.append, lender=_lender_client())
+        say=lines.append, lender=_lender_client(client))
     assert {"migrant_heir", "daughter_not_listed"} <= set(res["stall_codes"])
     assert res["verdicts"] == ["rejected", "rejected", "accepted"]
     assert [res[k]["title_status"] for k in ("card_red", "card_amber", "card_green")] == ["red", "amber", "green"]

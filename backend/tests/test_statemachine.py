@@ -1,7 +1,7 @@
 import itertools
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import HealthCheck, given, settings, strategies as st
 
 from app.statemachine import (
     EXITS, FORWARD, TERMINAL, Facts, GuardFailed, InvalidTransition, State, check_transition,
@@ -72,6 +72,11 @@ facts_st = st.builds(
 )
 
 
+# The property checks a pure function, so per-example wall-clock is meaningless: Hypothesis' default 200 ms
+# deadline fires on GC/AV/heap pauses once earlier DB/pandas/opencv tests have run (hence "fails in the full
+# run, passes alone"). The autouse DB fixtures are function-scoped, which also trips its fixture health check.
+# Assertions and example count are unchanged.
+@settings(deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture], max_examples=200)
 @given(st.sampled_from(State), st.sampled_from(State), facts_st,
        st.fixed_dictionaries({}, optional={"reason": st.text(max_size=3), "certificate_ref": st.text(max_size=3)}))
 def test_property_never_escapes_graph(cur, to, facts, payload):

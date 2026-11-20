@@ -8,11 +8,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 
-from . import casework, integration, voice_wiring
+from . import access, casework, integration, voice_wiring
 from .casework import Refusal
 from .models import (
     Case, Channel, ConsentStatus, Event, Person, PersonRole, RelationKind,
 )
+from .sanitize import BAD_KEY, reject_sensitive_body
 from .protections import CHOICES, DEFAULT_CHOICE, PRIMARY_PURPOSE, PURPOSES
 from .security import operator_session
 from .services import (
@@ -154,7 +155,7 @@ class RelationOut(BaseModel):
     kind: RelationKind
 
 
-_BAD_KEY = re.compile(r"aadhaar|aadhar|uidai|\buid\b|otp|\bpin\b", re.I)
+_BAD_KEY = BAD_KEY
 
 
 class DocumentIn(Strict):
@@ -257,8 +258,9 @@ def consent_out(c, token: Optional[str] = None) -> ConsentOut:
     )
 
 
-app = FastAPI(title="Hissa")
-app.include_router(integration.router)  # analysis, packet, GET lendability
+app = FastAPI(title="Hissa", dependencies=[Depends(reject_sensitive_body)])
+app.include_router(integration.router)
+app.include_router(access.router)  # analysis, packet, GET lendability
 app.include_router(voice_wiring.voice_router())  # /voice/whatsapp/webhook
 
 

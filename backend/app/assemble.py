@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Optional
 
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -45,7 +46,10 @@ def gender_of(p: Person) -> Optional[Gender]:
 def land_record(docs: list[Document], state: str) -> LandRecord:
     for d in reversed(docs):
         if d.type.lower() in RECORD_DOCS and d.meta and isinstance(d.meta.get("record"), dict):
-            return LandRecord.model_validate({**d.meta["record"], "state": state})
+            try:
+                return LandRecord.model_validate({**d.meta["record"], "state": state})
+            except ValidationError:  # a malformed upload must be a typed 422, never a 500
+                raise Incomplete("bad_land_record", f"document '{d.type}' has a malformed record")
     return LandRecord(state=state)
 
 
