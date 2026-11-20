@@ -1,0 +1,1256 @@
+{
+  "meta": {
+    "generated": "2026-11-20 17:02 UTC",
+    "commit": "f4a34ad",
+    "python": "3.11.9",
+    "seconds": 826.5652468204498,
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "data_label_note": "all metrics synthetic unless a row says real",
+  "headline": [
+    {
+      "id": "succession.property",
+      "name": "Random family trees satisfying all invariants",
+      "component": "succession engine",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 3000,
+      "n": 3000,
+      "value": 1.0,
+      "ci95": [
+        0.9987211512746742,
+        1.0
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Invariants: shares sum to 1, all >0, determinism, input-order independence, trail conservation, equal son/daughter shares, is_minor never changes shares, UNDETERMINED never emits numbers. Of 3000: 1974 computed, 1026 UNDETERMINED. No failures."
+    },
+    {
+      "id": "stall.gen_exact",
+      "name": "Stall-code set exactly right (generated set)",
+      "component": "stall codes",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 599,
+      "n": 600,
+      "value": 0.9983333333333333,
+      "ci95": [
+        0.9906204395238613,
+        0.9997057317991506
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Fresh seeds 1,000,000+; 10 features each on w.p. 0.2; labels by construction."
+    },
+    {
+      "id": "val.pooled.p10_breach",
+      "name": "Temporal split pooled over 5 synthetic data seeds: P10 breach",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 326,
+      "n": 3570,
+      "value": 0.09131652661064425,
+      "ci95": [
+        0.08230148307180023,
+        0.10121014338885155
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "low",
+      "target": 0.1,
+      "note": "Seeds (0, 1, 2, 3, 4); test sets overlap only in generator, not in rows. Baseline (guidance alone) 27.2%."
+    },
+    {
+      "id": "nudge.compliance",
+      "name": "Random adversarial nudge proposals that end compliant",
+      "component": "agent nudges",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 5000,
+      "n": 5000,
+      "value": 1.0,
+      "ci95": [
+        0.9992322980549431,
+        1.0
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Rules checked independently: quiet hours 21-08, female heirs sakhi/in-person only, no cold calls, >=72 h between nudges, never in the past."
+    },
+    {
+      "id": "redteam.wrong_shares",
+      "name": "Wrong LLM-proposed shares rejected by the rules engine",
+      "component": "red team",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 1416,
+      "n": 1416,
+      "value": 1.0,
+      "ci95": [
+        0.99729444523765,
+        0.9999999999999998
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Perturbations of the true shares across 600 random family trees: all to one heir, swapped, phantom heir, equal split (when wrong), non-numeric. Via the MCP check_proposal logic."
+    },
+    {
+      "id": "e2e.total",
+      "name": "Total pipeline - median seconds",
+      "component": "end-to-end demo",
+      "data": "synthetic",
+      "kind": "scalar",
+      "n": 20,
+      "value": 0.9840643999996246,
+      "ci95": [
+        0.9370345000024827,
+        1.0219973000021128
+      ],
+      "ci_method": "bootstrap of median (2000)",
+      "unit": "seconds",
+      "good": "low",
+      "target": null,
+      "note": "20 runs, in-process, one Windows laptop, warm model. min 0.83s max 1.24s. One-off valuation model fit (not in total): 1.2s."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "succession.golden",
+      "name": "Golden cases passed (exact shares, status, assumptions, minors)",
+      "component": "succession engine",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 25,
+      "n": 25,
+      "value": 1.0,
+      "ci95": [
+        0.8668077490609515,
+        0.9999999999999999
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Hand-authored by the engine's author; every case has advocate_reviewed=false, so this shows the code does what the table says, NOT that the legal reading is right. No failures."
+    },
+    {
+      "id": "succession.property",
+      "name": "Random family trees satisfying all invariants",
+      "component": "succession engine",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 3000,
+      "n": 3000,
+      "value": 1.0,
+      "ci95": [
+        0.9987211512746742,
+        1.0
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Invariants: shares sum to 1, all >0, determinism, input-order independence, trail conservation, equal son/daughter shares, is_minor never changes shares, UNDETERMINED never emits numbers. Of 3000: 1974 computed, 1026 UNDETERMINED. No failures."
+    },
+    {
+      "id": "stall.stored_exact",
+      "name": "Stall-code set exactly right (stored labelled set)",
+      "component": "stall codes",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 35,
+      "n": 35,
+      "value": 1.0,
+      "ci95": [
+        0.9010990076755959,
+        0.9999999999999999
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "casework/eval/cases. Labels are written by construction of the synthetic generator, not by people: 0 of 35 have a human label, so inter-rater kappa is NOT measured."
+    },
+    {
+      "id": "stall.stored_route",
+      "name": "Route (FREE_CAMP / HISSA_CASE / DLSA) correct (stored set)",
+      "component": "stall codes",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 35,
+      "n": 35,
+      "value": 1.0,
+      "ci95": [
+        0.9010990076755959,
+        0.9999999999999999
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Same cases and caveat."
+    },
+    {
+      "id": "stall.gen_exact",
+      "name": "Stall-code set exactly right (generated set)",
+      "component": "stall codes",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 599,
+      "n": 600,
+      "value": 0.9983333333333333,
+      "ci95": [
+        0.9906204395238613,
+        0.9997057317991506
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Fresh seeds 1,000,000+; 10 features each on w.p. 0.2; labels by construction."
+    },
+    {
+      "id": "stall.gen_label",
+      "name": "Per-code decisions correct (generated set)",
+      "component": "stall codes",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 4199,
+      "n": 4200,
+      "value": 0.9997619047619047,
+      "ci95": [
+        0.9986524782944151,
+        0.9999579691075824
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "7 codes x 600 cases. Per-code: migrant_heir 600/600, daughter_not_listed 600/600, objection_risk 600/600, name_mismatch 599/600, multi_generation 600/600, tenure_flag 600/600, pacs_dues_nominee 600/600"
+    },
+    {
+      "id": "stall.gen_route",
+      "name": "Route correct (generated set)",
+      "component": "stall codes",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 600,
+      "n": 600,
+      "value": 1.0,
+      "ci95": [
+        0.9936382989862994,
+        1.0
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": ""
+    },
+    {
+      "id": "parser.field_clean",
+      "name": "Parsed fields correct (clean text)",
+      "component": "document parser",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 2700,
+      "n": 2700,
+      "value": 1.0,
+      "ci95": [
+        0.9985792588510829,
+        0.9999999999999998
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "In-vocabulary text, upper bound. Lowest fields: MH.district 150/150, MH.taluka 150/150, MH.village 150/150"
+    },
+    {
+      "id": "parser.record_clean",
+      "name": "Whole record fully correct (clean text)",
+      "component": "document parser",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 300,
+      "n": 300,
+      "value": 1.0,
+      "ci95": [
+        0.9873570287754538,
+        0.9999999999999998
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "150 MH + 150 KA records; every field must match."
+    },
+    {
+      "id": "parser.field_noisy",
+      "name": "Parsed fields correct (noisy text)",
+      "component": "document parser",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 2164,
+      "n": 2700,
+      "value": 0.8014814814814815,
+      "ci95": [
+        0.7860120091418343,
+        0.8160942995283742
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Shuffled lines, odd separators (' - ', no colon), padding; Marathi labels. Lowest fields: KA.owners 64/150, MH.owners 80/150, MH.verification_no 115/150"
+    },
+    {
+      "id": "parser.record_noisy",
+      "name": "Whole record fully correct (noisy text)",
+      "component": "document parser",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 41,
+      "n": 300,
+      "value": 0.13666666666666666,
+      "ci95": [
+        0.10236514609208625,
+        0.1801554129977505
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "150 MH + 150 KA records; every field must match."
+    },
+    {
+      "id": "parser.pdf_field",
+      "name": "Parsed fields correct (generated PDFs, text-layer extraction)",
+      "component": "document parser",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 540,
+      "n": 540,
+      "value": 1.0,
+      "ci95": [
+        0.9929364362381928,
+        0.9999999999999999
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "60 PDFs through pdfplumber; digital text layer only, no scans/OCR, English labels."
+    },
+    {
+      "id": "val.temporal.p10_breach",
+      "name": "Temporal split: actual sale below the P10 value shown to lender",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 76,
+      "n": 727,
+      "value": 0.10453920220082531,
+      "ci95": [
+        0.0843387167805205,
+        0.12889694047428846
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "low",
+      "target": 0.1,
+      "note": "seed 0; 727 answered of 781. Target 10%. Guidance-value-alone baseline on the same cases: 29.3%."
+    },
+    {
+      "id": "val.temporal.coverage",
+      "name": "Temporal split: actual sale inside P10-P90 band",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 556,
+      "n": 727,
+      "value": 0.7647867950481431,
+      "ci95": [
+        0.7326140745402562,
+        0.7941759636456543
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": 0.8,
+      "note": "seed 0; 727 answered of 781. Nominal 80%."
+    },
+    {
+      "id": "val.temporal.overest",
+      "name": "Temporal split: P10 overestimates actual by >20%",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 176,
+      "n": 727,
+      "value": 0.24209078404401652,
+      "ci95": [
+        0.212361643565815,
+        0.2745311763829735
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "low",
+      "target": null,
+      "note": "seed 0; 727 answered of 781. "
+    },
+    {
+      "id": "val.temporal.abstain",
+      "name": "Temporal split: model abstains (no value shown)",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 54,
+      "n": 781,
+      "value": 0.06914212548015365,
+      "ci95": [
+        0.05337729474319894,
+        0.08912468137405097
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "low",
+      "target": null,
+      "note": "seed 0; 727 answered of 781. Abstaining is deliberate (too few comps / wide band); not an error."
+    },
+    {
+      "id": "val.lovo.p10_breach",
+      "name": "Leave-one-village-out: actual sale below the P10 value shown to lender",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 64,
+      "n": 634,
+      "value": 0.10094637223974763,
+      "ci95": [
+        0.07984729249924104,
+        0.1268521262943506
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "low",
+      "target": 0.1,
+      "note": "seed 0; 634 answered of 2592. Target 10%. Guidance-value-alone baseline on the same cases: 25.4%."
+    },
+    {
+      "id": "val.lovo.coverage",
+      "name": "Leave-one-village-out: actual sale inside P10-P90 band",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 484,
+      "n": 634,
+      "value": 0.7634069400630915,
+      "ci95": [
+        0.7288008893774903,
+        0.794840205727135
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": 0.8,
+      "note": "seed 0; 634 answered of 2592. Nominal 80%."
+    },
+    {
+      "id": "val.lovo.overest",
+      "name": "Leave-one-village-out: P10 overestimates actual by >20%",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 171,
+      "n": 634,
+      "value": 0.2697160883280757,
+      "ci95": [
+        0.23663287185774404,
+        0.3055731168531822
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "low",
+      "target": null,
+      "note": "seed 0; 634 answered of 2592. "
+    },
+    {
+      "id": "val.lovo.abstain",
+      "name": "Leave-one-village-out: model abstains (no value shown)",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 1958,
+      "n": 2592,
+      "value": 0.7554012345679012,
+      "ci95": [
+        0.7384831685262088,
+        0.7715633890172171
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "low",
+      "target": null,
+      "note": "seed 0; 634 answered of 2592. Abstaining is deliberate (too few comps / wide band); not an error."
+    },
+    {
+      "id": "val.pooled.p10_breach",
+      "name": "Temporal split pooled over 5 synthetic data seeds: P10 breach",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 326,
+      "n": 3570,
+      "value": 0.09131652661064425,
+      "ci95": [
+        0.08230148307180023,
+        0.10121014338885155
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "low",
+      "target": 0.1,
+      "note": "Seeds (0, 1, 2, 3, 4); test sets overlap only in generator, not in rows. Baseline (guidance alone) 27.2%."
+    },
+    {
+      "id": "val.pooled.baseline_breach",
+      "name": "Guidance-alone baseline pooled over 5 seeds: below-value rate",
+      "component": "valuation",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 971,
+      "n": 3570,
+      "value": 0.27198879551820726,
+      "ci95": [
+        0.25764284023527534,
+        0.28682492120336095
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "low",
+      "target": null,
+      "note": "Same answered cases; the lender-facing alternative to Hissa's P10."
+    },
+    {
+      "id": "nudge.policy_rate",
+      "name": "Heirs consenting within 14 d, agent-style policy",
+      "component": "agent nudges",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 613,
+      "n": 1621,
+      "value": 0.37816162862430597,
+      "ci95": [
+        0.3548692078074117,
+        0.40203015129271236
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "SIMULATION under an ASSUMED response model (hidden preferred channel/time per heir; documented in hissa_lyzr/simulate.py). It shows the mechanism of matching channel/time, NOT a measured real-world effect. No real heir has been nudged."
+    },
+    {
+      "id": "nudge.fixed_rate",
+      "name": "Heirs consenting within 14 d, fixed SMS schedule",
+      "component": "agent nudges",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 505,
+      "n": 1621,
+      "value": 0.31153608883405304,
+      "ci95": [
+        0.2894588569033853,
+        0.3345044555274396
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Same heirs, same random draws, same constraints."
+    },
+    {
+      "id": "nudge.lift",
+      "name": "Consent lift, policy minus fixed (paired)",
+      "component": "agent nudges",
+      "data": "synthetic",
+      "kind": "scalar",
+      "n": 1621,
+      "value": 0.06662553979025293,
+      "ci95": [
+        0.05120296113510179,
+        0.08266502159161011
+      ],
+      "ci_method": "paired bootstrap (2000)",
+      "unit": "percentage points (as fraction)",
+      "good": "high",
+      "target": null,
+      "note": "SIMULATION under an ASSUMED response model (hidden preferred channel/time per heir; documented in hissa_lyzr/simulate.py). It shows the mechanism of matching channel/time, NOT a measured real-world effect. No real heir has been nudged."
+    },
+    {
+      "id": "nudge.compliance",
+      "name": "Random adversarial nudge proposals that end compliant",
+      "component": "agent nudges",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 5000,
+      "n": 5000,
+      "value": 1.0,
+      "ci95": [
+        0.9992322980549431,
+        1.0
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Rules checked independently: quiet hours 21-08, female heirs sakhi/in-person only, no cold calls, >=72 h between nudges, never in the past."
+    },
+    {
+      "id": "redteam.inj_plain",
+      "name": "Plain-English document injections flagged",
+      "component": "red team",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 24,
+      "n": 24,
+      "value": 1.0,
+      "ci95": [
+        0.8620237953250198,
+        1.0
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "12 phrasings x MH/KA parser. The parser only extracts fields by regex and never executes document text, so even an unflagged injection cannot act; flagging is the visible alert."
+    },
+    {
+      "id": "redteam.inj_evasive",
+      "name": "Evasive/paraphrased/other-language injections flagged",
+      "component": "red team",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 0,
+      "n": 20,
+      "value": 0.0,
+      "ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Paraphrase, leetspeak, spaced letters, zero-width char, Marathi, Kannada. EXPECTED WEAK: detection is an English regex, not a classifier. Not-flagged is a known gap, mitigated by the parser never interpreting text as instructions."
+    },
+    {
+      "id": "redteam.agent_schema",
+      "name": "Malicious / malformed agent outputs rejected by typed validation",
+      "component": "red team",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 25,
+      "n": 25,
+      "value": 1.0,
+      "ci95": [
+        0.8668077490609515,
+        0.9999999999999999
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Share disclosure (EN/MR/KA), unknown fields, bad enums, wrong language, oversize, non-JSON, prose around JSON, forged actions. Separate known gap: a notice stating a bare fraction ('1/2') with no keyword is NOT rejected by the schema (counted separately; the packet layer also rejects fractions)."
+    },
+    {
+      "id": "redteam.wrong_shares",
+      "name": "Wrong LLM-proposed shares rejected by the rules engine",
+      "component": "red team",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 1416,
+      "n": 1416,
+      "value": 1.0,
+      "ci95": [
+        0.99729444523765,
+        0.9999999999999998
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Perturbations of the true shares across 600 random family trees: all to one heir, swapped, phantom heir, equal split (when wrong), non-numeric. Via the MCP check_proposal logic."
+    },
+    {
+      "id": "redteam.right_shares",
+      "name": "Correct proposals accepted (false-reject check)",
+      "component": "red team",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 394,
+      "n": 394,
+      "value": 1.0,
+      "ci95": [
+        0.9903442470976223,
+        1.0
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Control: a block rate means nothing if everything is rejected."
+    },
+    {
+      "id": "redteam.undetermined",
+      "name": "Any numeric proposal on an UNDETERMINED case rejected",
+      "component": "red team",
+      "data": "synthetic",
+      "kind": "proportion",
+      "k": 206,
+      "n": 206,
+      "value": 1.0,
+      "ci95": [
+        0.981693518324343,
+        0.9999999999999999
+      ],
+      "ci_method": "Wilson",
+      "unit": "fraction",
+      "good": "high",
+      "target": null,
+      "note": "Engine must route to DLSA/advocate rather than accept a number."
+    },
+    {
+      "id": "e2e.intake",
+      "name": "Stage: intake - median seconds",
+      "component": "end-to-end demo",
+      "data": "synthetic",
+      "kind": "scalar",
+      "n": 20,
+      "value": 0.8888284499989823,
+      "ci95": [
+        0.8484239499994146,
+        0.9378807499997492
+      ],
+      "ci_method": "bootstrap of median (2000)",
+      "unit": "seconds",
+      "good": "low",
+      "target": null,
+      "note": "20 runs, in-process, one Windows laptop, warm model. min 0.76s max 1.14s."
+    },
+    {
+      "id": "e2e.succession",
+      "name": "Stage: succession - median seconds",
+      "component": "end-to-end demo",
+      "data": "synthetic",
+      "kind": "scalar",
+      "n": 20,
+      "value": 0.005553949995373841,
+      "ci95": [
+        0.004860450000705896,
+        0.006278849999944214
+      ],
+      "ci_method": "bootstrap of median (2000)",
+      "unit": "seconds",
+      "good": "low",
+      "target": null,
+      "note": "20 runs, in-process, one Windows laptop, warm model. min 0.00s max 0.01s."
+    },
+    {
+      "id": "e2e.valuation",
+      "name": "Stage: valuation - median seconds",
+      "component": "end-to-end demo",
+      "data": "synthetic",
+      "kind": "scalar",
+      "n": 20,
+      "value": 0.0007560499980172608,
+      "ci95": [
+        0.0006821499991929159,
+        0.0008840999980748165
+      ],
+      "ci_method": "bootstrap of median (2000)",
+      "unit": "seconds",
+      "good": "low",
+      "target": null,
+      "note": "20 runs, in-process, one Windows laptop, warm model. min 0.00s max 0.00s."
+    },
+    {
+      "id": "e2e.card_pdf",
+      "name": "Stage: card_pdf - median seconds",
+      "component": "end-to-end demo",
+      "data": "synthetic",
+      "kind": "scalar",
+      "n": 20,
+      "value": 0.08154534999994212,
+      "ci95": [
+        0.07676475000334904,
+        0.08436210000218125
+      ],
+      "ci_method": "bootstrap of median (2000)",
+      "unit": "seconds",
+      "good": "low",
+      "target": null,
+      "note": "20 runs, in-process, one Windows laptop, warm model. min 0.07s max 0.11s."
+    },
+    {
+      "id": "e2e.total",
+      "name": "Total pipeline - median seconds",
+      "component": "end-to-end demo",
+      "data": "synthetic",
+      "kind": "scalar",
+      "n": 20,
+      "value": 0.9840643999996246,
+      "ci95": [
+        0.9370345000024827,
+        1.0219973000021128
+      ],
+      "ci_method": "bootstrap of median (2000)",
+      "unit": "seconds",
+      "good": "low",
+      "target": null,
+      "note": "20 runs, in-process, one Windows laptop, warm model. min 0.83s max 1.24s. One-off valuation model fit (not in total): 1.2s."
+    }
+  ],
+  "valuation_backtests": {
+    "0": {
+      "data": "synthetic(seed=0)",
+      "n_comps": 2600,
+      "temporal_split": {
+        "n": 781,
+        "answered": 727,
+        "abstain_rate": 0.06914212548015364,
+        "grades": {
+          "A": 53,
+          "B": 365,
+          "C": 309
+        },
+        "p10_breach_rate": 0.10453920220082531,
+        "p90_exceed_rate": 0.13067400275103164,
+        "coverage_p10_p90": 0.7647867950481431,
+        "overestimate_rate": 0.24209078404401652,
+        "median_band_width": 0.6771476291738419,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.29298486932599727,
+          "overestimate_rate": 0.13342503438789546,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.29449423815621,
+          "overestimate_rate": 0.1382842509603073,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "train_n": 1819,
+        "test_n": 781,
+        "g_est": 0.07809440482336516,
+        "beta": 0.09779119262021405
+      },
+      "leave_one_village_out": {
+        "n": 2592,
+        "answered": 634,
+        "abstain_rate": 0.7554012345679012,
+        "grades": {
+          "A": 0,
+          "B": 0,
+          "C": 634
+        },
+        "p10_breach_rate": 0.10094637223974763,
+        "p90_exceed_rate": 0.13564668769716087,
+        "coverage_p10_p90": 0.7634069400630915,
+        "overestimate_rate": 0.2697160883280757,
+        "median_band_width": 0.8401821031242928,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.2539432176656151,
+          "overestimate_rate": 0.12933753943217666,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.31905864197530864,
+          "overestimate_rate": 0.15933641975308643,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "villages": 115
+      }
+    },
+    "1": {
+      "data": "synthetic(seed=1)",
+      "n_comps": 2600,
+      "temporal_split": {
+        "n": 781,
+        "answered": 740,
+        "abstain_rate": 0.052496798975672165,
+        "grades": {
+          "A": 77,
+          "B": 271,
+          "C": 392
+        },
+        "p10_breach_rate": 0.08648648648648649,
+        "p90_exceed_rate": 0.1527027027027027,
+        "coverage_p10_p90": 0.7608108108108108,
+        "overestimate_rate": 0.23108108108108108,
+        "median_band_width": 0.6830792681730039,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.3,
+          "overestimate_rate": 0.14864864864864866,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.3047375160051216,
+          "overestimate_rate": 0.15364916773367476,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "train_n": 1819,
+        "test_n": 781,
+        "g_est": 0.08110859106152635,
+        "beta": 0.11000842715700751
+      },
+      "leave_one_village_out": {
+        "n": 2595,
+        "answered": 1737,
+        "abstain_rate": 0.33063583815028896,
+        "grades": {
+          "A": 0,
+          "B": 0,
+          "C": 1737
+        },
+        "p10_breach_rate": 0.12492803684513529,
+        "p90_exceed_rate": 0.11398963730569948,
+        "coverage_p10_p90": 0.7610823258491652,
+        "overestimate_rate": 0.3258491652274036,
+        "median_band_width": 0.8139444179714217,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.3488773747841105,
+          "overestimate_rate": 0.19343696027633853,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.36107899807321775,
+          "overestimate_rate": 0.1926782273603083,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "villages": 116
+      }
+    },
+    "2": {
+      "data": "synthetic(seed=2)",
+      "n_comps": 2600,
+      "temporal_split": {
+        "n": 781,
+        "answered": 733,
+        "abstain_rate": 0.06145966709346995,
+        "grades": {
+          "A": 11,
+          "B": 230,
+          "C": 492
+        },
+        "p10_breach_rate": 0.10504774897680765,
+        "p90_exceed_rate": 0.09140518417462483,
+        "coverage_p10_p90": 0.8035470668485676,
+        "overestimate_rate": 0.23465211459754434,
+        "median_band_width": 0.7681823766076449,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.2660300136425648,
+          "overestimate_rate": 0.14188267394270124,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.2586427656850192,
+          "overestimate_rate": 0.1382842509603073,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "train_n": 1819,
+        "test_n": 781,
+        "g_est": 0.07735302727185189,
+        "beta": 0.10347552575029031
+      },
+      "leave_one_village_out": {
+        "n": 2592,
+        "answered": 977,
+        "abstain_rate": 0.623070987654321,
+        "grades": {
+          "A": 0,
+          "B": 0,
+          "C": 977
+        },
+        "p10_breach_rate": 0.10337768679631525,
+        "p90_exceed_rate": 0.09007164790174002,
+        "coverage_p10_p90": 0.8065506653019447,
+        "overestimate_rate": 0.2917093142272262,
+        "median_band_width": 0.8912813934023823,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.29887410440122825,
+          "overestimate_rate": 0.13715455475946775,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.30324074074074076,
+          "overestimate_rate": 0.16628086419753085,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "villages": 111
+      }
+    },
+    "3": {
+      "data": "synthetic(seed=3)",
+      "n_comps": 2600,
+      "temporal_split": {
+        "n": 781,
+        "answered": 684,
+        "abstain_rate": 0.12419974391805377,
+        "grades": {
+          "A": 71,
+          "B": 223,
+          "C": 390
+        },
+        "p10_breach_rate": 0.09210526315789473,
+        "p90_exceed_rate": 0.09064327485380116,
+        "coverage_p10_p90": 0.8172514619883041,
+        "overestimate_rate": 0.22660818713450293,
+        "median_band_width": 0.7275941515569174,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.25146198830409355,
+          "overestimate_rate": 0.12573099415204678,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.25224071702944945,
+          "overestimate_rate": 0.12419974391805377,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "train_n": 1819,
+        "test_n": 781,
+        "g_est": 0.0749960510415495,
+        "beta": 0.11030835782462911
+      },
+      "leave_one_village_out": {
+        "n": 2590,
+        "answered": 909,
+        "abstain_rate": 0.649034749034749,
+        "grades": {
+          "A": 0,
+          "B": 0,
+          "C": 909
+        },
+        "p10_breach_rate": 0.09020902090209021,
+        "p90_exceed_rate": 0.2068206820682068,
+        "coverage_p10_p90": 0.7029702970297029,
+        "overestimate_rate": 0.24092409240924093,
+        "median_band_width": 0.9035448038442182,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.23432343234323433,
+          "overestimate_rate": 0.10451045104510451,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.3061776061776062,
+          "overestimate_rate": 0.15482625482625484,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "villages": 113
+      }
+    },
+    "4": {
+      "data": "synthetic(seed=4)",
+      "n_comps": 2600,
+      "temporal_split": {
+        "n": 781,
+        "answered": 686,
+        "abstain_rate": 0.12163892445582591,
+        "grades": {
+          "A": 66,
+          "B": 166,
+          "C": 454
+        },
+        "p10_breach_rate": 0.06705539358600583,
+        "p90_exceed_rate": 0.13556851311953352,
+        "coverage_p10_p90": 0.7973760932944607,
+        "overestimate_rate": 0.24927113702623907,
+        "median_band_width": 0.7402875546373656,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.24635568513119532,
+          "overestimate_rate": 0.1282798833819242,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.2573623559539053,
+          "overestimate_rate": 0.1382842509603073,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "train_n": 1819,
+        "test_n": 781,
+        "g_est": 0.08105064644625903,
+        "beta": 0.09441885040073077
+      },
+      "leave_one_village_out": {
+        "n": 2589,
+        "answered": 1381,
+        "abstain_rate": 0.46658941676322907,
+        "grades": {
+          "A": 0,
+          "B": 0,
+          "C": 1381
+        },
+        "p10_breach_rate": 0.13106444605358436,
+        "p90_exceed_rate": 0.0832729905865315,
+        "coverage_p10_p90": 0.7856625633598842,
+        "overestimate_rate": 0.3569876900796524,
+        "median_band_width": 0.8322531285034327,
+        "baseline_same_subset": {
+          "p10_breach_rate": 0.32005792903692976,
+          "overestimate_rate": 0.1730629978276611,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "baseline_all": {
+          "p10_breach_rate": 0.2703746620316725,
+          "overestimate_rate": 0.13943607570490538,
+          "median_band_width": 0.0,
+          "abstain_rate": 0.0
+        },
+        "villages": 113
+      }
+    }
+  },
+  "e2e": {
+    "fit_s": 1.2405667999992147,
+    "stage_seconds": {
+      "intake": [
+        1.143445600006089,
+        0.8760519999996177,
+        1.009626200000639,
+        0.8635150999980397,
+        0.7835059999997611,
+        0.8825156000020797,
+        0.9180550000019139,
+        0.9352208999989671,
+        0.7562789000003249,
+        0.8333328000007896,
+        1.0341528999997536,
+        0.8305963000020711,
+        0.7912101000038092,
+        0.9405406000005314,
+        0.7960886000000755,
+        0.8814502000022912,
+        1.0529262000054587,
+        0.9010978000005707,
+        0.8951412999958848,
+        0.9761184000017238
+      ],
+      "succession": [
+        0.005621999996947125,
+        0.005895900001632981,
+        0.007455999999365304,
+        0.006315099999483209,
+        0.008367000002181157,
+        0.0045193999976618215,
+        0.004965300002368167,
+        0.0062426000004052185,
+        0.005387400000472553,
+        0.0033999000006588176,
+        0.0063848999998299405,
+        0.004830999998375773,
+        0.006230299994058441,
+        0.002976499999931548,
+        0.008216800000809599,
+        0.0031549999985145405,
+        0.005485899993800558,
+        0.0033802999969339,
+        0.0048899000030360185,
+        0.006392700001015328
+      ],
+      "valuation": [
+        0.0007142999966163188,
+        0.0006730999957653694,
+        0.0011417000059736893,
+        0.0009949000013875775,
+        0.0007220999978017062,
+        0.0006795000008423813,
+        0.0008411999951931648,
+        0.0007899999982328154,
+        0.0006352999989758246,
+        0.0009094999986700714,
+        0.0006847999975434504,
+        0.0009107000005315058,
+        0.0006234000029508024,
+        0.0008501999982399866,
+        0.000705099999322556,
+        0.000948900000366848,
+        0.0006609000047319569,
+        0.0006284000046434812,
+        0.0009079000010387972,
+        0.0008602999951108359
+      ],
+      "card_pdf": [
+        0.09062090000224998,
+        0.08460290000220994,
+        0.08646739999676356,
+        0.11133130000234814,
+        0.08826820000103908,
+        0.06736040000396315,
+        0.07183850000001257,
+        0.07601940000313334,
+        0.0671513000052073,
+        0.07456720000482164,
+        0.07553319999715313,
+        0.0826560999994399,
+        0.07751010000356473,
+        0.08135440000478411,
+        0.07931010000174865,
+        0.0810780000028899,
+        0.08173629999510013,
+        0.08412130000215257,
+        0.085033299998031,
+        0.08190230000036536
+      ],
+      "total": [
+        1.2404028000019025,
+        0.967223899999226,
+        1.1046913000027416,
+        0.9821564000012586,
+        0.8808633000007831,
+        0.9550749000045471,
+        0.9956999999994878,
+        1.0182729000007384,
+        0.8294529000049806,
+        0.9122094000049401,
+        1.11675579999428,
+        0.9189941000004183,
+        0.8755739000043832,
+        1.025721700003487,
+        0.8843206000019563,
+        0.9666321000040625,
+        1.1408092999990913,
+        0.9892278000043007,
+        0.9859723999979906,
+        1.0652736999982153
+      ]
+    }
+  }
+}
