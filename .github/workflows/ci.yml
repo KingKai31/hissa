@@ -48,7 +48,8 @@ jobs:
           cache-dependency-glob: "${{ matrix.package }}/uv.lock"
       - name: Install
         working-directory: ${{ matrix.package }}
-        run: uv sync
+        run: |
+          if grep -q '^dev = ' pyproject.toml; then uv sync --extra dev; else uv sync; fi
       - name: Test
         working-directory: ${{ matrix.package }}
         run: uv run pytest -q

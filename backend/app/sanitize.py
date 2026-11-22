@@ -6,7 +6,7 @@ from fastapi import HTTPException, Request
 
 BAD_KEY = re.compile(r"aadhaar|aadhar|adhar|uidai|(?<![a-z])(uid|otp|pin)(?![a-z])|one[\s_-]?time", re.I)
 _TWELVE = re.compile(r"(?<![A-Za-z0-9])([2-9]\d{3})[\s-]?(\d{4})[\s-]?(\d{4})(?![A-Za-z0-9])")
-# identifiers the API itself issues/accepts (UUIDs, sha256 hex) can contain digit runs by chance
+# identifiers the API itself issues/accepts (UUIDs, sha256 hex) can contain digit runs by chance (~0.03%/UUID)
 _SAFE_ID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{64}")
 _OTP_VALUE = re.compile(r"(otp|one[\s_-]?time[\s_-]?(pass)?(code|word)?|verification code)\D{0,20}\d{4,8}", re.I)
 
@@ -27,8 +27,7 @@ def verhoeff_ok(num: str) -> bool:
 
 
 def bad_string(v: str) -> bool:
-    if _SAFE_ID.fullmatch(v):
-        return False
+    v = _SAFE_ID.sub(" ", v)  # strip UUIDs / sha256 hex embedded in e.g. idempotency keys
     for m in _TWELVE.finditer(v):
         if verhoeff_ok("".join(m.groups())):
             return True

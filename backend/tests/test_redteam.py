@@ -654,3 +654,13 @@ def test_legitimate_requests_are_not_overblocked(client):
                                                      "source": "upload", "meta": {"area_ha": 1.8, "survey": "118/2",
                                                                                   "phone": phone}})
     assert ok.status_code == 201 and d.status_code == 201, d.text
+
+
+def test_uuid_inside_larger_string_is_not_mistaken_for_aadhaar():
+    """Regression: 'demo-<uuid>-INTAKE' idempotency keys were rejected when the UUID's leading digits
+    happened to form a Verhoeff-valid 12-digit run."""
+    from app.sanitize import contains_sensitive
+    n = aadhaar("99579825860")  # a valid 12-digit run whose first 8 + next 4 digits sit in UUID positions
+    uid = f"{n[:8]}-{n[8:12]}-47d0-a230-1eb682bbd56a"
+    assert not contains_sensitive({"idempotency_key": f"demo-{uid}-INTAKE"})
+    assert contains_sensitive({"note": f"call {n} now"})

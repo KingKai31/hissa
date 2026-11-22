@@ -55,14 +55,13 @@ def run(s: Session, now: Optional[datetime] = None) -> dict:
     out["api_keys_deleted"] = s.execute(
         delete(ApiKey).where(ApiKey.revoked_at.is_not(None), ApiKey.revoked_at < now - d)).rowcount
 
-    last = select(Event.case_id, func.max(Event.created_at).label("t")).group_by(Event.case_id).subquery()
+    last = select(func.max(Event.created_at)).where(Event.case_id == Case.id).scalar_subquery()
     erased = 0
     for states, name, default in ((CLOSED, "RETENTION_CLOSED_DAYS", 180),
                                   ((State.CERTIFIED,), "RETENTION_CERTIFIED_DAYS", 730)):
         cutoff = now - timedelta(days=_days(name, default))
         for case in s.execute(
-            select(Case).join(last, last.c.case_id == Case.id)
-            .where(Case.state.in_(states), Case.erased_at.is_(None), last.c.t < cutoff).with_for_update()
+            select(Case).where(Case.state.in_(states), Case.erased_at.is_(None), last < cutoff).with_for_update()
         ).scalars().all():
             erase_case(s, case, now)
             erased += 1
