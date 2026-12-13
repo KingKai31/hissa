@@ -4,6 +4,7 @@ import { DEFECTS, DOCUMENTS, OVERVIEW } from './seed'
 
 it('matches the routes of the path', () => {
   expect(match('/').page).toBe('list')
+  expect(match('/welcome').page).toBe('welcome')
   expect(match('/cases/c1')).toEqual({ page: 'overview', id: 'c1' })
   expect(match('/cases/c1/documents').page).toBe('documents')
   expect(match('/cases/c1/defects').page).toBe('defects')

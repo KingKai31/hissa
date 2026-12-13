@@ -27,7 +27,8 @@
   color-scheme: light;
 }
 
-:root.dark {
+:root.dark,
+.dark {
   --color-bg: 220 12% 12%;
   --color-surface: 220 10% 16%;
   --color-surface-muted: 220 9% 20%;

@@ -1,3 +1,4 @@
+import { Spotlight } from '@/components/ui/spotlight'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
@@ -23,7 +24,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string) => void 
           e.preventDefault()
           attempt(username, password)
         }}
-      >
+      ><Spotlight />
         <h1 className="page-title mb-6">{t('signIn')}</h1>
         <label className="field-label">
           {t('username')}
@@ -46,6 +47,9 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string) => void 
           Sign in as demo
         </Button>
       </form>
+      <p className="mt-4 text-center text-sm">
+        <a href="/welcome" className="link">How Hissa works</a>
+      </p>
     </main>
   )
 }

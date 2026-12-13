@@ -36,7 +36,7 @@ function contrast(a: number[], b: number[]) {
 }
 
 const light = tokens('\n:root')
-const dark = tokens(':root.dark')
+const dark = tokens('.dark')
 
 it('defines the same tokens in both themes', () => {
   expect(Object.keys(dark)).toEqual(Object.keys(light))

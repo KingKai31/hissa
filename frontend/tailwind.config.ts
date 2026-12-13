@@ -75,11 +75,13 @@ export default {
       },
       // Movement only; every use carries motion-reduce:animate-none.
       keyframes: {
+        rippling: { '0%': { opacity: '0.3', transform: 'scale(0)' }, '100%': { opacity: '0', transform: 'scale(2)' } },
         ring: { '0%': { transform: 'scale(1)', opacity: '0.7' }, '100%': { transform: 'scale(1.7)', opacity: '0' } },
         transmit: { '0%': { backgroundPosition: '0 0' }, '100%': { backgroundPosition: '24px 24px' } },
         scan: { '0%': { top: '0%' }, '100%': { top: '100%' } },
       },
       animation: {
+        rippling: 'rippling 600ms ease-out forwards',
         ring: 'ring 1.2s ease-out infinite',
         transmit: 'transmit 0.6s linear infinite',
         scan: 'scan 0.9s ease-in-out infinite alternate',

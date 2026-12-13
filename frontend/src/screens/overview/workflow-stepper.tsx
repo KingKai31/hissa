@@ -1,3 +1,4 @@
+import { Spotlight } from '@/components/ui/spotlight'
 import { motion, useReducedMotion } from 'motion/react'
 import { Icon } from '@/components/hissa/icons'
 import { StatusBadge } from '@/components/hissa/status-badge'
@@ -52,7 +53,7 @@ export function WorkflowStepper({ state, onMove }: { state: CaseState; onMove: (
   )
 
   return (
-    <section aria-labelledby="stages" className="card">
+    <section aria-labelledby="stages" className="card"><Spotlight />
       <h2 id="stages" className="card-title">Stages</h2>
       {stopped && <p className="mt-1 text-sm text-text-secondary">The case has ended or stopped. The stage it had reached is not reported.</p>}
       <ol className="mt-4 grid gap-3 sm:grid-cols-3">

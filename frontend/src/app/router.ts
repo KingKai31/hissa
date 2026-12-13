@@ -34,10 +34,11 @@ export function usePath() {
   return useSyncExternalStore(subscribe, () => location.pathname)
 }
 
-export type Route = { page: 'list' } | { page: 'overview' | 'documents' | 'defects' | 'unbuilt'; id: string } | { page: 'notFound' }
+export type Route = { page: 'list' } | { page: 'welcome' } | { page: 'overview' | 'documents' | 'defects' | 'unbuilt'; id: string } | { page: 'notFound' }
 
 export function match(path: string): Route {
   if (path === '/') return { page: 'list' }
+  if (path === '/welcome') return { page: 'welcome' }
   const found = /^\/cases\/([^/]+)(?:\/([^/]+))?\/?$/.exec(path)
   if (!found || found[1] === 'new') return { page: 'notFound' }
   const [, id, sub] = found

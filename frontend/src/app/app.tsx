@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Icon } from '@/components/hissa/icons'
 import { Button } from '@/components/ui/button'
 import type { LoadQuery } from '@/components/hissa/load'
@@ -13,6 +13,8 @@ import { CASE, DEFECTS, DOCUMENTS, OVERVIEW, PROPOSALS } from './seed'
 import { SignIn } from './sign-in'
 
 const loaded = <T,>(data: T): LoadQuery<T> => ({ data, isError: false, error: null, fetchStatus: 'idle', refetch: () => {} })
+// Its own chunk, so the case screens never download the 3D.
+const Landing = lazy(() => import('@/landing/landing'))
 const SESSION = 'hissa-demo-session'
 const WAIT = 1500 // stands in for the server
 
@@ -25,6 +27,13 @@ function Screens() {
   const [defects, setDefects] = useState(DEFECTS)
   const [busy, setBusy] = useState<Record<string, Running | undefined>>({})
   const [uploading, setUploading] = useState<string | null>(null)
+
+  if (route.page === 'welcome')
+    return (
+      <Suspense fallback={null}>
+        <Landing />
+      </Suspense>
+    )
 
   if (!user)
     return (

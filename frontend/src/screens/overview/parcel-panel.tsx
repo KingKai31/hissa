@@ -1,3 +1,4 @@
+import { Spotlight } from '@/components/ui/spotlight'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
@@ -9,7 +10,7 @@ export function ParcelPanel({ parcel, onDeclare }: { parcel: Parcel | null; onDe
   const { t } = useI18n()
   const [draft, setDraft] = useState({ survey: '', village: '', hissa: '' })
   return (
-    <section id="parcel" aria-labelledby="parcel-heading" className="card">
+    <section id="parcel" aria-labelledby="parcel-heading" className="card"><Spotlight />
       <h2 id="parcel-heading" className="card-title">{t('parcel')}</h2>
       {parcel ? (
         <dl className="mt-4 grid grid-cols-2 gap-4">

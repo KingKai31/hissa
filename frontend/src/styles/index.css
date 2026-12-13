@@ -8,7 +8,7 @@
 /* Shared looks, so every screen draws cards, fields, links and headings the same way. */
 @layer components {
   .card {
-    @apply rounded-card border border-border bg-surface p-5 shadow-card sm:p-6;
+    @apply relative rounded-card border border-border bg-surface p-5 shadow-card sm:p-6;
   }
   .card-title {
     @apply mb-2 text-lg font-semibold;

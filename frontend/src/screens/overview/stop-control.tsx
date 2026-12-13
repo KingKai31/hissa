@@ -1,3 +1,4 @@
+import { Spotlight } from '@/components/ui/spotlight'
 import { useState } from 'react'
 import { StatusBadge } from '@/components/hissa/status-badge'
 import { Button } from '@/components/ui/button'
@@ -75,7 +76,7 @@ export function StopControl({ available, onRecord }: {
   }
 
   return (
-    <section aria-labelledby="stop-heading" data-stop-control className="card border-2 border-danger">
+    <section aria-labelledby="stop-heading" data-stop-control className="card border-2 border-danger"><Spotlight />
       <h2 id="stop-heading" className="card-title">{t('stopHeading')}</h2>
       <p className="mt-1 text-sm text-text-secondary">{t('stopIntro')}</p>
       {!open ? (
