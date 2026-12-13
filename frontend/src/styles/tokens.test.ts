@@ -8,11 +8,19 @@ const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8')
 function tokens(selector: string) {
   const block = css.split(`${selector} {`)[1].split('}')[0]
   return Object.fromEntries(
-    [...block.matchAll(/--color-([\w-]+): (\d+) (\d+) (\d+);/g)].map((m) => [
+    [...block.matchAll(/--color-([\w-]+): (\d+) (\d+)% (\d+)%;/g)].map((m) => [
       m[1],
-      [Number(m[2]), Number(m[3]), Number(m[4])],
+      rgb(Number(m[2]), Number(m[3]) / 100, Number(m[4]) / 100),
     ]),
   )
+}
+
+function rgb(h: number, s: number, l: number) {
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12
+    return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))
+  }
+  return [f(0), f(8), f(4)]
 }
 
 function contrast(a: number[], b: number[]) {
@@ -38,16 +46,29 @@ describe.each([
   ['light', light],
   ['dark', dark],
 ])('%s contrast (WCAG AA)', (_, t) => {
-  it.each(['bg', 'surface', 'surface-muted'])('text on %s', (bg) => {
-    for (const fg of ['text', 'text-muted', 'accent', 'danger']) {
-      expect(contrast(t[fg], t[bg]), fg).toBeGreaterThanOrEqual(4.5)
-    }
-    expect(contrast(t['border-strong'], t[bg])).toBeGreaterThanOrEqual(3)
-  })
-  it('button text on accent', () => {
-    for (const bg of ['accent', 'accent-hover']) {
-      expect(contrast(t['accent-contrast'], t[bg])).toBeGreaterThanOrEqual(4.5)
-    }
+  // Every pair a component actually puts together; all collected so one run lists all failures.
+  const page = ['bg', 'surface', 'surface-muted']
+  const text = ['text-primary', 'text-secondary', 'text-tertiary', 'accent', 'success', 'warning', 'danger', 'info']
+  const pairs: [string, string, number][] = [
+    ...page.flatMap((bg) => text.map((fg): [string, string, number] => [fg, bg, 4.5])),
+    ...page.map((bg): [string, string, number] => ['border-strong', bg, 3]),
+    ...['text-primary', 'text-secondary'].flatMap((fg) =>
+      ['proposed-bg', 'accent-subtle', 'warning-subtle'].map((bg): [string, string, number] => [fg, bg, 4.5]),
+    ),
+    ['accent', 'accent-subtle', 4.5],
+    ['warning', 'warning-subtle', 4.5],
+    ['warning', 'proposed-bg', 4.5],
+    ['accent-contrast', 'accent', 4.5],
+    ['accent-contrast', 'accent-hover', 4.5],
+    ['proposed-border', 'proposed-bg', 3],
+    ['proposed-border', 'surface', 3],
+    ['accent', 'surface', 3],
+  ]
+  it('every pair passes', () => {
+    const failures = pairs
+      .map(([fg, bg, min]) => ({ pair: `${fg} on ${bg}`, ratio: +contrast(t[fg], t[bg]).toFixed(2), min }))
+      .filter((r) => r.ratio < r.min)
+    expect(failures).toEqual([])
   })
 })
 

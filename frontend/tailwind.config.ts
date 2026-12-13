@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss'
 
-// Colours live in src/styles/tokens.css; this file only names them.
-const token = (name: string) => `rgb(var(--color-${name}) / <alpha-value>)`
+// Colours live in src/styles/tokens.css (light and dark); this file only names them.
+const token = (name: string) => `hsl(var(--color-${name}) / <alpha-value>)`
 
 export default {
   darkMode: 'class',
@@ -16,51 +16,52 @@ export default {
       'surface-muted': token('surface-muted'),
       border: token('border'),
       'border-strong': token('border-strong'),
-      text: token('text'),
-      'text-muted': token('text-muted'),
+      'text-primary': token('text-primary'),
+      'text-secondary': token('text-secondary'),
+      'text-tertiary': token('text-tertiary'),
       accent: token('accent'),
       'accent-hover': token('accent-hover'),
+      'accent-subtle': token('accent-subtle'),
       'accent-contrast': token('accent-contrast'),
+      'proposed-border': token('proposed-border'),
+      'proposed-bg': token('proposed-bg'),
+      success: token('success'),
+      warning: token('warning'),
+      'warning-subtle': token('warning-subtle'),
       danger: token('danger'),
+      info: token('info'),
       overlay: token('overlay'),
     },
-    // 4px base grid.
     spacing: {
       0: '0px',
       px: '1px',
-      0.5: '0.125rem',
-      1: '0.25rem',
-      2: '0.5rem',
-      3: '0.75rem',
-      4: '1rem',
-      5: '1.25rem',
-      6: '1.5rem',
-      8: '2rem',
-      10: '2.5rem',
-      11: '2.75rem', // minimum touch target
-      12: '3rem',
-      16: '4rem',
-      20: '5rem',
-      24: '6rem',
+      1: '4px',
+      2: '8px',
+      3: '12px',
+      4: '16px',
+      5: '20px',
+      6: '24px',
+      8: '32px',
+      10: '40px',
+      12: '48px',
+      16: '64px',
     },
-    borderRadius: {
-      none: '0px',
-      sm: '2px',
-      DEFAULT: '4px',
-      md: '6px',
-      lg: '8px',
-    },
-    // 16px base, ratio 1.25.
+    // Semantic only: there is deliberately no `full`, so no pill shapes.
+    borderRadius: { none: '0px', badge: '4px', control: '6px', card: '10px' },
     fontSize: {
-      xs: ['0.8rem', { lineHeight: '1.5' }],
-      base: ['1rem', { lineHeight: '1.6' }],
-      lg: ['1.25rem', { lineHeight: '1.5' }],
-      xl: ['1.5625rem', { lineHeight: '1.4' }],
-      '2xl': ['1.953rem', { lineHeight: '1.35' }],
-      '3xl': ['2.441rem', { lineHeight: '1.3' }],
+      xs: ['12px', { lineHeight: '1.5' }],
+      sm: ['14px', { lineHeight: '1.5' }],
+      base: ['16px', { lineHeight: '1.6' }],
+      lg: ['19px', { lineHeight: '1.5' }],
+      xl: ['23px', { lineHeight: '1.4' }],
+      '2xl': ['28px', { lineHeight: '1.35' }],
+      '3xl': ['33px', { lineHeight: '1.3' }],
     },
+    fontWeight: { normal: '400', medium: '500', semibold: '600' },
     extend: {
       fontFamily: { sans: ['var(--font-sans)'] },
+      // 44px touch target; not part of the spacing scale.
+      minHeight: { touch: '44px' },
     },
   },
 } satisfies Config

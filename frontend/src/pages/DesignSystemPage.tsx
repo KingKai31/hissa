@@ -6,6 +6,7 @@ import { DropdownMenu } from '@/components/ui/dropdown-menu'
 import { Tabs } from '@/components/ui/tabs'
 import { cn } from '@/lib/cn'
 import { useTheme } from '@/lib/theme'
+import { ValueStates } from './ValueStates'
 
 // Full class names so Tailwind can see them.
 const SWATCHES = [
@@ -14,8 +15,15 @@ const SWATCHES = [
   ['surface-muted', 'bg-surface-muted'],
   ['border', 'bg-border'],
   ['border-strong', 'bg-border-strong'],
-  ['text', 'bg-text'],
-  ['text-muted', 'bg-text-muted'],
+  ['text-primary', 'bg-text-primary'],
+  ['text-secondary', 'bg-text-secondary'],
+  ['text-tertiary', 'bg-text-tertiary'],
+  ['accent-subtle', 'bg-accent-subtle'],
+  ['proposed-border', 'bg-proposed-border'],
+  ['proposed-bg', 'bg-proposed-bg'],
+  ['success', 'bg-success'],
+  ['warning', 'bg-warning'],
+  ['info', 'bg-info'],
   ['accent', 'bg-accent'],
   ['accent-hover', 'bg-accent-hover'],
   ['accent-contrast', 'bg-accent-contrast'],
@@ -24,12 +32,13 @@ const SWATCHES = [
 ]
 
 const TYPE_SCALE = [
-  ['text-3xl', '39px'],
-  ['text-2xl', '31px'],
-  ['text-xl', '25px'],
-  ['text-lg', '20px'],
+  ['text-3xl', '33px'],
+  ['text-2xl', '28px'],
+  ['text-xl', '23px'],
+  ['text-lg', '19px'],
   ['text-base', '16px'],
-  ['text-xs', '12.8px'],
+  ['text-sm', '14px'],
+  ['text-xs', '12px'],
 ]
 
 const LANGUAGES = [
@@ -40,7 +49,7 @@ const LANGUAGES = [
 ]
 
 const popup =
-  'fixed inset-x-4 top-1/4 mx-auto max-w-sm rounded-lg border border-border bg-surface p-6'
+  'fixed inset-x-4 top-1/4 mx-auto max-w-sm rounded-card border border-border bg-surface p-6'
 const backdrop = 'fixed inset-0 bg-overlay/50'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -64,12 +73,14 @@ export function DesignSystemPage() {
         </Button>
       </header>
 
+      <ValueStates />
+
       <Section title="Colour tokens">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {SWATCHES.map(([name, className]) => (
             <li key={name}>
-              <div className={cn('h-16 rounded-md border border-border-strong', className)} />
-              <code className="text-xs text-text-muted">{name}</code>
+              <div className={cn('h-16 rounded-control border border-border-strong', className)} />
+              <code className="text-xs text-text-secondary">{name}</code>
             </li>
           ))}
         </ul>
@@ -79,7 +90,7 @@ export function DesignSystemPage() {
         {TYPE_SCALE.map(([className, px]) => (
           <p key={className} className={className}>
             Hissa हिस्सा ಪಾಲು{' '}
-            <span className="text-xs text-text-muted">
+            <span className="text-xs text-text-secondary">
               {className} · {px}
             </span>
           </p>
@@ -90,7 +101,7 @@ export function DesignSystemPage() {
         <dl className="space-y-4">
           {LANGUAGES.map(([lang, name, sample]) => (
             <div key={lang} lang={lang}>
-              <dt className="text-xs text-text-muted">{name}</dt>
+              <dt className="text-xs text-text-secondary">{name}</dt>
               <dd className="text-lg">
                 {sample} · 1/4 <strong className="font-semibold">{sample.split(' ')[0]}</strong>
               </dd>
@@ -109,7 +120,7 @@ export function DesignSystemPage() {
               <Dialog.Backdrop className={backdrop} />
               <Dialog.Popup className={popup} render={<FadeUp />}>
                 <Dialog.Title className="text-lg font-semibold">Dialog</Dialog.Title>
-                <Dialog.Description className="my-4 text-text-muted">
+                <Dialog.Description className="my-4 text-text-secondary">
                   Enters with the fade-up transition. Press Esc to close.
                 </Dialog.Description>
                 <Dialog.Close className={buttonVariants()}>Close</Dialog.Close>
@@ -123,7 +134,7 @@ export function DesignSystemPage() {
               <AlertDialog.Backdrop className={backdrop} />
               <AlertDialog.Popup className={popup} render={<FadeUp />}>
                 <AlertDialog.Title className="text-lg font-semibold">Alert dialog</AlertDialog.Title>
-                <AlertDialog.Description className="my-4 text-text-muted">
+                <AlertDialog.Description className="my-4 text-text-secondary">
                   Needs an explicit choice; clicking outside does not close it.
                 </AlertDialog.Description>
                 <AlertDialog.Close className={buttonVariants()}>Cancel</AlertDialog.Close>
@@ -135,11 +146,11 @@ export function DesignSystemPage() {
             <DropdownMenu.Trigger className={buttonVariants()}>Open menu</DropdownMenu.Trigger>
             <DropdownMenu.Portal>
               <DropdownMenu.Positioner sideOffset={4}>
-                <DropdownMenu.Popup className="rounded-md border border-border bg-surface p-1">
+                <DropdownMenu.Popup className="rounded-control border border-border bg-surface p-1">
                   {['First item', 'Second item', 'Third item'].map((item) => (
                     <DropdownMenu.Item
                       key={item}
-                      className="cursor-default rounded-sm px-4 py-2 data-[highlighted]:bg-surface-muted"
+                      className="cursor-default rounded-badge px-4 py-2 data-[highlighted]:bg-surface-muted"
                     >
                       {item}
                     </DropdownMenu.Item>
@@ -156,7 +167,7 @@ export function DesignSystemPage() {
               <Tabs.Tab
                 key={value}
                 value={value}
-                className="min-h-11 px-4 capitalize data-[active]:border-b-2 data-[active]:border-accent"
+                className="min-h-touch px-4 capitalize data-[active]:border-b-2 data-[active]:border-accent"
               >
                 Tab {value}
               </Tabs.Tab>

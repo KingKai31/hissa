@@ -1,33 +1,48 @@
-/* RGB channels, so Tailwind opacity modifiers (bg-accent/10) work.
-   Single accent: deep teal. */
+/* HSL channels, so Tailwind opacity modifiers (bg-accent/10) work. Values: HISSA frontend spec. */
 :root {
-  --color-bg: 250 250 249;
-  --color-surface: 255 255 255;
-  --color-surface-muted: 242 243 242;
-  --color-border: 221 224 223;
-  --color-border-strong: 119 128 126;
-  --color-text: 24 28 29;
-  --color-text-muted: 85 94 94;
-  --color-accent: 24 94 98;
-  --color-accent-hover: 18 75 79;
-  --color-accent-contrast: 255 255 255;
-  --color-danger: 154 52 44;
-  --color-overlay: 12 15 16;
+  --color-bg: 40 15% 97%;
+  --color-surface: 40 12% 100%;
+  --color-surface-muted: 40 12% 94%;
+  --color-border: 40 10% 85%;
+  --color-border-strong: 40 8% 48%;
+  --color-text-primary: 220 10% 15%;
+  --color-text-secondary: 220 8% 40%;
+  --color-text-tertiary: 220 6% 44%;
+  --color-accent: 190 28% 32%;
+  --color-accent-hover: 190 28% 27%;
+  --color-accent-subtle: 190 25% 94%;
+  --color-accent-contrast: 0 0% 100%;
+  --color-proposed-border: 40 30% 46%;
+  --color-proposed-bg: 45 40% 96%;
+  --color-success: 150 25% 35%;
+  --color-warning: 35 45% 36%;
+  --color-warning-subtle: 35 50% 95%;
+  --color-danger: 5 40% 42%;
+  --color-info: 210 25% 42%;
+  --color-overlay: 220 10% 6%;
   color-scheme: light;
 }
 
 :root.dark {
-  --color-bg: 17 19 20;
-  --color-surface: 24 27 28;
-  --color-surface-muted: 32 36 37;
-  --color-border: 49 54 56;
-  --color-border-strong: 108 118 119;
-  --color-text: 232 234 233;
-  --color-text-muted: 163 171 171;
-  --color-accent: 122 184 184;
-  --color-accent-hover: 150 201 200;
-  --color-accent-contrast: 12 30 31;
-  --color-danger: 229 148 137;
-  --color-overlay: 0 0 0;
+  --color-bg: 220 12% 12%;
+  --color-surface: 220 10% 16%;
+  --color-surface-muted: 220 9% 20%;
+  --color-border: 220 8% 26%;
+  --color-border-strong: 220 7% 52%;
+  --color-text-primary: 40 10% 92%;
+  --color-text-secondary: 40 6% 72%;
+  --color-text-tertiary: 40 4% 62%;
+  --color-accent: 190 30% 55%;
+  --color-accent-hover: 190 32% 63%;
+  --color-accent-subtle: 190 25% 18%;
+  --color-accent-contrast: 220 12% 12%;
+  --color-proposed-border: 40 30% 55%;
+  --color-proposed-bg: 40 18% 17%;
+  --color-success: 150 25% 58%;
+  --color-warning: 35 50% 60%;
+  --color-warning-subtle: 35 25% 16%;
+  --color-danger: 5 50% 68%;
+  --color-info: 210 35% 68%;
+  --color-overlay: 220 20% 3%;
   color-scheme: dark;
 }

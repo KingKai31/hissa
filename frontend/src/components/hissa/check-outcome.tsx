@@ -1,0 +1,49 @@
+import { Button } from '@/components/ui/button'
+import { useI18n } from '@/i18n'
+import { cn } from '@/lib/cn'
+import { Icon } from './icons'
+
+export type CheckId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H'
+
+type Props = { check: CheckId } & (
+  | { state: 'examined' }
+  | { state: 'cannot-run'; reason: string }
+  | { state: 'lapsed'; onRerun: () => void }
+)
+
+/* Three outcomes, none of them a failure: no `danger` anywhere here. "Examined" says the check ran,
+   not that it passed, so it gets no success colour either. */
+const STYLE = {
+  examined: { box: 'border-border-strong bg-surface', tone: 'text-info', icon: 'check' },
+  'cannot-run': { box: 'border-border-strong bg-surface-muted', tone: 'text-text-secondary', icon: 'dash' },
+  lapsed: { box: 'border-warning bg-warning-subtle', tone: 'text-warning', icon: 'refresh' },
+} as const
+
+export function CheckOutcome(props: Props) {
+  const { t, code } = useI18n()
+  const style = STYLE[props.state]
+  // The lapsed heading is the phrase lapsedHelp itself quotes, so no new translation is introduced.
+  const [, lapsedTitle] = /"(.+?)"/.exec(t('lapsedHelp'))!
+  const title = { examined: t('checksRan'), 'cannot-run': t('NOT_RUN'), lapsed: lapsedTitle }[props.state]
+
+  return (
+    <div data-check-state={props.state} className={cn('rounded-card border p-4', style.box)}>
+      <p className="font-medium text-text-primary">{code(`check.${props.check}`)}</p>
+      <p className="text-xs text-text-secondary">{props.check}</p>
+      <p className={cn('mt-2 flex gap-2 text-sm font-semibold', style.tone)}>
+        <Icon name={style.icon} />
+        {title}
+      </p>
+      {props.state === 'cannot-run' && <p className="mt-1 text-sm text-text-secondary">{props.reason}</p>}
+      {props.state === 'lapsed' && (
+        <>
+          <p className="mt-1 text-sm text-text-secondary">{t('lapsedHelp')}</p>
+          <Button className="mt-3" onClick={props.onRerun}>
+            <Icon name="refresh" />
+            {t('runChecks')}
+          </Button>
+        </>
+      )}
+    </div>
+  )
+}

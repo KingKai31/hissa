@@ -5,3 +5,7 @@
 - Tokens: `src/styles/tokens.css` (colours), `tailwind.config.ts` (spacing, radius, type)
 - Fonts: chosen by `lang` (`hi`, `mr`, `kn`) or `.font-devanagari` / `.font-kannada`
 - Primitives: `src/components/ui` (Base UI), `cn()` in `src/lib/cn.ts`, `FadeUp` in `src/components/motion`
+
+## Spec components (`src/components/hissa`)
+
+`ProposedValue` / `ConfirmedValue`, `CheckOutcome`, `StatusBadge`, `Load`. Strings come from `src/i18n` (en/kn/mr copied from hissa-prod; not verified by a native speaker). Preview with `?lang=en|kn|mr`.
