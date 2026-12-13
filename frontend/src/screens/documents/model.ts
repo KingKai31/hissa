@@ -32,4 +32,7 @@ export type CaseDocument = {
   superseded?: boolean
 }
 
+/** A copy that failed its signature check is not read. The other results are. */
+export const canRead = (result: SignatureResult | null) => result !== null && result !== 'SIGNATURE_INVALID'
+
 export type Running = 'upload' | 'verify' | 'read'

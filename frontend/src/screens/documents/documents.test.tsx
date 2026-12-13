@@ -21,7 +21,7 @@ it('lights the steps in order', () => {
 })
 
 it('never shows a failed signature or a failed reading as done', () => {
-  expect(states({ verification_result: 'SIGNATURE_INVALID', extraction: { status: 'TIMED_OUT', proposals: [] } })).toEqual(['done', 'attention', 'attention'])
+  expect(states({ verification_result: 'SIGNATURE_UNVERIFIED', extraction: { status: 'TIMED_OUT', proposals: [] } })).toEqual(['done', 'attention', 'attention'])
 })
 
 it('gives each signature result its own colour, border and icon', () => {
@@ -41,4 +41,21 @@ it('holds a tampered file back: no checking, reading or values', () => {
   expect(states(tampered)).toEqual(['held', 'held', 'held'])
   expect(out).toContain('data-tamper')
   for (const absent of ['data-signature', 'Verify signature</button>', 'Read values from document</button>']) expect(out).not.toContain(absent)
+})
+
+it.each([
+  ['SIGNATURE_VALID', true],
+  ['SIGNATURE_UNVERIFIED', true],
+  ['NO_SIGNATURE_PRESENT', true],
+  ['SIGNATURE_INVALID', false],
+] as const)('%s can be read: %s', (verification_result, readable) => {
+  const noop = () => {}
+  const out = renderToStaticMarkup(
+    <I18nProvider lang="en">
+      <DocumentsScreen query={{ data: [{ ...doc, verification_result }], isError: false, error: null, fetchStatus: 'idle', refetch: noop }}
+        hasDeceased uploading={null} busy={{}} onUpload={noop} onVerify={noop} onRead={noop} onOpen={noop} />
+    </I18nProvider>,
+  )
+  expect(out.includes('Read values from document</button>')).toBe(readable)
+  expect(out.includes('Blocked: the signature is invalid')).toBe(!readable)
 })

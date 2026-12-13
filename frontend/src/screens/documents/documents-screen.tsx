@@ -5,7 +5,7 @@ import { Load, type LoadQuery } from '@/components/hissa/load'
 import { ProposedValue } from '@/components/hissa/values'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
-import { DOCUMENT_TYPES, type CaseDocument, type DocumentType, type Running } from './model'
+import { canRead, DOCUMENT_TYPES, type CaseDocument, type DocumentType, type Running } from './model'
 import { Pipeline } from './pipeline'
 import { SignatureCard, TamperNotice } from './signature-result'
 
@@ -131,7 +131,7 @@ function DocumentCard({ doc, running, actions }: { doc: CaseDocument; running: R
             {doc.verification_result === null && (
               <Button variant="primary" disabled={running !== null} onClick={() => actions.onVerify(doc.id)}>{t('verify')}</Button>
             )}
-            {doc.verification_result !== null && status !== 'COMPLETED' && (
+            {canRead(doc.verification_result) && status !== 'COMPLETED' && (
               <Button variant="primary" disabled={running !== null} onClick={() => actions.onRead(doc.id)}>
                 {t('readValues')}
               </Button>

@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { Icon } from '@/components/hissa/icons'
 import { cn } from '@/lib/cn'
-import type { CaseDocument, Running } from './model'
+import { canRead, type CaseDocument, type Running } from './model'
 import { SIGNATURE_STYLE } from './signature-result'
 
 export type StepState = 'waiting' | 'ready' | 'running' | 'done' | 'attention' | 'held'
@@ -17,7 +17,7 @@ export function steps(doc: CaseDocument, running: Running | null): Step[] {
     : signature === 'SIGNATURE_VALID' ? 'done' : 'attention'
   const values: StepState = tampered ? 'held'
     : running === 'read' ? 'running'
-    : signature === null ? 'waiting'
+    : !canRead(signature) ? 'waiting'
     : read === 'NOT_RUN' ? 'ready'
     : read === 'COMPLETED' ? 'done' : 'attention'
   const count = extraction.proposals.length
@@ -28,7 +28,7 @@ export function steps(doc: CaseDocument, running: Running | null): Step[] {
       note: { waiting: '', ready: 'Not checked yet', running: 'Checking…', held: 'Held',
         done: 'Signature valid', attention: signature ? SIGNATURE_STYLE[signature].means : '' }[verify] },
     { key: 'read', title: 'Read values', state: values,
-      note: { waiting: 'After the signature check', ready: 'Not read yet', running: 'Reading the document…', held: 'Held',
+      note: { waiting: signature === null ? 'After the signature check' : 'Blocked: the signature is invalid', ready: 'Not read yet', running: 'Reading the document…', held: 'Held',
         done: `${count} proposed, none confirmed`, attention: 'Nothing was read. Enter by hand.' }[values] },
   ]
 }
