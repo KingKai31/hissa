@@ -6,7 +6,7 @@ const badge = cva('inline-block rounded-badge border px-2 py-1 text-sm font-medi
   variants: {
     tone: {
       neutral: 'border-border-strong bg-surface text-text-primary',
-      accent: 'border-accent bg-accent-subtle text-accent',
+      accent: 'border-accent bg-accent-subtle text-accent-text',
       success: 'border-success bg-surface text-success',
       warning: 'border-warning bg-warning-subtle text-warning',
       danger: 'border-danger bg-surface text-danger',

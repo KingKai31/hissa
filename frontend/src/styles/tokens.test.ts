@@ -48,14 +48,14 @@ describe.each([
 ])('%s contrast (WCAG AA)', (_, t) => {
   // Every pair a component actually puts together; all collected so one run lists all failures.
   const page = ['bg', 'surface', 'surface-muted']
-  const text = ['text-primary', 'text-secondary', 'text-tertiary', 'accent', 'success', 'warning', 'danger', 'info']
+  const text = ['text-primary', 'text-secondary', 'text-tertiary', 'accent-text', 'success', 'warning', 'danger', 'info']
   const pairs: [string, string, number][] = [
     ...page.flatMap((bg) => text.map((fg): [string, string, number] => [fg, bg, 4.5])),
     ...page.map((bg): [string, string, number] => ['border-strong', bg, 3]),
     ...['text-primary', 'text-secondary'].flatMap((fg) =>
       ['proposed-bg', 'accent-subtle', 'warning-subtle', 'danger-subtle'].map((bg): [string, string, number] => [fg, bg, 4.5]),
     ),
-    ['accent', 'accent-subtle', 4.5],
+    ['accent-text', 'accent-subtle', 4.5],
     ['warning', 'warning-subtle', 4.5],
     ['danger', 'danger-subtle', 4.5],
     ['warning', 'proposed-bg', 4.5],

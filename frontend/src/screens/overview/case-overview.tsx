@@ -35,7 +35,7 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
               <p className="text-text-secondary">Date of death: {data.dateOfDeath}</p>
               <nav aria-label="Case screens" className="mt-2 flex flex-wrap gap-x-4">
                 {SCREENS.map(([path, name]) => (
-                  <a key={path} href={`/cases/${caseId}/${path}`} className="flex min-h-touch items-center text-accent underline">
+                  <a key={path} href={`/cases/${caseId}/${path}`} className="flex min-h-touch items-center text-accent-text underline">
                     {name}
                   </a>
                 ))}
@@ -48,7 +48,7 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
                       <h2 className="text-lg font-semibold">The updated record does not match the mutation order</h2>
                       <p className="mt-1">
                         This is a branch of the case, not a failure.{' '}
-                        <a className="text-accent underline" href={`/cases/${caseId}/reconciliation`}>See the differences</a>
+                        <a className="text-accent-text underline" href={`/cases/${caseId}/reconciliation`}>See the differences</a>
                       </p>
                     </section>
                   )}

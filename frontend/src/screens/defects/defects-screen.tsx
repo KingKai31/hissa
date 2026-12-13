@@ -45,7 +45,7 @@ export function DefectRow({ defect, onRecord }: { defect: Defect; onRecord: Reco
           <span className="mt-2 block text-base font-normal">
             {detail === `defectDetail.${defect.defect_code}` ? defect.description : detail}
           </span>
-          <span className="mt-2 block text-sm font-medium text-accent">
+          <span className="mt-2 block text-sm font-medium text-accent-text">
             {defect.dispositions.length > 0 ? `Settled: ${code(defect.dispositions[0].reason_code)}` : 'Open'}
             {' · '}
             {defect.evidence.length} {defect.evidence.length === 1 ? 'piece' : 'pieces'} of evidence

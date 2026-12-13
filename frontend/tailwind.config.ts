@@ -20,6 +20,7 @@ export default {
       'text-secondary': token('text-secondary'),
       'text-tertiary': token('text-tertiary'),
       accent: token('accent'),
+      'accent-text': token('accent-text'),
       'accent-hover': token('accent-hover'),
       'accent-subtle': token('accent-subtle'),
       'accent-contrast': token('accent-contrast'),

@@ -35,8 +35,8 @@ export function steps(doc: CaseDocument, running: Running | null): Step[] {
 
 const NODE: Record<StepState, string> = {
   waiting: 'border-border bg-surface text-text-tertiary',
-  ready: 'border-accent bg-surface text-accent',
-  running: 'border-accent bg-accent-subtle text-accent',
+  ready: 'border-accent bg-surface text-accent-text',
+  running: 'border-accent bg-accent-subtle text-accent-text',
   done: 'border-accent bg-accent text-accent-contrast',
   attention: 'border-text-secondary bg-surface-muted text-text-primary',
   held: 'border-text-primary bg-text-primary text-bg',
@@ -78,7 +78,7 @@ export function Pipeline({ doc, running }: { doc: CaseDocument; running: Running
                     'min-h-12 w-1 flex-1 sm:mx-2 sm:h-1 sm:min-h-0 sm:w-auto',
                     lit ? 'bg-accent' : 'bg-border',
                     flowing &&
-                      'animate-transmit bg-[linear-gradient(135deg,currentColor_25%,transparent_25%,transparent_50%,currentColor_50%,currentColor_75%,transparent_75%)] bg-[length:12px_12px] text-accent motion-reduce:animate-none',
+                      'animate-transmit bg-[linear-gradient(135deg,currentColor_25%,transparent_25%,transparent_50%,currentColor_50%,currentColor_75%,transparent_75%)] bg-[length:12px_12px] text-accent-text motion-reduce:animate-none',
                   )}
                 />
               )}

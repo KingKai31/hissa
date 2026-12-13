@@ -8,9 +8,10 @@
   --color-text-primary: 220 10% 15%;
   --color-text-secondary: 220 8% 40%;
   --color-text-tertiary: 220 6% 44%;
-  --color-accent: 190 28% 32%;
-  --color-accent-hover: 190 28% 27%;
-  --color-accent-subtle: 190 25% 94%;
+  --color-accent: 220 70% 45%;
+  --color-accent-text: 220 70% 45%;
+  --color-accent-hover: 220 70% 39%;
+  --color-accent-subtle: 220 25% 95%;
   --color-accent-contrast: 0 0% 100%;
   --color-proposed-border: 40 30% 46%;
   --color-proposed-bg: 45 40% 96%;
@@ -33,9 +34,10 @@
   --color-text-primary: 40 10% 92%;
   --color-text-secondary: 40 6% 72%;
   --color-text-tertiary: 40 4% 62%;
-  --color-accent: 190 30% 55%;
-  --color-accent-hover: 190 32% 63%;
-  --color-accent-subtle: 190 25% 18%;
+  --color-accent: 220 65% 60%;
+  --color-accent-text: 220 65% 72%;
+  --color-accent-hover: 220 65% 68%;
+  --color-accent-subtle: 220 25% 19%;
   --color-accent-contrast: 220 12% 12%;
   --color-proposed-border: 40 30% 55%;
   --color-proposed-bg: 40 18% 17%;

@@ -13,7 +13,7 @@ export type DocumentActions = {
   onUpload: (file: File, type: DocumentType) => void
   onVerify: (id: string) => void
   onRead: (id: string) => void
-  onOpen: (id: string) => void
+  onOpen?: (id: string) => void
 }
 
 /** A sheet going through a scanner slot, in place of a progress bar. */
@@ -120,7 +120,7 @@ function DocumentCard({ doc, running, actions }: { doc: CaseDocument; running: R
           </h2>
           <p className="break-all text-xs text-text-tertiary">{doc.document_type} · {doc.filename}</p>
         </div>
-        <Button variant="ghost" onClick={() => actions.onOpen(doc.id)}>Open PDF</Button>
+        {actions.onOpen && <Button variant="ghost" onClick={() => actions.onOpen!(doc.id)}>Open PDF</Button>}
       </header>
       {doc.tampered && <TamperNotice recordedHash={doc.content_sha256} />}
       <Pipeline doc={doc} running={running} />

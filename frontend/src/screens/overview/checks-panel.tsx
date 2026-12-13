@@ -37,7 +37,7 @@ export function ChecksPanel({ checks, hasParcel, onRun }: { checks: ChecksRun; h
                   Run check D
                 </Button>
                 <p id="check-d-why" className="mt-1 text-sm text-text-secondary">
-                  Locked until the land details are saved. <a className="text-accent underline" href="#parcel">Declare the parcel</a>
+                  Locked until the land details are saved. <a className="text-accent-text underline" href="#parcel">Declare the parcel</a>
                 </p>
               </div>
             )}
