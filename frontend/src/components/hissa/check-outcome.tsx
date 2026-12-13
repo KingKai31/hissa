@@ -32,7 +32,7 @@ export function CheckOutcome(props: Props) {
       <p className="mb-2 text-lg font-semibold text-text-primary">{code(`check.${props.check}`)}</p>
       <p className="code-badge">{props.check}</p>
       <p className={cn('mt-4 flex items-center gap-2 text-sm font-semibold', style.tone)}>
-        <IconBadge name={style.icon} tone={style.chip} className={props.state === 'cannot-run' ? 'bg-surface' : undefined} />
+        <IconBadge name={style.icon} tone={style.chip} />
         {title}
       </p>
       {props.state === 'cannot-run' && <p className="mt-1 text-sm text-text-secondary">{props.reason}</p>}

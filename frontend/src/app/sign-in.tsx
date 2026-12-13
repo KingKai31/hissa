@@ -16,6 +16,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string) => void 
   // Spec: no autofill, suggestions or spellcheck.
   const plain = { autoComplete: 'off', autoCorrect: 'off', autoCapitalize: 'off', spellCheck: false, 'data-lpignore': 'true', 'data-1p-ignore': 'true' }
   return (
+    <div className="wash min-h-screen">
     <main className="mx-auto max-w-sm p-4 pt-16">
       <form
         autoComplete="off"
@@ -25,7 +26,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string) => void 
           attempt(username, password)
         }}
       ><Spotlight />
-        <h1 className="page-title mb-6">{t('signIn')}</h1>
+        <h1 className="page-title mb-8">{t('signIn')}</h1>
         <label className="field-label">
           {t('username')}
           <input {...plain} type="text" value={username} onChange={(e) => setUsername(e.target.value)} className="field" />
@@ -51,5 +52,6 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string) => void 
         <a href="/welcome" className="link">How Hissa works</a>
       </p>
     </main>
+    </div>
   )
 }

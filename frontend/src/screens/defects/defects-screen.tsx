@@ -40,7 +40,7 @@ export function DefectRow({ defect, onRecord }: { defect: Defect; onRecord: Reco
       )}
     >
       <h2>
-        <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setPinned(!pinned)} className="block w-full rounded-card p-6 text-left sm:p-8">
+        <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setPinned(!pinned)} className="block w-full rounded-card p-6 text-left font-sans sm:p-8">
           <span className="card-title flex items-center gap-3">
             <IconBadge name="alert" tone="warning" className="h-10 w-10" />
             {title === defect.defect_code ? 'A problem found in the papers' : title}
@@ -86,7 +86,7 @@ export function DefectsScreen({ query, onRecord }: { query: LoadQuery<Defect[]>;
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="max-w-3xl">
-      <h1 className="page-title mb-8">{t('defects')}</h1>
+      <h1 className="page-title mb-10">{t('defects')}</h1>
       <Load query={query} empty="noDefects" isEmpty={(d) => d.length === 0}>
         {(defects) => (
           <ul className="flex flex-col gap-4">

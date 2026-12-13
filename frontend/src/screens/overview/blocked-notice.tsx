@@ -36,7 +36,7 @@ export function BlockedNotice({ code }: { code: BlockCode }) {
     <section data-block={code} className="rounded-card border border-warning bg-warning-subtle p-5 shadow-card sm:p-6">
       <h2 className="card-title flex items-center gap-3">
         <span className="flex text-warning">
-          <IconBadge name="lock" tone="warning" className="bg-surface" />
+          <IconBadge name="lock" tone="warning" />
         </span>
         {block.title}
       </h2>

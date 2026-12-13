@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { IconBadge } from '@/components/hissa/icon-badge'
+import { Logo } from '@/components/hissa/logo'
 import { Button } from '@/components/ui/button'
 import type { LoadQuery } from '@/components/hissa/load'
 import { I18nProvider, useI18n } from '@/i18n'
@@ -58,7 +59,7 @@ function Screens() {
     <>
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2">
-          <a href="/" className="flex min-h-touch items-center text-xl font-semibold text-text-primary">{t('app')}</a>
+          <a href="/" className="flex min-h-touch items-center gap-2 text-xl font-semibold text-text-primary"><Logo />{t('app')}</a>
           <nav aria-label="Breadcrumb" className="flex flex-wrap gap-x-5">
             <a href="/" className="nav-link" aria-current={route.page === 'list' ? 'page' : undefined}>{t('cases')}</a>
             {known && 'id' in route && (
@@ -77,10 +78,11 @@ function Screens() {
           </Button>
         </div>
         <p role="note" className="flex items-center justify-center gap-2 border-y border-border bg-notice px-4 py-2.5 font-medium" style={{ fontSize: 13 }}>
-          <IconBadge name="info" tone="accent" className="bg-surface" />
+          <IconBadge name="info" tone="accent" />
           {t('demoBanner')}
         </p>
       </header>
+      <div className="wash min-h-screen">
       {route.page === 'list' ? (
         <CaseList
           query={loaded([{ id: CASE.id, name: CASE.name, dateOfDeath: CASE.dateOfDeath, lastActivity: CASE.lastActivity, state: overview.state.state }])}
@@ -128,6 +130,7 @@ function Screens() {
           }
         />
       )}
+      </div>
     </>
   )
 }

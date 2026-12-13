@@ -14,8 +14,14 @@
     @apply mb-3 text-lg font-bold;
   }
   .page-title {
-    @apply text-3xl font-bold;
+    @apply text-3xl font-semibold;
     letter-spacing: -0.02em;
+  }
+  /* A faint blue light at the top of a page, fading into the background. */
+  .wash {
+    background: radial-gradient(70% 420px at 50% 0, hsl(var(--color-accent) / 0.13), transparent 100%),
+      linear-gradient(180deg, hsl(var(--color-accent) / 0.05), transparent 360px);
+    background-repeat: no-repeat;
   }
   .field-label {
     @apply block font-medium text-text-secondary;
@@ -51,15 +57,18 @@
   :lang(en),
   .font-latin {
     --font-sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', system-ui, sans-serif;
+    --font-heading: 'Plus Jakarta Sans', var(--font-sans);
   }
   :lang(hi),
   :lang(mr),
   .font-devanagari {
     --font-sans: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+    --font-heading: 'Noto Sans Devanagari', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   }
   :lang(kn),
   .font-kannada {
     --font-sans: 'Noto Sans Kannada', 'Inter', system-ui, sans-serif;
+    --font-heading: 'Noto Sans Kannada', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   }
 
   [lang],
@@ -78,6 +87,12 @@
   :lang(mr),
   :lang(kn) {
     line-height: 1.7;
+  }
+
+  h1,
+  h2,
+  .card-title {
+    font-family: var(--font-heading);
   }
 
   b,

@@ -1,14 +1,14 @@
 import { cn } from '@/lib/cn'
 import { Icon, type IconName } from './icons'
 
-/* A pale circle of the tone with its darker shade inside. Decorative: the text beside it says it. */
+/* A pale circle of the tone with a saturated shade of it inside. Decorative: the text beside it says it. */
 const TONE = {
-  accent: 'bg-accent-subtle text-accent-text',
-  success: 'bg-success-subtle text-success',
-  warning: 'bg-warning-subtle text-warning',
-  danger: 'bg-danger-subtle text-danger',
-  info: 'bg-surface-muted text-info',
-  neutral: 'bg-surface-muted text-text-secondary',
+  accent: 'bg-icon-accent-bg text-icon-accent',
+  success: 'bg-icon-success-bg text-icon-success',
+  warning: 'bg-icon-warning-bg text-icon-warning',
+  danger: 'bg-icon-danger-bg text-icon-danger',
+  info: 'bg-icon-info-bg text-icon-info',
+  neutral: 'bg-icon-neutral-bg text-icon-neutral',
 } as const
 
 export type IconTone = keyof typeof TONE

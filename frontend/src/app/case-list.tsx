@@ -10,7 +10,7 @@ export function CaseList({ query }: { query: LoadQuery<CaseSummary[]> }) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="max-w-3xl">
-      <h1 className="page-title mb-8">{t('cases')}</h1>
+      <h1 className="page-title mb-10">{t('cases')}</h1>
       <Load query={query} empty="noCases" isEmpty={(d) => d.length === 0}>
         {(cases) => (
           <ul className="flex flex-col gap-3">

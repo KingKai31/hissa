@@ -31,7 +31,7 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
           const final = stopped && reversibility(state.state) === 'terminal'
           return (
             <>
-              <h1 className="page-title mb-2">{data.deceasedName ?? t('overview')}</h1>
+              <h1 className="page-title mb-4">{data.deceasedName ?? t('overview')}</h1>
               <p className="text-text-secondary">Date of death: {data.dateOfDeath}</p>
               <nav aria-label="Case screens" className="mb-8 mt-3 flex flex-wrap gap-x-5">
                 {SCREENS.map(([path, name]) => (

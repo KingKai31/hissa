@@ -167,7 +167,7 @@ export function DocumentsScreen({ query, hasDeceased, uploading, busy, ...action
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="max-w-3xl">
-      <h1 className="page-title mb-8">{t('documents')}</h1>
+      <h1 className="page-title mb-10">{t('documents')}</h1>
       <UploadPanel hasDeceased={hasDeceased} uploading={uploading} onUpload={actions.onUpload} />
       <div className="mt-6 flex flex-col gap-6">
         <Load query={query} empty="noDocuments" isEmpty={(d) => d.length === 0}>

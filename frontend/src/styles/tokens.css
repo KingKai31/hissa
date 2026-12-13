@@ -24,6 +24,18 @@
   --color-danger-subtle: 5 15% 94%;
   --color-info: 210 25% 42%;
   --color-overlay: 220 10% 6%;
+  --color-icon-accent-bg: 222 100% 90%;
+  --color-icon-accent: 222 100% 52%;
+  --color-icon-success-bg: 145 62% 90%;
+  --color-icon-success: 150 85% 27%;
+  --color-icon-warning-bg: 40 100% 89%;
+  --color-icon-warning: 30 95% 38%;
+  --color-icon-danger-bg: 4 90% 94%;
+  --color-icon-danger: 4 74% 47%;
+  --color-icon-info-bg: 200 85% 91%;
+  --color-icon-info: 205 90% 34%;
+  --color-icon-neutral-bg: 230 45% 92%;
+  --color-icon-neutral: 230 25% 42%;
   color-scheme: light;
 }
 
@@ -53,5 +65,17 @@
   --color-danger-subtle: 5 12% 17%;
   --color-info: 210 35% 68%;
   --color-overlay: 220 20% 3%;
+  --color-icon-accent-bg: 222 60% 22%;
+  --color-icon-accent: 222 100% 76%;
+  --color-icon-success-bg: 150 45% 17%;
+  --color-icon-success: 148 60% 60%;
+  --color-icon-warning-bg: 36 60% 18%;
+  --color-icon-warning: 38 95% 60%;
+  --color-icon-danger-bg: 4 45% 20%;
+  --color-icon-danger: 4 90% 70%;
+  --color-icon-info-bg: 205 55% 19%;
+  --color-icon-info: 202 85% 66%;
+  --color-icon-neutral-bg: 230 20% 23%;
+  --color-icon-neutral: 230 35% 75%;
   color-scheme: dark;
 }
