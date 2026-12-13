@@ -16,6 +16,8 @@
   --color-proposed-border: 40 30% 46%;
   --color-proposed-bg: 45 40% 96%;
   --color-success: 150 25% 35%;
+  --color-success-subtle: 150 20% 94%;
+  --color-notice: 35 30% 91%;
   --color-warning: 35 45% 36%;
   --color-warning-subtle: 35 15% 94%;
   --color-danger: 5 40% 42%;
@@ -42,6 +44,8 @@
   --color-proposed-border: 40 30% 55%;
   --color-proposed-bg: 40 18% 17%;
   --color-success: 150 25% 58%;
+  --color-success-subtle: 150 15% 17%;
+  --color-notice: 35 16% 19%;
   --color-warning: 35 50% 60%;
   --color-warning-subtle: 35 25% 16%;
   --color-danger: 5 50% 68%;

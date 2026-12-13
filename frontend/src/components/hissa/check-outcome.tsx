@@ -27,10 +27,10 @@ export function CheckOutcome(props: Props) {
   const title = { examined: t('checksRan'), 'cannot-run': t('NOT_RUN'), lapsed: lapsedTitle }[props.state]
 
   return (
-    <div data-check-state={props.state} className={cn('rounded-card border p-4', style.box)}>
-      <p className="font-medium text-text-primary">{code(`check.${props.check}`)}</p>
-      <p className="text-xs text-text-secondary">{props.check}</p>
-      <p className={cn('mt-2 flex gap-2 text-sm font-semibold', style.tone)}>
+    <div data-check-state={props.state} className={cn('rounded-card border p-5 shadow-card', style.box)}>
+      <p className="mb-2 text-lg font-semibold text-text-primary">{code(`check.${props.check}`)}</p>
+      <p className="code-badge">{props.check}</p>
+      <p className={cn('mt-4 flex gap-2 text-sm font-semibold', style.tone)}>
         <Icon name={style.icon} />
         {title}
       </p>

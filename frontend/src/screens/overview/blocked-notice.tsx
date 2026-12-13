@@ -33,14 +33,14 @@ export const BLOCKS: Record<BlockCode, { title: string; blocking: string; unbloc
 export function BlockedNotice({ code }: { code: BlockCode }) {
   const block = BLOCKS[code]
   return (
-    <section data-block={code} className="rounded-card border border-warning bg-warning-subtle p-4">
-      <h2 className="flex gap-2 text-lg font-semibold">
+    <section data-block={code} className="rounded-card border border-warning bg-warning-subtle p-5 shadow-card sm:p-6">
+      <h2 className="card-title flex gap-2">
         <span className="flex text-warning">
           <Icon name="lock" />
         </span>
         {block.title}
       </h2>
-      <p className="break-all text-xs text-text-secondary">{code}</p>
+      <p className="code-badge bg-surface text-warning">{code}</p>
       <p className="mt-2">{block.blocking}</p>
       <p className="mt-2">
         <span className="font-semibold">To move on: </span>

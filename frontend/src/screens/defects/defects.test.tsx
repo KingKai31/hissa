@@ -22,7 +22,7 @@ it.each(['NOT_LISTED', 'LISTED'] as const)('shows both sides for %s too', (obser
 
 it('heads a row with words, code beneath, evidence closed', () => {
   const out = html(<DefectRow defect={{ id: 'x', defect_code: 'DEATH_CERT_SIGNATURE_INVALID', description: '', dispositions: [], evidence: [row] }} onRecord={() => {}} />)
-  expect(out).toMatch(/Death certificate signature is invalid<\/span><span[^>]*text-text-tertiary[^>]*>DEATH_CERT_SIGNATURE_INVALID/)
+  expect(out).toMatch(/Death certificate signature is invalid<\/span><span[^>]*code-badge[^>]*>DEATH_CERT_SIGNATURE_INVALID/)
   expect(out).toContain('aria-expanded="false"')
   expect(out).not.toContain('data-disposition')
 })

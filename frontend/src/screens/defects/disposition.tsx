@@ -41,17 +41,17 @@ export function DispositionControl({ onOpen, onRecord }: { onOpen: () => void; o
             <input type="radio" name={name} className="mt-1 h-4 w-4 shrink-0" checked={value === reason} onChange={() => setReason(value)} />
             <span className="min-w-0">
               <span className="block font-medium">{code(value)}</span>
-              <span className="block break-all text-xs text-text-secondary">{value}</span>
+              <span className="code-badge">{value}</span>
               <span className="block text-sm text-text-secondary">{REASON_MEANS[value]}</span>
             </span>
           </label>
         ))}
       </fieldset>
-      <label className="mt-3 block text-sm font-medium">
+      <label className="field-label mt-4">
         {t('note')}
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} autoComplete="off" spellCheck={false}
           data-lpignore="true" data-1p-ignore="true"
-          className="mt-1 block w-full rounded-control border border-border-strong bg-surface p-2 text-base font-normal" />
+          className="field" />
       </label>
       <p className="mt-3 text-sm">This is written to the case history under your name and cannot be edited.</p>
       <div className="mt-3 flex flex-wrap gap-3">

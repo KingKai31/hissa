@@ -46,22 +46,21 @@ function UploadPanel({ hasDeceased, uploading, onUpload }: { hasDeceased: boolea
   const [file, setFile] = useState<File | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const blocked = type === 'DEATH_CERT' && !hasDeceased
-  const field = 'mt-1 block min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 text-base font-normal'
   return (
-    <section aria-label={t('upload')} className="rounded-card border border-border bg-surface p-4">
-      <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
-        <label className="text-sm font-medium">
+    <section aria-label={t('upload')} className="card">
+      <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
+        <label className="field-label">
           {t('documentType')}
-          <select value={type} onChange={(e) => setType(e.target.value)} autoComplete="off" className={field}>
+          <select value={type} onChange={(e) => setType(e.target.value)} autoComplete="off" className="field h-12">
             <option value="">{t('choose')}</option>
             {DOCUMENT_TYPES.map((value) => (
               <option key={value} value={value}>{code(value)}</option>
             ))}
           </select>
         </label>
-        <label className="min-w-0 text-sm font-medium">
+        <label className="field-label min-w-0">
           {t('file')}
-          <input ref={input} type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className={`${field} py-2 text-sm`} />
+          <input ref={input} type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="field h-12 text-sm" />
         </label>
         <Button
           variant="primary"
@@ -111,14 +110,17 @@ function DocumentCard({ doc, running, actions }: { doc: CaseDocument; running: R
   const { t, code } = useI18n()
   const { status } = doc.extraction
   return (
-    <article data-document={doc.id} className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4">
+    <article data-document={doc.id} className="card flex flex-col gap-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">
+          <h2 className="card-title">
             {code(doc.document_type)}
             {doc.superseded && ` (${t('superseded')})`}
           </h2>
-          <p className="break-all text-xs text-text-tertiary">{doc.document_type} · {doc.filename}</p>
+          <p className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+            <span className="code-badge">{doc.document_type}</span>
+            {doc.filename}
+          </p>
         </div>
         {actions.onOpen && <Button variant="ghost" onClick={() => actions.onOpen!(doc.id)}>Open PDF</Button>}
       </header>
@@ -160,13 +162,15 @@ export function DocumentsScreen({ query, hasDeceased, uploading, busy, ...action
 } & DocumentActions) {
   const { t } = useI18n()
   return (
-    <main className="mx-auto max-w-3xl p-4">
-      <h1 className="mb-4 text-2xl font-semibold">{t('documents')}</h1>
+    <main className="mx-auto max-w-6xl px-4 py-6">
+      <div className="max-w-3xl">
+      <h1 className="page-title mb-6">{t('documents')}</h1>
       <UploadPanel hasDeceased={hasDeceased} uploading={uploading} onUpload={actions.onUpload} />
       <div className="mt-6 flex flex-col gap-6">
         <Load query={query} empty="noDocuments" isEmpty={(d) => d.length === 0}>
           {(documents) => documents.map((doc) => <DocumentCard key={doc.id} doc={doc} running={busy[doc.id] ?? null} actions={actions} />)}
         </Load>
+      </div>
       </div>
     </main>
   )

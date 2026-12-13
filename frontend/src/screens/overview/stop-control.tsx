@@ -34,8 +34,8 @@ export function StopMeaning({ stop }: { stop: string }) {
 export function StopSummary({ stop }: { stop: Stop }) {
   const { t } = useI18n()
   return (
-    <section data-stop-summary className="rounded-card border-2 border-warning bg-warning-subtle p-4">
-      <h2 className="text-lg font-semibold">{stop.stop_state === REFERRAL ? 'This case has ended' : t('stopped')}</h2>
+    <section data-stop-summary className="rounded-card border-2 border-warning bg-warning-subtle p-5 shadow-card sm:p-6">
+      <h2 className="card-title">{stop.stop_state === REFERRAL ? 'This case has ended' : t('stopped')}</h2>
       <div className="mt-2">
         <StatusBadge value={stop.stop_state} tone="warning" />
       </div>
@@ -75,8 +75,8 @@ export function StopControl({ available, onRecord }: {
   }
 
   return (
-    <section aria-labelledby="stop-heading" data-stop-control className="rounded-card border-2 border-danger bg-surface p-4">
-      <h2 id="stop-heading" className="text-lg font-semibold">{t('stopHeading')}</h2>
+    <section aria-labelledby="stop-heading" data-stop-control className="card border-2 border-danger">
+      <h2 id="stop-heading" className="card-title">{t('stopHeading')}</h2>
       <p className="mt-1 text-sm text-text-secondary">{t('stopIntro')}</p>
       {!open ? (
         <Button className="mt-3 border-danger" onClick={() => setOpen(true)}>
@@ -104,7 +104,7 @@ export function StopControl({ available, onRecord }: {
                   />
                   <span className="min-w-0">
                     <span className="block font-medium">{code(s)}</span>
-                    <span className="block break-all text-xs text-text-secondary">{s}</span>
+                    <span className="code-badge">{s}</span>
                   </span>
                 </label>
                 <StopMeaning stop={s} />
@@ -126,7 +126,7 @@ export function StopControl({ available, onRecord }: {
                 <ReversibilityNote stop={stop} />
               </>
             )}
-            <label className="mt-3 block text-sm font-medium">
+            <label className="field-label mt-4">
               {t('why')}
               <textarea
                 value={reason}
@@ -138,7 +138,7 @@ export function StopControl({ available, onRecord }: {
                 spellCheck={false}
                 data-lpignore="true"
                 data-1p-ignore="true"
-                className="mt-1 block w-full rounded-control border border-border-strong bg-surface p-2 text-base font-normal"
+                className="field"
               />
             </label>
             {needsTick && (

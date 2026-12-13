@@ -11,7 +11,7 @@ export function ProposedValue({ label, value, source }: { label: string; value: 
   const { t } = useI18n()
   const id = useId()
   return (
-    <div role="group" aria-labelledby={id} data-value-state="proposed" className="rounded-card border-2 border-dashed border-proposed-border bg-proposed-bg p-4">
+    <div role="group" aria-labelledby={id} data-value-state="proposed" className="rounded-card border-2 border-dashed border-proposed-border bg-proposed-bg p-5 shadow-card">
       <p className="flex gap-2 text-sm font-semibold text-text-primary">
         <span className="flex text-warning">
           <Icon name="proposed" />
@@ -42,7 +42,7 @@ export function ConfirmedValue({ label, value, operator, confirmedAt }: {
   // India's day, whatever the device's zone; Latin digits to match the values being checked.
   const date = new Intl.DateTimeFormat(`${lang}-IN-u-nu-latn`, { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date(confirmedAt))
   return (
-    <div role="group" aria-labelledby={id} data-value-state="confirmed" className="overflow-hidden rounded-card border-2 border-solid border-accent bg-surface">
+    <div role="group" aria-labelledby={id} data-value-state="confirmed" className="overflow-hidden rounded-card border-2 border-solid border-accent bg-surface shadow-card">
       <p className="flex gap-2 bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast">
         <Icon name="check" />
         {t('confirmed')}

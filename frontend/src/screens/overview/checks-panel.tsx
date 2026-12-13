@@ -26,7 +26,7 @@ export function ChecksPanel({ checks, hasParcel, onRun }: { checks: ChecksRun; h
         <h2 id="checks-heading" className="text-lg font-semibold">{t('checks')}</h2>
         {onRun && <Button onClick={onRun}>{t('runChecks')}</Button>}
       </div>
-      <ul className="mt-3 grid items-start gap-3 sm:grid-cols-2">
+      <ul className="mt-4 grid items-start gap-4 sm:grid-cols-2">
         {IDS.map((id) => (
           <li key={id} data-check={id}>
             {outcome(id)}
@@ -37,7 +37,7 @@ export function ChecksPanel({ checks, hasParcel, onRun }: { checks: ChecksRun; h
                   Run check D
                 </Button>
                 <p id="check-d-why" className="mt-1 text-sm text-text-secondary">
-                  Locked until the land details are saved. <a className="text-accent-text underline" href="#parcel">Declare the parcel</a>
+                  Locked until the land details are saved. <a className="link" href="#parcel">Declare the parcel</a>
                 </p>
               </div>
             )}

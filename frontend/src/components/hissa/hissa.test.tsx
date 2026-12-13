@@ -28,7 +28,7 @@ it.each(['en', 'kn', 'mr'] as const)('lapsed is ochre, offers a re-run and is ne
 })
 
 it('badge puts the code beneath the label', () => {
-  expect(html(<StatusBadge value="DRAFT" />)).toMatch(/Draft<small[^>]*>DRAFT/)
+  expect(html(<StatusBadge value="DRAFT" />)).toMatch(/Draft<\/span><small[^>]*>DRAFT/)
 })
 
 const base: LoadQuery<number[]> = { data: undefined, isError: false, error: null, fetchStatus: 'fetching', refetch: () => {} }

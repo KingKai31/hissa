@@ -34,14 +34,14 @@ export function DefectRow({ defect, onRecord }: { defect: Defect; onRecord: Reco
         setFocused(false)
       }}
       className={cn(
-        'rounded-card border bg-surface transition-[transform,box-shadow] duration-200 motion-reduce:transition-none',
+        'rounded-card border bg-surface shadow-card transition-[transform,box-shadow] duration-200 motion-reduce:transition-none',
         open ? 'scale-[1.01] border-border-strong shadow-lg' : 'border-border',
       )}
     >
       <h2>
-        <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setPinned(!pinned)} className="block w-full rounded-card p-4 text-left">
-          <span className="block text-xl font-semibold">{title === defect.defect_code ? 'A problem found in the papers' : title}</span>
-          <span className="block break-all text-xs font-normal text-text-tertiary">{defect.defect_code}</span>
+        <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setPinned(!pinned)} className="block w-full rounded-card p-5 text-left sm:p-6">
+          <span className="card-title block">{title === defect.defect_code ? 'A problem found in the papers' : title}</span>
+          <span className="code-badge">{defect.defect_code}</span>
           <span className="mt-2 block text-base font-normal">
             {detail === `defectDetail.${defect.defect_code}` ? defect.description : detail}
           </span>
@@ -58,7 +58,7 @@ export function DefectRow({ defect, onRecord }: { defect: Defect; onRecord: Reco
         className={cn('grid transition-all duration-200 motion-reduce:transition-none', open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]')}
       >
         <div className="overflow-hidden">
-          <div className="flex flex-col gap-4 px-4 pb-4">
+          <div className="flex flex-col gap-4 px-5 pb-5 sm:px-6 sm:pb-6">
             <EvidenceList defect={defect.defect_code} rows={defect.evidence} />
             {defect.dispositions.map((d) => (
               <p key={d.id} className="rounded-card border border-border bg-surface-muted p-3 text-sm">
@@ -80,8 +80,9 @@ export function DefectRow({ defect, onRecord }: { defect: Defect; onRecord: Reco
 export function DefectsScreen({ query, onRecord }: { query: LoadQuery<Defect[]>; onRecord: Record_ }) {
   const { t } = useI18n()
   return (
-    <main className="mx-auto max-w-3xl p-4">
-      <h1 className="mb-4 text-2xl font-semibold">{t('defects')}</h1>
+    <main className="mx-auto max-w-6xl px-4 py-6">
+      <div className="max-w-3xl">
+      <h1 className="page-title mb-6">{t('defects')}</h1>
       <Load query={query} empty="noDefects" isEmpty={(d) => d.length === 0}>
         {(defects) => (
           <ul className="flex flex-col gap-4">
@@ -89,6 +90,7 @@ export function DefectsScreen({ query, onRecord }: { query: LoadQuery<Defect[]>;
           </ul>
         )}
       </Load>
+      </div>
     </main>
   )
 }

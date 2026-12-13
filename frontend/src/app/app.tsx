@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon } from '@/components/hissa/icons'
 import { Button } from '@/components/ui/button'
 import type { LoadQuery } from '@/components/hissa/load'
 import { I18nProvider, useI18n } from '@/i18n'
@@ -47,17 +48,18 @@ function Screens() {
   return (
     <>
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
-          <a href="/" className="flex min-h-touch items-center text-lg font-semibold">{t('app')}</a>
-          <nav aria-label="Breadcrumb" className="flex flex-wrap gap-x-4">
-            <a href="/" className="flex min-h-touch items-center text-accent-text underline">{t('cases')}</a>
-            {known && route.page !== 'overview' && (
-              <a href={`/cases/${CASE.id}`} className="flex min-h-touch items-center text-accent-text underline">{CASE.name}</a>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2">
+          <a href="/" className="flex min-h-touch items-center text-xl font-semibold text-text-primary">{t('app')}</a>
+          <nav aria-label="Breadcrumb" className="flex flex-wrap gap-x-5">
+            <a href="/" className="nav-link" aria-current={route.page === 'list' ? 'page' : undefined}>{t('cases')}</a>
+            {known && 'id' in route && (
+              <a href={`/cases/${CASE.id}`} className="nav-link" aria-current={route.page === 'overview' ? 'page' : 'true'}>{CASE.name}</a>
             )}
           </nav>
           <span className="ml-auto text-sm text-text-secondary">{user}</span>
           <Button
             variant="ghost"
+            className="px-2 text-sm text-text-secondary"
             onClick={() => {
               sessionStorage.removeItem(SESSION)
               setUser(null)
@@ -66,14 +68,19 @@ function Screens() {
             {t('signOut')}
           </Button>
         </div>
-        <p role="note" className="bg-surface-muted px-4 py-1 text-center text-sm font-medium">{t('demoBanner')}</p>
+        <p role="note" className="flex items-start justify-center gap-2 border-y border-border bg-notice px-4 py-2.5 font-medium" style={{ fontSize: 13 }}>
+          <span className="flex">
+            <Icon name="info" />
+          </span>
+          {t('demoBanner')}
+        </p>
       </header>
       {route.page === 'list' ? (
         <CaseList
           query={loaded([{ id: CASE.id, name: CASE.name, dateOfDeath: CASE.dateOfDeath, lastActivity: CASE.lastActivity, state: overview.state.state }])}
         />
       ) : !known || route.page === 'unbuilt' ? (
-        <main className="mx-auto max-w-3xl p-4">
+        <main className="mx-auto max-w-6xl px-4 py-6">
           <p data-state="empty">{known ? 'This screen is not built yet.' : t('notFoundPage')}</p>
         </main>
       ) : route.page === 'overview' ? (

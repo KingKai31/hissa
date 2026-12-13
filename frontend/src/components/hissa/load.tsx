@@ -22,7 +22,7 @@ export type LoadQuery<T> = {
   refetch: () => unknown
 }
 
-const box = 'rounded-card border p-4'
+const box = 'rounded-card border p-5 shadow-card'
 
 function Problem({ error }: { error: unknown }) {
   const { t, code } = useI18n()

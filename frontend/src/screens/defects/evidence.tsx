@@ -45,7 +45,7 @@ export function EvidenceList({ defect, rows }: { defect: string; rows: Evidence[
   return (
     <div>
       <h3 className="text-sm font-semibold">{t('evidenceHeading')}</h3>
-      <ul className="mt-2 flex flex-col gap-3">
+      <ul className="mt-4 flex flex-col gap-4">
         {pairs.map((pair) => (
           <li key={pair.id} data-pair className="flex flex-col gap-2 sm:flex-row">
             {pair.sides.map((side, i) => (
@@ -53,8 +53,8 @@ export function EvidenceList({ defect, rows }: { defect: string; rows: Evidence[
                 <p className="text-xs font-semibold uppercase text-text-secondary">
                   {pair.sides.length > 1 ? `Side ${i + 1} · ` : ''}{side.source}
                 </p>
-                <p className="mt-1 text-sm text-text-secondary">{side.says}</p>
-                <p className="break-words text-lg font-semibold">{side.value}</p>
+                <p className="mt-2 text-sm text-text-secondary">{side.says}</p>
+                <p className="mt-2 break-words text-lg font-semibold">{side.value}</p>
               </div>
             ))}
           </li>

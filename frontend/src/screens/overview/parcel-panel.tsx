@@ -9,14 +9,14 @@ export function ParcelPanel({ parcel, onDeclare }: { parcel: Parcel | null; onDe
   const { t } = useI18n()
   const [draft, setDraft] = useState({ survey: '', village: '', hissa: '' })
   return (
-    <section id="parcel" aria-labelledby="parcel-heading" className="rounded-card border border-border bg-surface p-4">
-      <h2 id="parcel-heading" className="text-lg font-semibold">{t('parcel')}</h2>
+    <section id="parcel" aria-labelledby="parcel-heading" className="card">
+      <h2 id="parcel-heading" className="card-title">{t('parcel')}</h2>
       {parcel ? (
-        <dl className="mt-2 grid grid-cols-2 gap-2">
+        <dl className="mt-4 grid grid-cols-2 gap-4">
           {FIELDS.map((key) => (
             <div key={key}>
               <dt className="text-sm text-text-secondary">{t(key)}</dt>
-              <dd>{parcel[key] ?? '—'}</dd>
+              <dd className="mt-2">{parcel[key] ?? '—'}</dd>
             </div>
           ))}
         </dl>
@@ -31,7 +31,7 @@ export function ParcelPanel({ parcel, onDeclare }: { parcel: Parcel | null; onDe
         >
           <p className="text-sm text-text-secondary">{t('parcelHelp')}</p>
           {FIELDS.map((key) => (
-            <label key={key} className="mt-3 block text-sm font-medium">
+            <label key={key} className="field-label mt-4">
               {t(key)}
               <input
                 type="text"
@@ -42,7 +42,7 @@ export function ParcelPanel({ parcel, onDeclare }: { parcel: Parcel | null; onDe
                 spellCheck={false}
                 data-lpignore="true"
                 data-1p-ignore="true"
-                className="mt-1 block min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 text-base font-normal"
+                className="field"
               />
             </label>
           ))}

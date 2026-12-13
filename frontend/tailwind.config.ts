@@ -27,6 +27,8 @@ export default {
       'proposed-border': token('proposed-border'),
       'proposed-bg': token('proposed-bg'),
       success: token('success'),
+      'success-subtle': token('success-subtle'),
+      notice: token('notice'),
       warning: token('warning'),
       'warning-subtle': token('warning-subtle'),
       danger: token('danger'),
@@ -37,8 +39,11 @@ export default {
     spacing: {
       0: '0px',
       px: '1px',
+      0.5: '2px',
       1: '4px',
+      1.5: '6px',
       2: '8px',
+      2.5: '10px',
       3: '12px',
       4: '16px',
       5: '20px',
@@ -64,6 +69,10 @@ export default {
       fontFamily: { sans: ['var(--font-sans)'] },
       // 44px touch target; not part of the spacing scale.
       minHeight: { touch: '44px' },
+      boxShadow: {
+        button: '0 1px 2px rgba(0,0,0,0.05)',
+        card: '0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)',
+      },
       // Movement only; every use carries motion-reduce:animate-none.
       keyframes: {
         ring: { '0%': { transform: 'scale(1)', opacity: '0.7' }, '100%': { transform: 'scale(1.7)', opacity: '0' } },
