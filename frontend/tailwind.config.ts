@@ -29,6 +29,7 @@ export default {
       warning: token('warning'),
       'warning-subtle': token('warning-subtle'),
       danger: token('danger'),
+      'danger-subtle': token('danger-subtle'),
       info: token('info'),
       overlay: token('overlay'),
     },

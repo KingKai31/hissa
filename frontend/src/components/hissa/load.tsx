@@ -1,6 +1,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { useI18n, type Key } from '@/i18n'
+import { Icon } from './icons'
 
 const subscribe = (notify: () => void) => {
   window.addEventListener('online', notify)
@@ -28,9 +29,14 @@ function Problem({ error }: { error: unknown }) {
   const { reason, field } = (error ?? {}) as { reason?: string; field?: string }
   const key = `err.${reason}`
   return (
-    <p role="alert">
-      {code(key) === key ? t('err.INTERNAL') : code(key)}
-      {field && <small className="block">{field}</small>}
+    <p role="alert" className="flex gap-2">
+      <span className="flex text-danger">
+        <Icon name="alert" />
+      </span>
+      <span>
+        {code(key) === key ? t('err.INTERNAL') : code(key)}
+        {field && <small className="block">{field}</small>}
+      </span>
     </p>
   )
 }
@@ -50,7 +56,7 @@ export function Load<T>({ query, empty, isEmpty, children }: {
     </Button>
   )
   const failed = (
-    <div data-state="error" className={`${box} border-danger bg-surface text-danger`}>
+    <div data-state="error" className={`${box} border-border-strong bg-danger-subtle text-text-primary`}>
       <Problem error={query.error} />
       {retry}
     </div>

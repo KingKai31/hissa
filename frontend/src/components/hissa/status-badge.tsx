@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { useI18n } from '@/i18n'
+import { cn } from '@/lib/cn'
 
 const badge = cva('inline-block rounded-badge border px-2 py-1 text-sm font-medium', {
   variants: {
@@ -10,17 +11,19 @@ const badge = cva('inline-block rounded-badge border px-2 py-1 text-sm font-medi
       warning: 'border-warning bg-warning-subtle text-warning',
       danger: 'border-danger bg-surface text-danger',
       info: 'border-info bg-surface text-info',
+      done: 'border-border-strong bg-surface-muted text-text-secondary',
+      pending: 'border-border bg-transparent text-text-tertiary',
     },
   },
   defaultVariants: { tone: 'neutral' },
 })
 
 /** Workflow states, stop states, evidence tiers: translated label, machine code beneath. */
-export function StatusBadge({ value, tone }: { value: string } & VariantProps<typeof badge>) {
+export function StatusBadge({ value, tone, className }: { value: string; className?: string } & VariantProps<typeof badge>) {
   const { code } = useI18n()
   const label = code(value)
   return (
-    <span className={badge({ tone })}>
+    <span className={cn(badge({ tone }), className)}>
       {label}
       {label !== value && <small className="block break-all text-xs font-normal">{value}</small>}
     </span>

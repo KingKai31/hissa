@@ -16,8 +16,9 @@
   --color-proposed-bg: 45 40% 96%;
   --color-success: 150 25% 35%;
   --color-warning: 35 45% 36%;
-  --color-warning-subtle: 35 50% 95%;
+  --color-warning-subtle: 35 15% 94%;
   --color-danger: 5 40% 42%;
+  --color-danger-subtle: 5 15% 94%;
   --color-info: 210 25% 42%;
   --color-overlay: 220 10% 6%;
   color-scheme: light;
@@ -42,6 +43,7 @@
   --color-warning: 35 50% 60%;
   --color-warning-subtle: 35 25% 16%;
   --color-danger: 5 50% 68%;
+  --color-danger-subtle: 5 12% 17%;
   --color-info: 210 35% 68%;
   --color-overlay: 220 20% 3%;
   color-scheme: dark;

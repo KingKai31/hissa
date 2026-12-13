@@ -1,0 +1,71 @@
+import { Load, type LoadQuery } from '@/components/hissa/load'
+import { useI18n } from '@/i18n'
+import { BlockedNotice } from './blocked-notice'
+import { ChecksPanel } from './checks-panel'
+import { isStop, MISMATCH, type Overview, type Parcel } from './model'
+import { ParcelPanel } from './parcel-panel'
+import { StopControl, StopSummary } from './stop-control'
+import { WorkflowStepper } from './workflow-stepper'
+
+export type OverviewActions = {
+  onMove: (to: string) => void
+  onStop: (stop: string, reason: string) => void
+  onRunChecks: () => void
+  onDeclareParcel: (parcel: Parcel) => void
+}
+
+const SCREENS = [
+  ['documents', 'Documents'], ['graph', 'Family'], ['identity', 'Identity reviews'], ['consent', 'Consent'],
+  ['computation', 'Computation'], ['defects', 'Defects'], ['packet', 'Packs'], ['reconciliation', 'Reconciliation'], ['ledger', 'Ledger'],
+]
+
+export function CaseOverview({ caseId, query, ...actions }: { caseId: string; query: LoadQuery<Overview> } & OverviewActions) {
+  const { t } = useI18n()
+  return (
+    <main className="mx-auto max-w-6xl p-4">
+      <Load query={query}>
+        {(data) => {
+          const { state } = data
+          const stopped = isStop(state.state)
+          return (
+            <>
+              <h1 className="text-2xl font-semibold">{data.deceasedName ?? t('overview')}</h1>
+              <p className="text-text-secondary">Date of death: {data.dateOfDeath}</p>
+              <nav aria-label="Case screens" className="mt-2 flex flex-wrap gap-x-4">
+                {SCREENS.map(([path, name]) => (
+                  <a key={path} href={`/cases/${caseId}/${path}`} className="flex min-h-touch items-center text-accent underline">
+                    {name}
+                  </a>
+                ))}
+              </nav>
+              <div className="mt-4 grid items-start gap-6 lg:grid-cols-3">
+                <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+                  {state.stop && <StopSummary stop={state.stop} />}
+                  {state.state === MISMATCH && (
+                    <section data-mismatch className="rounded-card border-2 border-warning bg-warning-subtle p-4">
+                      <h2 className="text-lg font-semibold">The updated record does not match the mutation order</h2>
+                      <p className="mt-1">
+                        This is a branch of the case, not a failure.{' '}
+                        <a className="text-accent underline" href={`/cases/${caseId}/reconciliation`}>See the differences</a>
+                      </p>
+                    </section>
+                  )}
+                  {data.block && <BlockedNotice code={data.block} />}
+                  <WorkflowStepper state={state} onMove={actions.onMove} />
+                  <ParcelPanel parcel={data.parcel} onDeclare={actions.onDeclareParcel} />
+                  <ChecksPanel checks={data.checks} hasParcel={data.parcel !== null} onRun={actions.onRunChecks} />
+                </div>
+                {/* Its own column (last on a phone), away from the step buttons. */}
+                {!stopped && (
+                  <aside className="border-t border-border pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                    <StopControl available={state.transitions.map((x) => x.to_state).filter(isStop)} onRecord={actions.onStop} />
+                  </aside>
+                )}
+              </div>
+            </>
+          )
+        }}
+      </Load>
+    </main>
+  )
+}

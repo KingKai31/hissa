@@ -53,10 +53,11 @@ describe.each([
     ...page.flatMap((bg) => text.map((fg): [string, string, number] => [fg, bg, 4.5])),
     ...page.map((bg): [string, string, number] => ['border-strong', bg, 3]),
     ...['text-primary', 'text-secondary'].flatMap((fg) =>
-      ['proposed-bg', 'accent-subtle', 'warning-subtle'].map((bg): [string, string, number] => [fg, bg, 4.5]),
+      ['proposed-bg', 'accent-subtle', 'warning-subtle', 'danger-subtle'].map((bg): [string, string, number] => [fg, bg, 4.5]),
     ),
     ['accent', 'accent-subtle', 4.5],
     ['warning', 'warning-subtle', 4.5],
+    ['danger', 'danger-subtle', 4.5],
     ['warning', 'proposed-bg', 4.5],
     ['accent-contrast', 'accent', 4.5],
     ['accent-contrast', 'accent-hover', 4.5],
