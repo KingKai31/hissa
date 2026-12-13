@@ -6,7 +6,7 @@ import type { ChecksRun } from './model'
 
 const IDS: CheckId[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 
-export function ChecksPanel({ checks, hasParcel, onRun }: { checks: ChecksRun; hasParcel: boolean; onRun: () => void }) {
+export function ChecksPanel({ checks, hasParcel, onRun }: { checks: ChecksRun; hasParcel: boolean; onRun?: () => void }) {
   const { t, code } = useI18n()
 
   const outcome = (id: CheckId) => {
@@ -24,13 +24,13 @@ export function ChecksPanel({ checks, hasParcel, onRun }: { checks: ChecksRun; h
     <section aria-labelledby="checks-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="checks-heading" className="text-lg font-semibold">{t('checks')}</h2>
-        <Button onClick={onRun}>{t('runChecks')}</Button>
+        {onRun && <Button onClick={onRun}>{t('runChecks')}</Button>}
       </div>
       <ul className="mt-3 grid items-start gap-3 sm:grid-cols-2">
         {IDS.map((id) => (
           <li key={id} data-check={id}>
             {outcome(id)}
-            {id === 'D' && !hasParcel && (
+            {id === 'D' && !hasParcel && onRun && (
               <div className="mt-2">
                 <Button disabled aria-describedby="check-d-why">
                   <Icon name="lock" />

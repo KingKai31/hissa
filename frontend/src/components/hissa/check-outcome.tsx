@@ -8,7 +8,7 @@ export type CheckId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H'
 type Props = { check: CheckId } & (
   | { state: 'examined' }
   | { state: 'cannot-run'; reason: string }
-  | { state: 'lapsed'; onRerun: () => void }
+  | { state: 'lapsed'; onRerun?: () => void }
 )
 
 /* Three outcomes, none of them a failure: no `danger` anywhere here. "Examined" says the check ran,
@@ -38,10 +38,12 @@ export function CheckOutcome(props: Props) {
       {props.state === 'lapsed' && (
         <>
           <p className="mt-1 text-sm text-text-secondary">{t('lapsedHelp')}</p>
-          <Button className="mt-3" onClick={props.onRerun}>
-            <Icon name="refresh" />
-            {t('runChecks')}
-          </Button>
+          {props.onRerun && (
+            <Button className="mt-3" onClick={props.onRerun}>
+              <Icon name="refresh" />
+              {t('runChecks')}
+            </Button>
+          )}
         </>
       )}
     </div>

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@/i18n'
 import { BlockedNotice, BLOCKS } from './blocked-notice'
+import { CaseOverview } from './case-overview'
 import { ChecksPanel } from './checks-panel'
 import { reversibility, STOPS, type BlockCode } from './model'
 import { StopControl } from './stop-control'
@@ -55,4 +56,25 @@ it('each block explains itself differently', () => {
   expect(codes).toHaveLength(5)
   for (const field of ['title', 'blocking', 'unblock'] as const) expect(new Set(codes.map((c) => BLOCKS[c][field])).size).toBe(5)
   expect(html(<BlockedNotice code="BLOCKED_UNVERIFIED" />)).toContain('does not mean it is invalid')
+})
+
+it.each([
+  ['STOPPED_WILL_ASSERTED', false],
+  ['STOPPED_FAMILY_WITHDREW', true],
+  ['STOPPED_RECORD_UNRELIABLE', true],
+])('%s offers checks and parcel entry: %s', (state, offered) => {
+  const data = {
+    deceasedName: 'X',
+    dateOfDeath: '2024-01-01',
+    state: { state, stop: null, transitions: [] },
+    checks: { ran: [], not_run: ['G'], reasons: { G: 'a document changed since the check ran' } },
+    parcel: null,
+    block: null,
+  }
+  const out = html(
+    <CaseOverview caseId="c" query={{ data, isError: false, error: null, fetchStatus: 'idle', refetch: noop }}
+      onMove={noop} onStop={noop} onRunChecks={noop} onDeclareParcel={noop} />,
+  )
+  for (const text of ['Run checks again</button>', 'id="parcel"', 'Run check D']) expect(out.includes(text), text).toBe(offered)
+  expect(out).toContain('data-check-state="lapsed"')
 })

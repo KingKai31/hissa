@@ -2,7 +2,7 @@ import { Load, type LoadQuery } from '@/components/hissa/load'
 import { useI18n } from '@/i18n'
 import { BlockedNotice } from './blocked-notice'
 import { ChecksPanel } from './checks-panel'
-import { isStop, MISMATCH, type Overview, type Parcel } from './model'
+import { isStop, MISMATCH, reversibility, type Overview, type Parcel } from './model'
 import { ParcelPanel } from './parcel-panel'
 import { StopControl, StopSummary } from './stop-control'
 import { WorkflowStepper } from './workflow-stepper'
@@ -27,6 +27,8 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
         {(data) => {
           const { state } = data
           const stopped = isStop(state.state)
+          // A final stop takes no more work: nothing to run or declare.
+          const final = stopped && reversibility(state.state) === 'terminal'
           return (
             <>
               <h1 className="text-2xl font-semibold">{data.deceasedName ?? t('overview')}</h1>
@@ -52,8 +54,8 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
                   )}
                   {data.block && <BlockedNotice code={data.block} />}
                   <WorkflowStepper state={state} onMove={actions.onMove} />
-                  <ParcelPanel parcel={data.parcel} onDeclare={actions.onDeclareParcel} />
-                  <ChecksPanel checks={data.checks} hasParcel={data.parcel !== null} onRun={actions.onRunChecks} />
+                  {(data.parcel || !final) && <ParcelPanel parcel={data.parcel} onDeclare={actions.onDeclareParcel} />}
+                  <ChecksPanel checks={data.checks} hasParcel={data.parcel !== null} onRun={final ? undefined : actions.onRunChecks} />
                 </div>
                 {/* Its own column (last on a phone), away from the step buttons. */}
                 {!stopped && (
