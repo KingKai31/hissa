@@ -22,7 +22,7 @@ const SCREENS = [
 export function CaseOverview({ caseId, query, ...actions }: { caseId: string; query: LoadQuery<Overview> } & OverviewActions) {
   const { t } = useI18n()
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-6xl px-4 py-10">
       <Load query={query}>
         {(data) => {
           const { state } = data
@@ -33,14 +33,14 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
             <>
               <h1 className="page-title mb-2">{data.deceasedName ?? t('overview')}</h1>
               <p className="text-text-secondary">Date of death: {data.dateOfDeath}</p>
-              <nav aria-label="Case screens" className="mb-6 mt-2 flex flex-wrap gap-x-5">
+              <nav aria-label="Case screens" className="mb-8 mt-3 flex flex-wrap gap-x-5">
                 {SCREENS.map(([path, name]) => (
                   <a key={path} href={`/cases/${caseId}/${path}`} className="nav-link">
                     {name}
                   </a>
                 ))}
               </nav>
-              <div className="grid items-start gap-6 lg:grid-cols-3">
+              <div className="grid items-start gap-8 lg:grid-cols-3">
                 <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
                   {state.stop && <StopSummary stop={state.stop} />}
                   {state.state === MISMATCH && (

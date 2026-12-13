@@ -1,4 +1,4 @@
-import { Icon } from '@/components/hissa/icons'
+import { IconBadge } from '@/components/hissa/icon-badge'
 import type { BlockCode } from './model'
 
 // English only for now: hissa-prod has no strings for these codes.
@@ -34,9 +34,9 @@ export function BlockedNotice({ code }: { code: BlockCode }) {
   const block = BLOCKS[code]
   return (
     <section data-block={code} className="rounded-card border border-warning bg-warning-subtle p-5 shadow-card sm:p-6">
-      <h2 className="card-title flex gap-2">
+      <h2 className="card-title flex items-center gap-3">
         <span className="flex text-warning">
-          <Icon name="lock" />
+          <IconBadge name="lock" tone="warning" className="bg-surface" />
         </span>
         {block.title}
       </h2>

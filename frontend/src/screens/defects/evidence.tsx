@@ -49,7 +49,7 @@ export function EvidenceList({ defect, rows }: { defect: string; rows: Evidence[
         {pairs.map((pair) => (
           <li key={pair.id} data-pair className="flex flex-col gap-2 sm:flex-row">
             {pair.sides.map((side, i) => (
-              <div key={i} data-side className="min-w-0 flex-1 rounded-card border border-border-strong bg-bg p-3">
+              <div key={i} data-side className="min-w-0 flex-1 rounded-field border border-border bg-bg p-4">
                 <p className="text-xs font-semibold uppercase text-text-secondary">
                   {pair.sides.length > 1 ? `Side ${i + 1} · ` : ''}{side.source}
                 </p>

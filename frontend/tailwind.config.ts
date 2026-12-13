@@ -53,25 +53,25 @@ export default {
       12: '48px',
       16: '64px',
     },
-    // Semantic only: there is deliberately no `full`, so no pill shapes.
-    borderRadius: { none: '0px', badge: '4px', control: '6px', card: '10px' },
+    // Semantic only.
+    borderRadius: { none: '0px', badge: '12px', field: '14px', card: '18px', control: '9999px', pill: '9999px' },
     fontSize: {
       xs: ['12px', { lineHeight: '1.5' }],
       sm: ['14px', { lineHeight: '1.5' }],
-      base: ['16px', { lineHeight: '1.6' }],
+      base: ['16px', { lineHeight: '1.7' }],
       lg: ['19px', { lineHeight: '1.5' }],
       xl: ['23px', { lineHeight: '1.4' }],
       '2xl': ['28px', { lineHeight: '1.35' }],
       '3xl': ['33px', { lineHeight: '1.3' }],
     },
-    fontWeight: { normal: '400', medium: '500', semibold: '600' },
+    fontWeight: { normal: '400', medium: '500', semibold: '600', bold: '700' },
     extend: {
       fontFamily: { sans: ['var(--font-sans)'] },
       // 44px touch target; not part of the spacing scale.
       minHeight: { touch: '44px' },
       boxShadow: {
         button: '0 1px 2px rgba(0,0,0,0.05)',
-        card: '0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)',
+        card: '0 8px 24px rgba(0,0,0,0.06)',
       },
       // Movement only; every use carries motion-reduce:animate-none.
       keyframes: {

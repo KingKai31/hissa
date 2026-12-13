@@ -40,7 +40,8 @@ it('holds a tampered file back: no checking, reading or values', () => {
   )
   expect(states(tampered)).toEqual(['held', 'held', 'held'])
   expect(out).toContain('data-tamper')
-  for (const absent of ['data-signature', 'Verify signature</button>', 'Read values from document</button>']) expect(out).not.toContain(absent)
+  expect(out).not.toContain('data-signature')
+  expect(out).not.toMatch(/<button[^>]*>(Verify signature|Read values from document)/)
 })
 
 it.each([
@@ -56,6 +57,6 @@ it.each([
         hasDeceased uploading={null} busy={{}} onUpload={noop} onVerify={noop} onRead={noop} onOpen={noop} />
     </I18nProvider>,
   )
-  expect(out.includes('Read values from document</button>')).toBe(readable)
+  expect(/<button[^>]*>Read values from document/.test(out)).toBe(readable)
   expect(out.includes('Blocked: the signature is invalid')).toBe(!readable)
 })

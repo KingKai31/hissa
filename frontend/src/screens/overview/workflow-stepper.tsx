@@ -1,6 +1,6 @@
+import { IconBadge } from '@/components/hissa/icon-badge'
 import { Spotlight } from '@/components/ui/spotlight'
 import { motion, useReducedMotion } from 'motion/react'
-import { Icon } from '@/components/hissa/icons'
 import { StatusBadge } from '@/components/hissa/status-badge'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
@@ -30,8 +30,8 @@ function Tile({ value, position, note, tone, step }: { value: string; position: 
           </span>
         )}
       />
-      <span className={`mt-1 flex gap-1 text-xs ${current ? 'font-semibold text-text-primary' : 'text-text-tertiary'}`}>
-        {position === 'done' && <Icon name="check" />}
+      <span className={`mt-1 flex items-center gap-1 text-xs ${current ? 'font-semibold text-text-primary' : 'text-text-tertiary'}`}>
+        {position === 'done' && <IconBadge name="check" tone="success" />}
         {note}
       </span>
     </motion.li>

@@ -1,7 +1,7 @@
 /* The explainer page, open without signing in. The only screen with 3D: nobody fills a form here. */
 import { MotionConfig } from 'motion/react'
 import { BlurFade } from '@/components/ui/blur-fade'
-import { buttonVariants } from '@/components/ui/button'
+import { ArrowChip, buttonVariants } from '@/components/ui/button'
 import Hero3DBackground from './hero-3d'
 
 const STEPS = [
@@ -34,7 +34,9 @@ export default function Landing() {
             ))}
           </ol>
           <BlurFade delay={4} className="mt-12">
-            <a href="/" className={buttonVariants({ variant: 'primary' })}>Sign in</a>
+            <a href="/" className={buttonVariants({ variant: 'primary' })}>Sign in
+              <ArrowChip />
+            </a>
             <p className="mt-4 text-sm text-text-secondary">Demonstration: every person, document and office in it is synthetic.</p>
           </BlurFade>
         </div>

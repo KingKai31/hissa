@@ -57,7 +57,7 @@ export function Pipeline({ doc, running }: { doc: CaseDocument; running: Running
             <div className="flex flex-col items-center sm:flex-row">
               <span className="relative flex h-12 w-12 shrink-0">
                 {step.state === 'running' && (
-                  <span aria-hidden="true" className="absolute inset-0 animate-ring rounded-card border-2 border-accent motion-reduce:animate-none" />
+                  <span aria-hidden="true" className="absolute inset-0 animate-ring rounded-pill border-2 border-accent motion-reduce:animate-none" />
                 )}
                 {/* Re-keyed on state, so the node pops each time it lights up. */}
                 <motion.span
@@ -65,7 +65,7 @@ export function Pipeline({ doc, running }: { doc: CaseDocument; running: Running
                   initial={settled && !still ? { scale: 0.6 } : false}
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                  className={cn('flex h-12 w-12 items-center justify-center rounded-card border-2 text-lg font-semibold', NODE[step.state])}
+                  className={cn('flex h-12 w-12 items-center justify-center rounded-pill border-2 text-lg font-semibold', NODE[step.state])}
                 >
                   {step.state === 'done' ? <Icon name="check" /> : step.state === 'held' ? <Icon name="seal" /> : step.state === 'attention' ? '!' : i + 1}
                 </motion.span>

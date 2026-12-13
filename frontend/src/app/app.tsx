@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { Icon } from '@/components/hissa/icons'
+import { IconBadge } from '@/components/hissa/icon-badge'
 import { Button } from '@/components/ui/button'
 import type { LoadQuery } from '@/components/hissa/load'
 import { I18nProvider, useI18n } from '@/i18n'
@@ -67,8 +67,7 @@ function Screens() {
           </nav>
           <span className="ml-auto text-sm text-text-secondary">{user}</span>
           <Button
-            variant="ghost"
-            className="px-2 text-sm text-text-secondary"
+            variant="primary"
             onClick={() => {
               sessionStorage.removeItem(SESSION)
               setUser(null)
@@ -77,10 +76,8 @@ function Screens() {
             {t('signOut')}
           </Button>
         </div>
-        <p role="note" className="flex items-start justify-center gap-2 border-y border-border bg-notice px-4 py-2.5 font-medium" style={{ fontSize: 13 }}>
-          <span className="flex">
-            <Icon name="info" />
-          </span>
+        <p role="note" className="flex items-center justify-center gap-2 border-y border-border bg-notice px-4 py-2.5 font-medium" style={{ fontSize: 13 }}>
+          <IconBadge name="info" tone="accent" className="bg-surface" />
           {t('demoBanner')}
         </p>
       </header>

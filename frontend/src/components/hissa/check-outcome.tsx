@@ -1,3 +1,4 @@
+import { IconBadge } from '@/components/hissa/icon-badge'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/cn'
@@ -14,9 +15,9 @@ type Props = { check: CheckId } & (
 /* Three outcomes, none of them a failure: no `danger` anywhere here. "Examined" says the check ran,
    not that it passed, so it gets no success colour either. */
 const STYLE = {
-  examined: { box: 'border-border-strong bg-surface', tone: 'text-info', icon: 'check' },
-  'cannot-run': { box: 'border-border-strong bg-surface-muted', tone: 'text-text-secondary', icon: 'dash' },
-  lapsed: { box: 'border-warning bg-warning-subtle', tone: 'text-warning', icon: 'refresh' },
+  examined: { box: 'border-border bg-surface', tone: 'text-info', icon: 'check', chip: 'accent' },
+  'cannot-run': { box: 'border-border bg-surface-muted', tone: 'text-text-secondary', icon: 'dash', chip: 'info' },
+  lapsed: { box: 'border-warning bg-warning-subtle', tone: 'text-warning', icon: 'refresh', chip: 'warning' },
 } as const
 
 export function CheckOutcome(props: Props) {
@@ -27,11 +28,11 @@ export function CheckOutcome(props: Props) {
   const title = { examined: t('checksRan'), 'cannot-run': t('NOT_RUN'), lapsed: lapsedTitle }[props.state]
 
   return (
-    <div data-check-state={props.state} className={cn('rounded-card border p-5 shadow-card', style.box)}>
+    <div data-check-state={props.state} className={cn('rounded-card border p-6 shadow-card', style.box)}>
       <p className="mb-2 text-lg font-semibold text-text-primary">{code(`check.${props.check}`)}</p>
       <p className="code-badge">{props.check}</p>
-      <p className={cn('mt-4 flex gap-2 text-sm font-semibold', style.tone)}>
-        <Icon name={style.icon} />
+      <p className={cn('mt-4 flex items-center gap-2 text-sm font-semibold', style.tone)}>
+        <IconBadge name={style.icon} tone={style.chip} className={props.state === 'cannot-run' ? 'bg-surface' : undefined} />
         {title}
       </p>
       {props.state === 'cannot-run' && <p className="mt-1 text-sm text-text-secondary">{props.reason}</p>}

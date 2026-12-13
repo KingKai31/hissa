@@ -1,6 +1,7 @@
 /* Ripple adapted from Magic UI "ripple-button" (MIT), with our variants, colours and radius. */
 import { cva, type VariantProps } from 'class-variance-authority'
 import { useState, type ComponentPropsWithRef, type MouseEvent } from 'react'
+import { Icon } from '@/components/hissa/icons'
 import { cn } from '@/lib/cn'
 
 export const buttonVariants = cva(
@@ -8,14 +9,23 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-accent-contrast shadow-button enabled:hover:bg-accent-hover',
-        secondary: 'border border-border-strong bg-surface text-text-primary enabled:hover:bg-surface-muted',
+        primary: 'bg-accent pl-6 pr-12 text-accent-contrast shadow-button enabled:hover:bg-accent-hover',
+        secondary: 'border border-border bg-surface text-text-primary enabled:hover:bg-surface-muted',
         ghost: 'text-text-primary enabled:hover:bg-surface-muted',
       },
     },
     defaultVariants: { variant: 'secondary' },
   },
 )
+
+/** The white circle on the right edge of a primary button. */
+export function ArrowChip() {
+  return (
+    <span aria-hidden="true" className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-pill bg-accent-contrast text-accent">
+      <Icon name="arrow" className="h-4 w-4" />
+    </span>
+  )
+}
 
 type ButtonProps = ComponentPropsWithRef<'button'> & VariantProps<typeof buttonVariants>
 type Ripple = { key: number; x: number; y: number; size: number }
@@ -34,6 +44,7 @@ export function Button({ className, variant, type = 'button', onClick, children,
   return (
     <button type={type} className={cn(buttonVariants({ variant }), className)} onClick={press} {...props}>
       {children}
+      {variant === 'primary' && <ArrowChip />}
       {ripples.map((r) => (
         <span
           key={r.key}

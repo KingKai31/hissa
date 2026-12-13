@@ -1,3 +1,4 @@
+import { IconBadge } from '@/components/hissa/icon-badge'
 import { Spotlight } from '@/components/ui/spotlight'
 import { motion, useReducedMotion } from 'motion/react'
 import { useRef, useState } from 'react'
@@ -61,7 +62,7 @@ function UploadPanel({ hasDeceased, uploading, onUpload }: { hasDeceased: boolea
         </label>
         <label className="field-label min-w-0">
           {t('file')}
-          <input ref={input} type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="field h-12 text-sm" />
+          <input ref={input} type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="field h-12 px-2.5 text-sm" />
         </label>
         <Button
           variant="primary"
@@ -114,7 +115,8 @@ function DocumentCard({ doc, running, actions }: { doc: CaseDocument; running: R
     <article data-document={doc.id} className="card flex flex-col gap-4"><Spotlight />
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="card-title">
+          <h2 className="card-title flex items-center gap-3">
+            <IconBadge name="doc" tone="accent" className="h-10 w-10" />
             {code(doc.document_type)}
             {doc.superseded && ` (${t('superseded')})`}
           </h2>
@@ -163,9 +165,9 @@ export function DocumentsScreen({ query, hasDeceased, uploading, busy, ...action
 } & DocumentActions) {
   const { t } = useI18n()
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="max-w-3xl">
-      <h1 className="page-title mb-6">{t('documents')}</h1>
+      <h1 className="page-title mb-8">{t('documents')}</h1>
       <UploadPanel hasDeceased={hasDeceased} uploading={uploading} onUpload={actions.onUpload} />
       <div className="mt-6 flex flex-col gap-6">
         <Load query={query} empty="noDocuments" isEmpty={(d) => d.length === 0}>

@@ -1,6 +1,6 @@
+import { IconBadge } from '@/components/hissa/icon-badge'
 import { useId } from 'react'
 import { useI18n } from '@/i18n'
-import { Icon } from './icons'
 
 /* Spec 4.1: a proposed value and a confirmed value must never look alike. They differ in border
    style, colour, fill, icon, wording and footer, so colour is never the only cue. */
@@ -12,10 +12,8 @@ export function ProposedValue({ label, value, source }: { label: string; value: 
   const id = useId()
   return (
     <div role="group" aria-labelledby={id} data-value-state="proposed" className="rounded-card border-2 border-dashed border-proposed-border bg-proposed-bg p-5 shadow-card">
-      <p className="flex gap-2 text-sm font-semibold text-text-primary">
-        <span className="flex text-warning">
-          <Icon name="proposed" />
-        </span>
+      <p className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+        <IconBadge name="proposed" tone="warning" />
         {t('unconfirmed')}
       </p>
       <p id={id} className="mt-3 text-sm text-text-secondary">{label}</p>
@@ -43,8 +41,8 @@ export function ConfirmedValue({ label, value, operator, confirmedAt }: {
   const date = new Intl.DateTimeFormat(`${lang}-IN-u-nu-latn`, { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date(confirmedAt))
   return (
     <div role="group" aria-labelledby={id} data-value-state="confirmed" className="overflow-hidden rounded-card border-2 border-solid border-accent bg-surface shadow-card">
-      <p className="flex gap-2 bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast">
-        <Icon name="check" />
+      <p className="flex items-center gap-2 bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast">
+        <IconBadge name="check" tone="accent" />
         {t('confirmed')}
       </p>
       <div className="bg-accent-subtle px-4 py-3">

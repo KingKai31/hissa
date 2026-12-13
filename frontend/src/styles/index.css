@@ -8,26 +8,25 @@
 /* Shared looks, so every screen draws cards, fields, links and headings the same way. */
 @layer components {
   .card {
-    @apply relative rounded-card border border-border bg-surface p-5 shadow-card sm:p-6;
+    @apply relative rounded-card border border-border bg-surface p-6 shadow-card sm:p-8;
   }
   .card-title {
-    @apply mb-2 text-lg font-semibold;
+    @apply mb-3 text-lg font-bold;
   }
   .page-title {
-    @apply text-2xl font-semibold;
-    letter-spacing: -0.01em;
+    @apply text-3xl font-bold;
+    letter-spacing: -0.02em;
   }
   .field-label {
     @apply block font-medium text-text-secondary;
     font-size: 13px;
   }
   .field {
-    @apply mt-1.5 block min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 py-2.5 text-base font-normal text-text-primary;
+    @apply mt-1.5 block min-h-touch w-full rounded-field border-0 bg-surface-muted px-4 py-3 text-base font-normal text-text-primary;
   }
   /* The ring replaces the outline; the transparent outline still shows in forced-colours mode. */
   .field:focus,
   .field:focus-visible {
-    @apply border-accent;
     outline: 2px solid transparent;
     box-shadow: 0 0 0 3px hsl(var(--color-accent) / 0.3);
   }
@@ -35,13 +34,13 @@
     @apply text-accent-text hover:underline;
   }
   .nav-link {
-    @apply flex min-h-touch items-center border-b-2 border-transparent text-text-secondary hover:text-text-primary;
+    @apply flex min-h-touch items-center text-text-secondary hover:text-text-primary;
   }
   .nav-link[aria-current] {
-    @apply border-accent text-text-primary;
+    @apply font-semibold text-text-primary;
   }
   .code-badge {
-    @apply inline-block break-all rounded-badge bg-surface-muted border border-border px-1.5 py-0.5 font-medium text-text-secondary;
+    @apply inline-block break-all rounded-pill bg-surface-muted border border-border px-2.5 py-0.5 font-medium text-text-secondary;
     font-size: 11px;
   }
 }
