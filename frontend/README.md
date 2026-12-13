@@ -1,1 +1,7 @@
-# frontend - UI built later from references - do not start
+# frontend - design system foundation (no product screens yet)
+
+`npm install`, `npm run dev`, `npm test`, `npm run build`. The page served is a token/primitive test page.
+
+- Tokens: `src/styles/tokens.css` (colours), `tailwind.config.ts` (spacing, radius, type)
+- Fonts: chosen by `lang` (`hi`, `mr`, `kn`) or `.font-devanagari` / `.font-kannada`
+- Primitives: `src/components/ui` (Base UI), `cn()` in `src/lib/cn.ts`, `FadeUp` in `src/components/motion`

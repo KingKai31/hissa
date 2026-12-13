@@ -1,0 +1,23 @@
+import { cva, type VariantProps } from 'class-variance-authority'
+import type { ComponentPropsWithRef } from 'react'
+import { cn } from '@/lib/cn'
+
+export const buttonVariants = cva(
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded px-4 py-2 font-medium disabled:opacity-50',
+  {
+    variants: {
+      variant: {
+        primary: 'bg-accent text-accent-contrast hover:bg-accent-hover',
+        secondary: 'border border-border-strong bg-surface text-text hover:bg-surface-muted',
+        ghost: 'text-text hover:bg-surface-muted',
+      },
+    },
+    defaultVariants: { variant: 'secondary' },
+  },
+)
+
+type ButtonProps = ComponentPropsWithRef<'button'> & VariantProps<typeof buttonVariants>
+
+export function Button({ className, variant, type = 'button', ...props }: ButtonProps) {
+  return <button type={type} className={cn(buttonVariants({ variant }), className)} {...props} />
+}
