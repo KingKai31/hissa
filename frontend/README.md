@@ -11,3 +11,4 @@
 `ProposedValue` / `ConfirmedValue`, `CheckOutcome`, `StatusBadge`, `Load`. Strings come from `src/i18n` (en/kn/mr copied from hissa-prod; not verified by a native speaker). Preview with `?lang=en|kn|mr`.
 
 Case Overview preview: `?view=overview&scenario=active|<state>|<BLOCKED_code>&parcel=1`.
+Documents and Defects previews: `?view=documents` (`&delay=ms`), `?view=defects`.

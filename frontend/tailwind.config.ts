@@ -63,6 +63,17 @@ export default {
       fontFamily: { sans: ['var(--font-sans)'] },
       // 44px touch target; not part of the spacing scale.
       minHeight: { touch: '44px' },
+      // Movement only; every use carries motion-reduce:animate-none.
+      keyframes: {
+        ring: { '0%': { transform: 'scale(1)', opacity: '0.7' }, '100%': { transform: 'scale(1.7)', opacity: '0' } },
+        transmit: { '0%': { backgroundPosition: '0 0' }, '100%': { backgroundPosition: '24px 24px' } },
+        scan: { '0%': { top: '0%' }, '100%': { top: '100%' } },
+      },
+      animation: {
+        ring: 'ring 1.2s ease-out infinite',
+        transmit: 'transmit 0.6s linear infinite',
+        scan: 'scan 0.9s ease-in-out infinite alternate',
+      },
     },
   },
 } satisfies Config
