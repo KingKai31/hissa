@@ -1,0 +1,120 @@
+{
+  "case1_resolves": {
+    "default_pack": {
+      "case_id": "00000000-0000-4000-8000-000000000001",
+      "evidence_card": [
+        "A document exists",
+        "An office recorded an entry",
+        "The entry does not settle who holds the right"
+      ],
+      "issued_at": "2026-01-01T00:00:00+00:00",
+      "mutation_banner": {
+        "body": "A mutation entry records that an office noted a change. It is a revenue record, not a decision on ownership.",
+        "quotes": [
+          {
+            "source": "Bhimabai Mahadeo Kambekar",
+            "text": "does not create or extinguish the title over such land"
+          },
+          {
+            "source": "Karam Singh v. Amarjit Singh, 2025 INSC 1238",
+            "text": "mutation entries do not confer title"
+          }
+        ],
+        "title": "About a mutation entry"
+      },
+      "negative_searches": [
+        "searched Register of Mutations (synthetic) on 2025-12-01; no entry found"
+      ],
+      "note": "This pack carries no figure for any person's portion of the land.",
+      "record_check": "Post-mutation record check",
+      "stale": false,
+      "standing_notes": [],
+      "superseded_by": null
+    },
+    "gated_figure": {
+      "available": false,
+      "unmet_count": 14
+    },
+    "route": {
+      "module": "ka.hsa_intestate.post_2005",
+      "parked_unverified": [
+        "Karnataka:HSA:6A (Karnataka amendment)"
+      ],
+      "property_character": "UNDETERMINED",
+      "records_cited": 31,
+      "rule_selection_date": "2012-03-12"
+    }
+  },
+  "case2_refuses_by_name": {
+    "advance_after_refusal": "CASE_TERMINAL",
+    "case_phase": "refused",
+    "refusals": [
+      {
+        "code": "SCHEDULED_TRIBE_EXCLUDED",
+        "reason": "Members of Scheduled Tribes are excluded from the Hindu Succession Act.",
+        "resolving_document": "A Central Government notification directing that the Act applies.",
+        "rests_on": "Hindu Succession Act 1956 s.2(2)."
+      }
+    ],
+    "terminal_reason": "SCHEDULED_TRIBE_EXCLUDED"
+  },
+  "case3_suspends_and_resumes": {
+    "advance_while_suspended": {
+      "code": "CASE_SUSPENDED",
+      "detail": "blocked by: awaiting_route"
+    },
+    "history": [
+      "death_date_corrected: deceased: None -> ka.hsa_intestate.post_2005",
+      "death_date_corrected: deceased: ka.hsa_intestate.post_2005 -> refused(KARNATAKA_S6A_UNVERIFIED)",
+      "suspend_opened: awaiting_route",
+      "death_date_corrected: deceased: None -> ka.hsa_intestate.post_2005",
+      "suspend_resumed: awaiting_route"
+    ],
+    "previous_rule_at_correction": "ka.hsa_intestate.post_2005",
+    "route_refusal_for_early_date": [
+      {
+        "code": "KARNATAKA_S6A_UNVERIFIED",
+        "reason": "For events before 2005-09-09 the Karnataka s.6A amendment may govern and its commencement is unverified.",
+        "resolving_document": "Karnataka Gazette notification commencing Karnataka Act 23 of 1994, s.2; the consolidation prints the text and citation but no commencement date.",
+        "rests_on": "Hindu Succession Act 1956 s.6A (Karnataka amendment), Karnataka Act 23 of 1994."
+      }
+    ],
+    "steps": [
+      {
+        "can_advance": true,
+        "governing_rule": "ka.hsa_intestate.post_2005",
+        "open_suspends": [],
+        "step": "death on 2012-03-12"
+      },
+      {
+        "can_advance": false,
+        "governing_rule": null,
+        "open_suspends": [
+          "awaiting_route"
+        ],
+        "step": "corrected to 2005-06-01 (before 2005-09-09)"
+      },
+      {
+        "can_advance": true,
+        "governing_rule": "ka.hsa_intestate.post_2005",
+        "open_suspends": [],
+        "step": "corrected back to 2012-03-12"
+      }
+    ]
+  },
+  "case4_widow_minors": {
+    "after_court_permission": {
+      "alienate": true
+    },
+    "open_suspends": [
+      "alienation_court_permission"
+    ],
+    "permitted": {
+      "advance": true,
+      "alienate": false,
+      "build_pack": true,
+      "complete": true,
+      "submit": true
+    }
+  }
+}
