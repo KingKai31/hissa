@@ -34,7 +34,7 @@ export function usePath() {
   return useSyncExternalStore(subscribe, () => location.pathname)
 }
 
-export type Route = { page: 'list' } | { page: 'welcome' } | { page: 'overview' | 'documents' | 'defects' | 'unbuilt'; id: string } | { page: 'notFound' }
+export type Route = { page: 'list' } | { page: 'welcome' } | { page: 'overview' | 'documents' | 'defects' | 'pack' | 'unbuilt'; id: string } | { page: 'notFound' }
 
 export function match(path: string): Route {
   if (path === '/') return { page: 'list' }
@@ -44,6 +44,7 @@ export function match(path: string): Route {
   const [, id, sub] = found
   if (!sub) return { page: 'overview', id }
   if (sub === 'documents' || sub === 'defects') return { page: sub, id }
-  const unbuilt = ['graph', 'identity', 'consent', 'computation', 'packet', 'reconciliation', 'ledger']
+  if (sub === 'packet') return { page: 'pack', id }
+  const unbuilt = ['graph', 'identity', 'consent', 'computation', 'reconciliation', 'ledger']
   return unbuilt.includes(sub) ? { page: 'unbuilt', id } : { page: 'notFound' }
 }

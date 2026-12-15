@@ -1,16 +1,15 @@
-# Front end wiring: backend needs
+# Front end wiring status
 
 Front end reads through `frontend/src/api/adapter.ts` only. Base URL: `VITE_API_BASE_URL` (see `frontend/.env.example`).
+Wire shapes read: `{error: {code, reason, rests_on, resolving_document, correlation_id}}` (lifecycle routes, 500) and legacy `{detail: {code, message}}`.
 
-Live: case overview (`GET /cases/{id}`: state, parcel). Refusal and suspend rendering is wired for any read.
+Live: case list (`GET /cases`), overview (`GET /cases/{id}/lifecycle` + `GET /cases/{id}` for the parcel), advance, withdraw, refer, pack screen (`GET /cases/{id}/lifecycle/pack`, route `/cases/{id}/packet`).
 
-Static, endpoint needed:
-- Sign-in: `POST /auth/login` (sign-in sends the password field as `X-API-Key` for now).
-- Case list: `GET /cases`.
-- Overview: death date and deceased name on the case response; allowed transitions with guard state; checks run/not run; `open_suspends` (kind, reason, rests_on, blocks); block code. State names differ from the front end stepper (backend `INTAKE`, `PACKET_READY`...; front end `INTAKE_IN_PROGRESS`...): one vocabulary needed.
-- Documents: `GET /cases/{id}/documents`, verify, extract and proposal endpoints; document upload response shape differs from the screen model.
-- Defects: `GET /cases/{id}/defects`, `POST` disposition.
-- Refusal wire shape: `{detail: {code, reason, rests_on, resolving_document}}` on 409/422. Current handler sends `{code, message}` only, so the provision shows as "not named".
-- CORS: backend has no CORS middleware; browser calls from another origin fail.
-- Write actions (transition, stop, declare parcel, run checks) are inert in the overview until their endpoints are mapped.
-- Pack and gated-figure endpoints exist (`/pack`, `/gated-figure`) but no screen exists for them.
+Still static or inert, endpoint needed:
+- Sign-in: `POST /auth/login` (password field is sent as `X-API-Key`).
+- Documents: list, verify, extract, proposals. Defects: list, dispositions.
+- Overview: deceased name and death date (shown "not recorded"); checks run/not run; parcel declaration; the BLOCKED_* codes (old vocabulary, never set).
+- Documents and defects links from a real case lead to "not found": those routes only know the seed case.
+- Gated figure has no screen.
+
+Note: the lifecycle contract was read from branch `s-api-core` (commit 9488b9c); it was not yet on `origin/main` when this was written.

@@ -13,9 +13,9 @@ export const OVERVIEW: Overview = {
   deceasedName: CASE.name,
   dateOfDeath: CASE.dateOfDeath,
   state: {
-    state: 'DEFECTS_IDENTIFIED',
+    state: 'heir_graph',
     stop: null,
-    transitions: ['PACKET_ASSEMBLED', ...STOPS].map((to_state) => ({ to_state, guard_met: true })),
+    transitions: ['notice', ...STOPS].map((to_state) => ({ to_state, guard_met: true })),
   },
   parcel: { survey: '118/2', village: 'Halli', hissa: null },
   checks: {

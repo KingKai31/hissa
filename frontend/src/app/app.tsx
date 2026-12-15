@@ -10,10 +10,12 @@ import type { CaseDocument, Running } from '@/screens/documents/model'
 import { CaseOverview } from '@/screens/overview/case-overview'
 import { CaseList } from './case-list'
 import { match, usePath } from './router'
-import { getOverview } from '@/api/adapter'
+import { advance, getCaseList, getOverview, getPack, recordStop } from '@/api/adapter'
 import { credential } from '@/api/client'
+import { Load } from '@/components/hissa/load'
+import { PackScreen } from '@/screens/pack/pack-screen'
 import { useLoad } from '@/api/use-load'
-import { CASE, DEFECTS, DOCUMENTS, OVERVIEW, PROPOSALS } from './seed'
+import { CASE, DEFECTS, DOCUMENTS, PROPOSALS } from './seed'
 import { SignIn } from './sign-in'
 
 const loaded = <T,>(data: T): LoadQuery<T> => ({ data, isError: false, error: null, fetchStatus: 'idle', refetch: () => {} })
@@ -22,19 +24,45 @@ const Landing = lazy(() => import('@/landing/landing'))
 const SESSION = 'hissa-demo-session'
 const WAIT = 1500 // stands in for the server
 
-/** The overview reads the live case. Its write actions have no endpoint behind them yet, so they do nothing. */
+/** The overview reads the live case. Moving on and ending a case call the lifecycle; a refusal is shown, not hidden. */
 function LiveOverview({ id }: { id: string }) {
   const query = useLoad((signal) => getOverview(id, signal), [id])
+  const [problem, setProblem] = useState<unknown>(null)
+  const act = (run: () => Promise<unknown>) => {
+    setProblem(null)
+    run().then(() => query.refetch(), (e: unknown) => { setProblem(e); query.refetch() })
+  }
   return (
-    <CaseOverview caseId={id} query={query} onMove={() => {}} onStop={() => {}} onRunChecks={() => {}} onDeclareParcel={() => {}} />
+    <>
+      {problem !== null && (
+        <div className="mx-auto max-w-6xl px-4 pt-6">
+          <Load query={{ data: undefined, isError: true, error: problem, fetchStatus: 'idle', refetch: () => setProblem(null) }}>{() => null}</Load>
+        </div>
+      )}
+      <CaseOverview
+        caseId={id}
+        query={query}
+        onMove={() => act(() => advance(id))}
+        onStop={(stop, text) => act(() => recordStop(id, stop, text))}
+        onRunChecks={() => {}} // no endpoint: checks are not exposed
+        onDeclareParcel={() => {}} // no endpoint: the parcel is set when the case is opened
+      />
+    </>
   )
+}
+
+function LiveCaseList() {
+  return <CaseList query={useLoad((signal) => getCaseList(signal), [])} />
+}
+
+function LivePack({ id }: { id: string }) {
+  return <PackScreen caseId={id} query={useLoad((signal) => getPack(id, signal), [id])} />
 }
 
 function Screens() {
   const route = match(usePath())
   const { t } = useI18n()
   const [user, setUser] = useState(() => sessionStorage.getItem(SESSION))
-  const [overview] = useState(OVERVIEW)
   const [documents, setDocuments] = useState(DOCUMENTS)
   const [defects, setDefects] = useState(DEFECTS)
   const [busy, setBusy] = useState<Record<string, Running | undefined>>({})
@@ -65,7 +93,7 @@ function Screens() {
       setBusy((b) => ({ ...b, [id]: undefined }))
     }, WAIT)
   }
-  const known = 'id' in route && (route.id === CASE.id || route.page === 'overview')
+  const known = 'id' in route && (route.id === CASE.id || route.page === 'overview' || route.page === 'pack')
 
   return (
     <>
@@ -97,15 +125,15 @@ function Screens() {
       </header>
       <div className="wash min-h-screen">
       {route.page === 'list' ? (
-        <CaseList
-          query={loaded([{ id: CASE.id, name: CASE.name, dateOfDeath: CASE.dateOfDeath, lastActivity: CASE.lastActivity, state: overview.state.state }])}
-        />
+        <LiveCaseList />
       ) : !known || route.page === 'unbuilt' ? (
         <main className="mx-auto max-w-6xl px-4 py-6">
           <p data-state="empty">{known ? 'This screen is not built yet.' : t('notFoundPage')}</p>
         </main>
       ) : route.page === 'overview' ? (
         <LiveOverview key={route.id} id={route.id} />
+      ) : route.page === 'pack' ? (
+        <LivePack key={route.id} id={route.id} />
       ) : route.page === 'documents' ? (
         <DocumentsScreen
           query={loaded(documents)}

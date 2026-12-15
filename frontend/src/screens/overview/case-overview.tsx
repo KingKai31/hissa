@@ -1,9 +1,9 @@
 import { Load, type LoadQuery } from '@/components/hissa/load'
-import { Suspended } from '@/components/hissa/refusal'
+import { RefusalNotice, Suspended } from '@/components/hissa/refusal'
 import { useI18n } from '@/i18n'
 import { BlockedNotice } from './blocked-notice'
 import { ChecksPanel } from './checks-panel'
-import { isStop, MISMATCH, reversibility, type Overview, type Parcel } from './model'
+import { isStop, reversibility, type Overview, type Parcel } from './model'
 import { ParcelPanel } from './parcel-panel'
 import { StopControl, StopSummary } from './stop-control'
 import { WorkflowStepper } from './workflow-stepper'
@@ -44,16 +44,8 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
               <div className="grid items-start gap-8 lg:grid-cols-3">
                 <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
                   {state.stop && <StopSummary stop={state.stop} />}
-                  {state.state === MISMATCH && (
-                    <section data-mismatch className="rounded-card border-2 border-warning bg-warning-subtle p-5 shadow-card sm:p-6">
-                      <h2 className="card-title">The updated record does not match the mutation order</h2>
-                      <p className="mt-1">
-                        This is a branch of the case, not a failure.{' '}
-                        <a className="link" href={`/cases/${caseId}/reconciliation`}>See the differences</a>
-                      </p>
-                    </section>
-                  )}
-                  {data.suspends && data.suspends.length > 0 && <Suspended suspends={data.suspends} />}
+                  {data.refusals?.map((r) => <RefusalNotice key={r.code} refusal={r} />)}
+                  {data.suspends && data.suspends.length > 0 && <Suspended suspends={data.suspends} blocked={data.blockedActions} />}
                   {data.block && <BlockedNotice code={data.block} />}
                   <WorkflowStepper state={state} onMove={actions.onMove} />
                   {(data.parcel || !final) && <ParcelPanel parcel={data.parcel} onDeclare={actions.onDeclareParcel} />}

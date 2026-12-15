@@ -11,9 +11,9 @@ import { WorkflowStepper } from './workflow-stepper'
 const html = (node: React.ReactNode) => renderToStaticMarkup(<I18nProvider lang="en">{node}</I18nProvider>)
 const noop = () => {}
 
-it('15 stops: 2 reversible, 1 conditional, 12 terminal', () => {
+it('3 lifecycle exits, all terminal', () => {
   const count = (k: string) => STOPS.filter((s) => reversibility(s) === k).length
-  expect([STOPS.length, count('reversible'), count('conditional'), count('terminal')]).toEqual([15, 2, 1, 12])
+  expect([STOPS.length, count('reversible'), count('conditional'), count('terminal')]).toEqual([3, 0, 0, 3])
 })
 
 it('the stop control starts closed, with no way to record', () => {
@@ -28,18 +28,20 @@ describe('stepper', () => {
   const count = (out: string, p: string) => out.split(`data-position="${p}"`).length - 1
 
   it('marks done and current', () => {
-    const out = render('RECORDS_PARSED')
+    const out = render('notice')
     expect([count(out, 'done'), count(out, 'current')]).toEqual([2, 1])
   })
-  it('puts a mismatch on its branch after stage 10', () => {
-    const out = render('POST_MUTATION_MISMATCH')
-    expect([count(out, 'done'), count(out, 'current')]).toEqual([10, 1])
+  it('claims no completed stage for a case that ended', () => {
+    expect(count(render('referred'), 'done')).toBe(0)
   })
-  it('claims no completed stage for a stopped case', () => {
-    expect(count(render('STOPPED_WILL_ASSERTED'), 'done')).toBe(0)
+  it('never offers a stop as a step', () => {
+    expect(render('notice', ['withdrawn', 'referred'])).not.toContain('Move to')
   })
-  it('never offers a stop or a comparison-only state as a step', () => {
-    expect(render('MUTATION_RECORD_ATTACHED', ['STOPPED_WILL_ASSERTED', 'POST_MUTATION_RECONCILED'])).not.toContain('Move to')
+  it('a blocked step shows the refusal behind it, with provision and document line', () => {
+    const state = { state: 'heir_graph', stop: null, transitions: [{ to_state: 'notice', guard_met: false, refusal: { code: 'CASE_SUSPENDED', reason: 'Paused.', rests_on: 'Rule 7', resolving_document: null } }] }
+    const out = html(<WorkflowStepper state={state} onMove={noop} />)
+    expect(out).toContain('Rule 7')
+    expect(out).toContain('No document names this.')
   })
 })
 
@@ -59,9 +61,9 @@ it('each block explains itself differently', () => {
 })
 
 it.each([
-  ['STOPPED_WILL_ASSERTED', false],
-  ['STOPPED_FAMILY_WITHDREW', true],
-  ['STOPPED_RECORD_UNRELIABLE', true],
+  ['referred', false],
+  ['withdrawn', false],
+  ['notice', true],
 ])('%s offers checks and parcel entry: %s', (state, offered) => {
   const data = {
     deceasedName: 'X',

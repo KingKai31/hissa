@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Load } from '@/components/hissa/load'
 import { Suspended } from '@/components/hissa/refusal'
 import { I18nProvider } from '@/i18n'
-import { toOverview } from './adapter'
-import { ApiError, credential, parseRefusal, request } from './client'
+import { toCaseSummary, toOverview } from './adapter'
+import { ApiError, credential, parseRefusal, request, toRefusal } from './client'
 import { apiBase, ConfigError } from './config'
 
 const html = (node: React.ReactNode) => renderToStaticMarkup(<I18nProvider lang="en">{node}</I18nProvider>)
@@ -34,18 +34,28 @@ describe('client', () => {
   const reply = (status: number, body: unknown) =>
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })))
 
-  it('parses a named refusal with its provision', () => {
-    expect(parseRefusal({ detail: { code: 'PRE_HSA_EVENT', reason: 'Death before 1956', rests_on: 'HSA s.4' } })).toEqual({
-      code: 'PRE_HSA_EVENT', reason: 'Death before 1956', rests_on: 'HSA s.4', resolving_document: null,
-    })
+  it('reads the lifecycle envelope: a refusal carries rests_on, a plain fault does not', () => {
+    const env = { error: { code: 'PRE_HSA_EVENT', reason: 'Death before 1956', rests_on: 'HSA s.4', resolving_document: null, correlation_id: 'c1' } }
+    expect(parseRefusal(env)).toMatchObject({ code: 'PRE_HSA_EVENT', rests_on: 'HSA s.4', resolving_document: null, correlation_id: 'c1' })
+    expect(parseRefusal({ error: { code: 'internal_error', reason: 'x', correlation_id: 'c2' } })).toBeNull()
+  })
+  it('reads the legacy envelope too', () => {
+    expect(parseRefusal({ detail: { code: 'CASE_SUSPENDED', message: 'paused' } })).toMatchObject({ code: 'CASE_SUSPENDED', reason: 'paused', rests_on: null })
     expect(parseRefusal({ detail: 'case not found' })).toBeNull()
   })
-  it('a 422 with a code throws a refusal; a 404 does not', async () => {
+  it('a null or empty resolving_document stays null, never a blank', () => {
+    expect(toRefusal({ code: 'GATE_X', reason: 'r', rests_on: 'p', resolving_document: '' })?.resolving_document).toBeNull()
+  })
+  it('a 409 in either envelope throws a refusal; a 404 and a 500 do not', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'https://api.test')
-    reply(422, { detail: { code: 'CASE_SUSPENDED', message: 'paused', rests_on: 'rule 7' } })
-    await expect(request('/x')).rejects.toMatchObject({ reason: 'CASE_SUSPENDED', refusal: { rests_on: 'rule 7' } })
+    reply(409, { error: { code: 'CASE_SUSPENDED', reason: 'paused', rests_on: 'rule 7', resolving_document: null, correlation_id: 'c3' } })
+    await expect(request('/x')).rejects.toMatchObject({ reason: 'CASE_SUSPENDED', correlationId: 'c3', refusal: { rests_on: 'rule 7' } })
+    reply(422, { detail: { code: 'graph_issues', message: 'bad' } })
+    await expect(request('/x')).rejects.toMatchObject({ reason: 'graph_issues', refusal: { reason: 'bad' } })
     reply(404, { detail: 'case not found' })
     await expect(request('/x')).rejects.toMatchObject({ reason: 'NOT_FOUND', refusal: null })
+    reply(500, { error: { code: 'internal_error', reason: 'Something went wrong', correlation_id: 'c4' } })
+    await expect(request('/x')).rejects.toMatchObject({ reason: 'INTERNAL', refusal: null, correlationId: 'c4' })
   })
   it('sends the operator key header and maps a dead network to UNREACHABLE', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'https://api.test')
@@ -60,12 +70,30 @@ describe('client', () => {
 })
 
 describe('adapter', () => {
-  it('maps the case response and never invents a death date or checks', () => {
-    const o = toOverview({ id: 'i', state: 'INTAKE', version: 1, parcel: { survey_no: '118/2', village: 'Halli', hissa_no: '3' } })
+  const life = {
+    phase: 'heir_graph', terminal: false, held: null, open_suspends: [{ code: 'awaiting_notice_service', reason: 'Notice not served.', blocks: ['advance'] }],
+    next_step: { to: 'notice', permitted: false, refusal: { code: 'CASE_SUSPENDED', reason: 'r', rests_on: 'p', resolving_document: null } },
+    blocked_actions: ['advance'], deaths: [{ refusals: [{ code: 'NO_ROUTE', reason: 'none', rests_on: 'q', resolving_document: 'Death certificate' }] }], history: [],
+  }
+  it('maps the lifecycle: stepper position, guarded next step, the two stops a person may record, suspends, refusals', () => {
+    const o = toOverview(life, { parcel: { survey_no: '118/2', village: 'Halli', hissa_no: '3' } })
+    expect(o.state.state).toBe('heir_graph')
+    expect(o.state.transitions.map((t) => [t.to_state, t.guard_met])).toEqual([['notice', false], ['withdrawn', true], ['referred', true]])
+    expect(o.state.transitions[0].refusal?.rests_on).toBe('p')
+    expect(o.suspends?.[0].code).toBe('awaiting_notice_service')
+    expect(o.blockedActions).toEqual(['advance'])
+    expect(o.refusals?.map((r) => r.code)).toEqual(['NO_ROUTE'])
     expect(o.parcel).toEqual({ survey: '118/2', village: 'Halli', hissa: '3' })
-    expect(o.state.state).toBe('INTAKE')
-    expect(o.checks.ran).toEqual([])
-    expect(o.suspends).toEqual([])
+  })
+  it('a terminal stop becomes a stop; completion is not a stop; no moves from a terminal state', () => {
+    const t = toOverview({ ...life, phase: 'withdrawn', terminal: true, terminal_reason: 'family chose', next_step: null, open_suspends: [] }, null)
+    expect(t.state.stop).toMatchObject({ stop_state: 'withdrawn', reason: 'family chose' })
+    expect(t.state.transitions).toEqual([])
+    expect(toOverview({ ...life, phase: 'completed', terminal: true, next_step: null }, null).state.stop).toBeNull()
+  })
+  it('a case the lifecycle never started is "not started", not an error', () => {
+    expect(toCaseSummary({ id: 'a', jurisdiction: null, lifecycle_state: null, started: false, anything_open: false, open_suspend_count: 0 }).state).toBeNull()
+    expect(toCaseSummary({ id: 'a', jurisdiction: 'KA', lifecycle_state: 'notice', started: true, anything_open: true, open_suspend_count: 2 })).toMatchObject({ state: 'notice', openSuspends: 2 })
   })
 })
 
@@ -80,9 +108,10 @@ describe('states', () => {
     expect(out).toContain('HSA s.4')
     expect(out).toContain('Death certificate')
   })
-  it('a refusal without a provision says so rather than hiding it', () => {
-    const out = html(<Load query={failing(new ApiError('X', 422, { code: 'X', reason: 'r', rests_on: null, resolving_document: null }))}>{() => null}</Load>)
-    expect(out).toContain('did not name a provision')
+  it('a null resolving_document reads "No document names this.", never blank', () => {
+    const out = html(<Load query={failing(new ApiError('GATE_X', 422, { code: 'GATE_X', reason: 'r', rests_on: 'Rule 5', resolving_document: null }))}>{() => null}</Load>)
+    expect(out).toContain('No document names this.')
+    expect(out).not.toContain('did not name')
   })
   it('a plain failure is an error, not a refusal', () => {
     const out = html(<Load query={failing(new ApiError('UNREACHABLE', null))}>{() => null}</Load>)
@@ -90,9 +119,9 @@ describe('states', () => {
     expect(out).not.toContain('data-refusal')
   })
   it('a suspend shows its kind, reason, provision and what it blocks', () => {
-    const out = html(<Suspended suspends={[{ kind: 'DEATH_DISPUTED', reason: 'A claim says the person is alive', rests_on: 'Notice rule', blocks: ['PACKET'] }]} />)
-    expect(out).toContain('data-suspend="DEATH_DISPUTED"')
-    expect(out).toContain('Notice rule')
-    expect(out).toContain('PACKET')
+    const out = html(<Suspended suspends={[{ code: 'alive_claim_open', reason: 'A claim says the person is alive', blocks: ['build_pack'] }]} blocked={['build_pack']} />)
+    expect(out).toContain('data-suspend="alive_claim_open"')
+    expect(out).toContain('data-blocked')
+    expect(out).toContain('build_pack')
   })
 })

@@ -7,17 +7,14 @@ import { isStop, STOPS, type BlockCode, type Overview, type Transition } from '@
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'active'
 const block = scenario.startsWith('BLOCKED_') ? (scenario as BlockCode) : null
-const state = block ? 'RECORDS_PARSED' : scenario === 'active' ? 'DEFECTS_IDENTIFIED' : scenario
+const state = block ? 'heir_graph' : scenario === 'active' ? 'notice' : scenario
 const open = (to_state: string, guard_met = true): Transition => ({ to_state, guard_met })
 const stops = STOPS.map((s) => open(s))
 
 function transitions(): Transition[] {
-  if (state === 'STOPPED_FAMILY_WITHDREW' || state === 'STOPPED_CONSENT_INCOMPLETE') return [open('INTAKE_IN_PROGRESS')]
-  if (state === 'STOPPED_RECORD_UNRELIABLE') return [open('RECORDS_PARSED', false)]
   if (isStop(state)) return []
-  if (state === 'POST_MUTATION_MISMATCH') return stops
-  if (state === 'RECORDS_PARSED') return [open('HEIR_GRAPH_DRAFTED', false), ...stops]
-  return [open('PACKET_ASSEMBLED'), ...stops]
+  if (state === 'heir_graph') return [open('notice', false), ...stops]
+  return [open('packet_ready'), ...stops]
 }
 
 const data: Overview = {
