@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
 
-from .lifecycle_refusals import NO_HEIRS_TO_NOTICE, UNRECOGNISED_SERVICE_MODE, LifecycleRefusal
+from .refusals import RefusalCode, refuse
 
 
 class ServiceMode(StrEnum):
@@ -38,7 +38,7 @@ def parse_service_mode(raw: str) -> ServiceMode:
     try:
         return ServiceMode(raw)
     except ValueError:
-        raise LifecycleRefusal(UNRECOGNISED_SERVICE_MODE, f"service mode {raw!r} is not recognised") from None
+        raise refuse(RefusalCode.UNRECOGNISED_SERVICE_MODE, f"service mode {raw!r} is not recognised") from None
 
 
 @dataclass(frozen=True)
@@ -78,10 +78,10 @@ def check_notice_service(
 ) -> NoticeReport:
     """Evaluate service and window. The window runs from the last service date."""
     if not heir_ids:
-        raise LifecycleRefusal(NO_HEIRS_TO_NOTICE, "no heirs recorded; nothing to serve")
+        raise refuse(RefusalCode.NO_HEIRS_TO_NOTICE, "no heirs recorded; nothing to serve")
     for n in notices:
         if not isinstance(n.mode, ServiceMode):
-            raise LifecycleRefusal(UNRECOGNISED_SERVICE_MODE, f"service mode {n.mode!r} is not recognised")
+            raise refuse(RefusalCode.UNRECOGNISED_SERVICE_MODE, f"service mode {n.mode!r} is not recognised")
     served = {n.heir_id for n in notices}
     unserved = tuple(h for h in heir_ids if h not in served)
     pending = tuple(o for o in objections if o.disposed_on is None)
