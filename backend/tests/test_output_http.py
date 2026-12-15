@@ -150,3 +150,33 @@ def test_another_operators_case_is_not_visible(client):
     other = client_for(make_operator("B"))
     assert other.get(f"/cases/{cid}/pack").status_code == 404
     assert other.get(f"/cases/{cid}/gated-figure").status_code == 404
+
+
+def test_rules_engine_figures_reach_no_family_facing_surface(client, facts, monkeypatch):
+    """Every compute() result is tagged with a marker figure; it may surface only through the gated route."""
+    import sys
+    from fractions import Fraction
+
+    import hissa_rules
+
+    marker_fraction, marker_text = Fraction(7, 19), "MARKER-LEAK-9137"
+    original = hissa_rules.compute
+
+    def tagged(*a, **k):
+        r = original(*a, **k)
+        return r.model_copy(update={"shares": [s.model_copy(update={"share": marker_fraction,
+                                                                    "explanation": marker_text}) for s in r.shares]})
+
+    for mod in list(sys.modules.values()):
+        if getattr(mod, "compute", None) is original:
+            monkeypatch.setattr(mod, "compute", tagged)
+    cid = _family(client)
+    packet = client.post(f"/cases/{cid}/packet")
+    assert packet.status_code == 201
+    surfaces = [packet.text, client.get(f"/cases/{cid}/pack").text, client.get(f"/cases/{cid}").text,
+                client.get(f"/cases/{cid}/analysis").text,
+                _pdf_text(packet.json()["revenue"]["pdf_b64"]), _pdf_text(packet.json()["family_view"]["pdf_b64"])]
+    for s in surfaces:
+        assert "7/19" not in s and marker_text not in s
+    facts.update({n: True for n in OWNED_BY_OTHER_STREAMS})  # control: the marker does surface through the gate
+    assert "7/19" in client.get(f"/cases/{cid}/gated-figure").text

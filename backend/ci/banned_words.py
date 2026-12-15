@@ -4,7 +4,9 @@ Responsible for: failing the build when verified, confirmed, official, clear, he
 appears as a whole word in a claimant-facing string, and when a banned phrase appears in any string
 under app/. Claimant-facing means: the message of a Refusal(...), the detail of an HTTPException(...),
 every string literal in the modules listed in ci/claimant_facing_modules.txt, every line of the files
-in ci/claimant_facing_paths.txt, and (at test time) any serialised response via scan_serialised.
+in ci/claimant_facing_paths.txt, every line of the repo-relative files in
+ci/claimant_facing_repo_paths.txt that exist (a branch that brings them in fails until they are
+clean), and, at test time, any serialised response via scan_serialised.
 Must not: modify files, or let an exception through without an allow-list entry carrying a reason.
 
 Adding a justified exception: append `file :: exact string :: reason` to ci/banned_words_allowlist.txt.
@@ -19,12 +21,15 @@ from typing import Any
 BACKEND = Path(__file__).resolve().parents[1]
 BANNED_WORDS = ("verified", "confirmed", "official", "clear", "heir", "share", "owner")
 BANNED = re.compile(r"\b(" + "|".join(BANNED_WORDS) + r")\b", re.IGNORECASE)
-BANNED_PHRASES = ("officially acknowledged", "legal_review_pending", "post-mutation reconciliation")
+BANNED_PHRASES = ("officially acknowledged", "officially_acknowledged", "legal_review_pending",
+                  "post-mutation reconciliation")
 PHRASE = re.compile("|".join(re.escape(p) for p in BANNED_PHRASES), re.IGNORECASE)
 MESSAGE_CALLS = {"Refusal": (1, "message"), "HTTPException": (1, "detail")}
 MANIFEST = BACKEND / "ci" / "claimant_facing_paths.txt"
 MODULES = BACKEND / "ci" / "claimant_facing_modules.txt"
 ALLOWLIST = BACKEND / "ci" / "banned_words_allowlist.txt"
+OPTIONAL = BACKEND / "ci" / "claimant_facing_repo_paths.txt"
+REPO = BACKEND.parent
 
 
 def load_allowlist(path: Path) -> dict[tuple[str, str], int]:
@@ -124,7 +129,8 @@ def _listed(path: Path) -> list[str]:
             if e and not e.startswith("#")]
 
 
-def run(root: Path, manifest: Path, allowlist: Path | None = None, modules: Path | None = None) -> list[str]:
+def run(root: Path, manifest: Path, allowlist: Path | None = None, modules: Path | None = None,
+        optional: Path | None = None, repo: Path | None = None) -> list[str]:
     """All violations under root; a missing manifest or module list is itself a failure."""
     for needed in (manifest, modules):
         if needed is not None and not needed.exists():
@@ -153,11 +159,16 @@ def run(root: Path, manifest: Path, allowlist: Path | None = None, modules: Path
     for entry in _listed(manifest):
         target = (root / entry).resolve()
         violations += scan_text(target.read_text(encoding="utf-8"), entry)
+    if optional is not None and optional.exists() and repo is not None:
+        for entry in _listed(optional):
+            target = (repo / entry).resolve()
+            if repo.resolve() in target.parents and target.is_file():
+                violations += scan_text(target.read_text(encoding="utf-8"), entry)
     return violations
 
 
 def main() -> int:
-    violations = run(BACKEND, MANIFEST, ALLOWLIST, MODULES)
+    violations = run(BACKEND, MANIFEST, ALLOWLIST, MODULES, OPTIONAL, REPO)
     for v in violations:
         print(v)
     print(f"banned-word violations: {len(violations)}")

@@ -35,7 +35,7 @@ Facts 1 to 12 come from `app.output.external_gate_facts`, which returns nothing 
 the figure is withheld in every real case today. That is deliberate.
 
 ## Banned words
-`ci/banned_words.py`. Words: verified, confirmed, official, clear, heir, share, owner. Scanned: refusal and HTTP
+`ci/banned_words.py`. Repo-relative files that may not exist on every branch (`ci/claimant_facing_repo_paths.txt`, currently the three front end i18n files, issue #30) are scanned when present. Words: verified, confirmed, official, clear, heir, share, owner. Scanned: refusal and HTTP
 messages, every string in the modules in `ci/claimant_facing_modules.txt`, every file in `ci/claimant_facing_paths.txt`,
 and serialised responses in tests (`scan_serialised`). Phrases banned in any string under `app/`: "officially
 acknowledged", "legal_review_pending", "post-mutation reconciliation". Exception: append

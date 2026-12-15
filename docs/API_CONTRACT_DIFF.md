@@ -29,3 +29,11 @@ and `family_view.pdf_b64` all remain; the MCP server reads only `packet_id` and 
 ## Not changed, flagged
 `/cases/{id}/analysis` returns `stall_codes`, `route`, `rules_status` (status words, not figures) and is unchanged.
 The MCP tool `compute_shares` (agent-facing, not family-facing) still returns figures; it is outside this stream's scope.
+
+## Agent-facing MCP tools (breaking, deliberate)
+| Tool | Before | After |
+|---|---|---|
+| `compute_shares` | input `case` (a family case); returned `status`, `shares[]` (`person_id`, `share`, `is_minor`, `rule_ids`, `explanation`), `rule_ids`, `citations`, `assumptions`, `reason_codes`, `route`, `explanation` | input `case_id`; returns `case_id`, `available`, `unmet[]` (`code`, `reason`), `figures[]` (`person_id`, `fraction`, `rules`), `error`. Figures only when `GET /cases/{id}/gated-figure` releases them |
+| `check_proposal` (kind `shares`) | input `case`; compared against a stateless computation and quoted the engine's figures in a rejection | input `case_id`; rejected with the unmet codes while the figure is withheld; never quotes a figure |
+
+Removed from the packets package: `build_family_view`, `FamilyViewInput` (they produced figures).

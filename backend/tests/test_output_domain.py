@@ -1,8 +1,10 @@
 """Default pack, wording and gate: pure unit tests, no database."""
+import ast
 import dataclasses
 import json
 import re
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from uuid import uuid4
 
 import banned_words
@@ -109,3 +111,42 @@ def test_no_banned_word_in_the_serialised_pack_or_gate_reasons() -> None:
 def test_forbidden_labels_are_gone_from_wording() -> None:
     text = " ".join(v for v in vars(wording).values() if isinstance(v, str)).lower()
     assert "officially acknowledged" not in text and "legal_review_pending" not in text
+
+
+# ---- what the schema-name allow-list makes the gate blind to ------------------------------------
+APP = Path(__file__).resolve().parents[1] / "app"
+FIGURE_ATTRS = {"share", "shares"}
+ONLY_READER = {("app/output.py", "get_gated_figure")}
+
+
+def _enclosing_functions(tree: ast.AST) -> dict[int, str]:
+    owner: dict[int, str] = {}
+    for fn in ast.walk(tree):
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for n in ast.walk(fn):
+                owner[id(n)] = fn.name
+    return owner
+
+
+def test_only_the_gated_handler_reads_a_figure_from_the_rules_engine() -> None:
+    readers: set[tuple[str, str]] = set()
+    for path in sorted(APP.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        owner = _enclosing_functions(tree)
+        rel = "app/" + path.relative_to(APP).as_posix()
+        readers |= {(rel, owner.get(id(n), "<module>")) for n in ast.walk(tree)
+                    if isinstance(n, ast.Attribute) and n.attr in FIGURE_ATTRS}
+    assert readers == ONLY_READER
+
+
+def test_pack_building_and_rendering_never_touch_the_rules_engine() -> None:
+    for rel in ("domain/pack.py", "domain/wording.py", "interface/pack_json.py"):
+        tree = ast.parse((APP / rel).read_text(encoding="utf-8"))
+        imported = {n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        imported |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        assert not any(m.startswith("hissa_rules") for m in imported), rel
+    tree = ast.parse((APP / "output.py").read_text(encoding="utf-8"))
+    for fn in ast.walk(tree):
+        if isinstance(fn, ast.FunctionDef) and fn.name in {"build_pack", "render_family_view", "get_pack"}:
+            called = {n.func.id for n in ast.walk(fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+            assert "compute" not in called, fn.name
