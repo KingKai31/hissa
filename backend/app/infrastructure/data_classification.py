@@ -17,7 +17,7 @@ CLASSIFICATION: dict[str, dict[str, C]] = {
     "cases": {"id": C.NONE, "state": C.NONE, "version": C.NONE, "operator_id": C.PERSONAL,
               "created_at": C.NONE, "fee_eligible": C.NONE, "dlsa_flag": C.SENSITIVE,
               "cool_off_until": C.NONE, "women_baseline": C.NONE, "women_at_packet": C.NONE,
-              "women_at_certification": C.NONE},
+              "women_at_certification": C.NONE, "lifecycle": C.SENSITIVE},
     "persons": {**_ID, "role": C.NONE, "name_enc": C.IDENTIFYING, "relation": C.SENSITIVE,
                 "gender": C.SENSITIVE, "alive": C.PERSONAL, "death_date": C.PERSONAL,
                 "is_minor": C.SENSITIVE, "listed": C.PERSONAL, "migrated": C.PERSONAL,

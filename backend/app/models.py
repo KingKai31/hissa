@@ -4,6 +4,7 @@ from datetime import date, datetime
 from typing import Optional
 
 import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from .crypto import EncryptedString
@@ -88,6 +89,8 @@ class Case(Base):
     women_baseline: Mapped[Optional[int]]
     women_at_packet: Mapped[Optional[int]]
     women_at_certification: Mapped[Optional[int]]
+    # New lifecycle core state, alongside (never replacing) `state`. NULL until first driven. Issue #26 owns cutover.
+    lifecycle: Mapped[Optional[dict]] = mapped_column(JSONB)
     parcel: Mapped[Optional["Parcel"]] = relationship(uselist=False, back_populates="case")
 
 

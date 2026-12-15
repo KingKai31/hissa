@@ -12,7 +12,7 @@ from sqlalchemy import select
 import os
 from contextlib import asynccontextmanager
 
-from . import casework, integration, output, voice_wiring
+from . import casework, integration, lifecycle_routes, lifecycle_wiring, output, voice_wiring
 from .casework import Refusal
 from .models import (
     Case, Channel, ConsentStatus, Event, Person, PersonRole, RelationKind,
@@ -27,7 +27,13 @@ from .infrastructure.logging import configure_logging
 from .infrastructure.settings import load_settings
 from .interface.correlation import CorrelationIdMiddleware
 from .domain.propagation import CycleError
-from .interface.errors import causal_cycle_response, internal_error_response
+from fastapi.exceptions import RequestValidationError
+from .domain.service_errors import ServiceError
+from .domain.refusals import RefusalError
+from .interface.errors import (
+    causal_cycle_response, internal_error_response, refusal_response, service_error_response,
+    validation_error_response,
+)
 
 class ParcelIn(BaseModel):
     state: Literal["MH", "KA"]
@@ -271,6 +277,7 @@ async def _lifespan(_: FastAPI):
     """Single startup load of settings; a bad configuration stops the process."""
     settings = load_settings(os.environ)
     configure_logging(settings.log_level)
+    lifecycle_wiring.legal_context()  # a malformed rule pack stops the process here
     _.state.cors_origin = settings.cors_origin
     yield
 
@@ -302,8 +309,13 @@ app.add_middleware(_SingleOriginCORS)
 app.add_middleware(CorrelationIdMiddleware)
 app.add_exception_handler(Exception, internal_error_response)
 app.add_exception_handler(CycleError, causal_cycle_response)
+app.add_exception_handler(RefusalError, refusal_response)
+app.add_exception_handler(ServiceError, service_error_response)
+app.add_exception_handler(RequestValidationError, validation_error_response)
 app.include_router(integration.router)  # analysis, packet, GET lendability
 app.include_router(output.router)  # default pack, gated figure
+app.include_router(lifecycle_routes.list_router)
+app.include_router(lifecycle_routes.router)  # new lifecycle core, alongside the legacy state machine
 app.include_router(voice_wiring.voice_router())  # /voice/whatsapp/webhook
 
 
