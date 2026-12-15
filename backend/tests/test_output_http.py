@@ -53,7 +53,8 @@ def test_packet_response_body_has_no_figure(client):
     cid = _family(client)
     r = client.post(f"/cases/{cid}/packet")
     assert r.status_code == 201, r.text
-    body = r.text  # the serialised response body, not an internal object
+    # the serialised response body, not an internal object; the base64 PDFs are decoded and scanned below
+    body = re.sub(r'"pdf_b64":"[^"]*"', '"pdf_b64":""', r.text)
     assert not FRACTION.search(body)
     assert not re.search(r"share|figure|portion", body, re.IGNORECASE)
     for part in ("revenue", "family_view"):
@@ -173,7 +174,7 @@ def test_rules_engine_figures_reach_no_family_facing_surface(client, facts, monk
     cid = _family(client)
     packet = client.post(f"/cases/{cid}/packet")
     assert packet.status_code == 201
-    surfaces = [packet.text, client.get(f"/cases/{cid}/pack").text, client.get(f"/cases/{cid}").text,
+    surfaces = [re.sub(r'"pdf_b64":"[^"]*"', '"pdf_b64":""', packet.text), client.get(f"/cases/{cid}/pack").text, client.get(f"/cases/{cid}").text,
                 client.get(f"/cases/{cid}/analysis").text,
                 _pdf_text(packet.json()["revenue"]["pdf_b64"]), _pdf_text(packet.json()["family_view"]["pdf_b64"])]
     for s in surfaces:
