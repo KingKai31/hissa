@@ -7,6 +7,7 @@ import { Tabs } from '@/components/ui/tabs'
 import { cn } from '@/lib/cn'
 import { useTheme } from '@/lib/theme'
 import { ValueStates } from './ValueStates'
+import { CoreComponents } from './CoreComponents'
 
 // Full class names so Tailwind can see them.
 const SWATCHES = [
@@ -32,20 +33,19 @@ const SWATCHES = [
 ]
 
 const TYPE_SCALE = [
-  ['text-3xl', '33px'],
   ['text-2xl', '28px'],
-  ['text-xl', '23px'],
-  ['text-lg', '19px'],
+  ['text-xl', '22px'],
+  ['text-lg', '18px'],
   ['text-base', '16px'],
   ['text-sm', '14px'],
   ['text-xs', '12px'],
 ]
 
 const LANGUAGES = [
-  ['en', 'English', 'Your share of the family land'],
-  ['hi', 'हिन्दी', 'पारिवारिक भूमि में आपका हिस्सा'],
-  ['mr', 'मराठी', 'कुटुंबाच्या जमिनीतील तुमचा हिस्सा'],
-  ['kn', 'ಕನ್ನಡ', 'ಕುಟುಂಬದ ಜಮೀನಿನಲ್ಲಿ ನಿಮ್ಮ ಪಾಲು'],
+  ['en', 'English', 'The family land record'],
+  ['hi', 'हिन्दी', 'पारिवारिक भूमि का अभिलेख'],
+  ['mr', 'मराठी', 'कुटुंबाच्या जमिनीची नोंद'],
+  ['kn', 'ಕನ್ನಡ', 'ಕುಟುಂಬದ ಜಮೀನಿನ ದಾಖಲೆ'],
 ]
 
 const popup =
@@ -73,6 +73,7 @@ export function DesignSystemPage() {
         </Button>
       </header>
 
+      <CoreComponents />
       <ValueStates />
 
       <Section title="Colour tokens">

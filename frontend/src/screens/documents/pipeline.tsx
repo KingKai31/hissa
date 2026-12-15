@@ -24,12 +24,12 @@ export function steps(doc: CaseDocument, running: Running | null): Step[] {
   return [
     { key: 'upload', title: 'Upload', state: tampered ? 'held' : 'done',
       note: tampered ? 'File no longer matches' : `Stored · ${doc.content_sha256.slice(0, 8)}` },
-    { key: 'verify', title: 'Verify signature', state: verify,
+    { key: 'verify', title: 'Check signature', state: verify,
       note: { waiting: '', ready: 'Not checked yet', running: 'Checking…', held: 'Held',
         done: 'Signature valid', attention: signature ? SIGNATURE_STYLE[signature].means : '' }[verify] },
     { key: 'read', title: 'Read values', state: values,
       note: { waiting: signature === null ? 'After the signature check' : 'Blocked: the signature is invalid', ready: 'Not read yet', running: 'Reading the document…', held: 'Held',
-        done: `${count} proposed, none confirmed`, attention: 'Nothing was read. Enter by hand.' }[values] },
+        done: `${count} proposed, none accepted`, attention: 'Nothing was read. Enter by hand.' }[values] },
   ]
 }
 

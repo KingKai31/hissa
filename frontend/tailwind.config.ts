@@ -67,37 +67,44 @@ export default {
       16: '64px',
     },
     // Semantic only.
-    borderRadius: { none: '0px', badge: '12px', field: '14px', card: '18px', control: '9999px', pill: '9999px' },
+    borderRadius: { none: '0px', badge: '3px', field: '4px', card: '6px', control: '4px', pill: '9999px' },
     fontSize: {
-      xs: ['12px', { lineHeight: '1.5' }],
-      sm: ['14px', { lineHeight: '1.5' }],
-      base: ['16px', { lineHeight: '1.7' }],
-      lg: ['19px', { lineHeight: '1.5' }],
-      xl: ['23px', { lineHeight: '1.4' }],
-      '2xl': ['28px', { lineHeight: '1.35' }],
-      '3xl': ['33px', { lineHeight: '1.3' }],
+      xs: ['12px', { lineHeight: 'var(--lh-xs, 1.5)' }],
+      sm: ['14px', { lineHeight: 'var(--lh-sm, 1.55)' }],
+      base: ['16px', { lineHeight: 'var(--lh-base, 1.6)' }],
+      lg: ['18px', { lineHeight: 'var(--lh-lg, 1.5)' }],
+      xl: ['22px', { lineHeight: 'var(--lh-xl, 1.4)' }],
+      '2xl': ['28px', { lineHeight: 'var(--lh-2xl, 1.3)' }],
     },
     fontWeight: { normal: '400', medium: '500', semibold: '600', bold: '700' },
     extend: {
-      fontFamily: { sans: ['var(--font-sans)'] },
+      fontFamily: {
+        sans: ['var(--font-sans)'],
+        // Quoted statutory text only.
+        statute: ['"Iowan Old Style"', '"Palatino Linotype"', '"Book Antiqua"', '"Noto Serif"', 'Georgia', 'serif'],
+      },
       // 44px touch target; not part of the spacing scale.
       minHeight: { touch: '44px' },
       boxShadow: {
-        button: '0 1px 2px rgba(0,0,0,0.05)',
-        card: '0 8px 24px rgba(0,0,0,0.06)',
+        button: '0 1px 1px rgb(0 0 0 / 0.05)',
+        card: '0 1px 3px rgb(0 0 0 / 0.07)',
+        raised: '0 4px 12px rgb(0 0 0 / 0.10)',
       },
-      // Movement only; every use carries motion-reduce:animate-none.
+      transitionTimingFunction: { DEFAULT: 'cubic-bezier(0, 0, 0.2, 1)' },
+      // One-shot only, never looped. Opacity and transform.
       keyframes: {
-        rippling: { '0%': { opacity: '0.3', transform: 'scale(0)' }, '100%': { opacity: '0', transform: 'scale(2)' } },
-        ring: { '0%': { transform: 'scale(1)', opacity: '0.7' }, '100%': { transform: 'scale(1.7)', opacity: '0' } },
-        transmit: { '0%': { backgroundPosition: '0 0' }, '100%': { backgroundPosition: '24px 24px' } },
+        fade: { from: { opacity: '0' }, to: { opacity: '1' } },
+        travel: { '0%': { transform: 'translateX(-100%)', opacity: '0' }, '50%': { opacity: '1' }, '100%': { transform: 'translateX(400%)', opacity: '0' } },
         scan: { '0%': { top: '0%' }, '100%': { top: '100%' } },
+        transmit: { '0%': { backgroundPosition: '0 0' }, '100%': { backgroundPosition: '24px 24px' } },
+        ring: { '0%': { transform: 'scale(1)', opacity: '0.7' }, '100%': { transform: 'scale(1.7)', opacity: '0' } },
       },
       animation: {
-        rippling: 'rippling 600ms ease-out forwards',
-        ring: 'ring 1.2s ease-out infinite',
-        transmit: 'transmit 0.6s linear infinite',
+        fade: 'fade 200ms ease-out',
+        travel: 'travel 400ms ease-out both',
         scan: 'scan 0.9s ease-in-out infinite alternate',
+        transmit: 'transmit 0.6s linear infinite',
+        ring: 'ring 1.2s ease-out infinite',
       },
     },
   },

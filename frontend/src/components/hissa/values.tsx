@@ -14,7 +14,7 @@ export function ProposedValue({ label, value, source }: { label: string; value: 
     <div role="group" aria-labelledby={id} data-value-state="proposed" className="rounded-card border-2 border-dashed border-proposed-border bg-proposed-bg p-5 shadow-card">
       <p className="flex items-center gap-2 text-sm font-semibold text-text-primary">
         <IconBadge name="proposed" tone="warning" />
-        {t('unconfirmed')}
+        {t('proposed')}
       </p>
       <p id={id} className="mt-3 text-sm text-text-secondary">{label}</p>
       <p className="text-xl font-normal text-text-primary">{value}</p>
@@ -43,7 +43,7 @@ export function ConfirmedValue({ label, value, operator, confirmedAt }: {
     <div role="group" aria-labelledby={id} data-value-state="confirmed" className="overflow-hidden rounded-card border-2 border-solid border-accent bg-surface shadow-card">
       <p className="flex items-center gap-2 bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast">
         <IconBadge name="check" tone="accent" />
-        {t('confirmed')}
+        {t('accepted')}
       </p>
       <div className="bg-accent-subtle px-4 py-3">
         <p id={id} className="text-sm text-text-secondary">{label}</p>

@@ -1,6 +1,4 @@
 import { IconBadge } from '@/components/hissa/icon-badge'
-import { Spotlight } from '@/components/ui/spotlight'
-import { motion, useReducedMotion } from 'motion/react'
 import { StatusBadge } from '@/components/hissa/status-badge'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
@@ -10,17 +8,9 @@ import { isStop, WORKFLOW, type CaseState } from './model'
 type Position = 'done' | 'current' | 'pending'
 
 function Tile({ value, position, note, tone, step }: { value: string; position: Position; note: string; tone?: 'warning'; step?: number }) {
-  const still = useReducedMotion()
   const current = position === 'current'
   return (
-    <motion.li
-      data-position={position}
-      aria-current={current ? 'step' : undefined}
-      // The current tile drops into its slot on the board.
-      initial={current && !still ? { scale: 1.08, y: -8 } : false}
-      animate={{ scale: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 500, damping: 24 }}
-    >
+    <li data-position={position} aria-current={current ? 'step' : undefined}>
       <StatusBadge
         value={value}
         tone={current ? (tone ?? 'accent') : position}
@@ -35,7 +25,7 @@ function Tile({ value, position, note, tone, step }: { value: string; position: 
         {position === 'done' && <IconBadge name="check" tone="success" />}
         {note}
       </span>
-    </motion.li>
+    </li>
   )
 }
 
@@ -51,7 +41,7 @@ export function WorkflowStepper({ state, onMove }: { state: CaseState; onMove: (
   const moves = state.transitions.filter((x) => !isStop(x.to_state))
 
   return (
-    <section aria-labelledby="stages" className="card"><Spotlight />
+    <section aria-labelledby="stages" className="card">
       <h2 id="stages" className="card-title">Stages</h2>
       {stopped && <p className="mt-1 text-sm text-text-secondary">The case has ended or stopped. The stage it had reached is not reported.</p>}
       <ol className="mt-4 grid gap-3 sm:grid-cols-3">
