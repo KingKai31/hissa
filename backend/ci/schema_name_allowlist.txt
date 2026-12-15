@@ -2,3 +2,5 @@
 # Renaming a serialised name needs owner confirmation (compatibility rule), so Stream A does not touch these.
 app/casework.py :: share :: key in the /metrics/women-retention response: share of women retained, a ratio, not a land share. Owner to decide rename or removal.
 app/protections.py :: keep_share :: value (not a field name) of the consent `choice` field; renaming changes stored and serialised data. Owner to decide.
+app/output.py :: share :: attribute read from the rules-engine result; serialised under the key 'fraction' and never stored
+app/output.py :: shares :: attribute of the rules-engine result, read to compute the gated figure; serialised as 'figures', never stored

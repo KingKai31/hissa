@@ -11,7 +11,7 @@ from sqlalchemy import select
 import os
 from contextlib import asynccontextmanager
 
-from . import casework, integration, voice_wiring
+from . import casework, integration, output, voice_wiring
 from .casework import Refusal
 from .models import (
     Case, Channel, ConsentStatus, Event, Person, PersonRole, RelationKind,
@@ -276,6 +276,7 @@ app = FastAPI(title="Hissa", lifespan=_lifespan, debug=False)
 app.add_middleware(CorrelationIdMiddleware)
 app.add_exception_handler(Exception, internal_error_response)
 app.include_router(integration.router)  # analysis, packet, GET lendability
+app.include_router(output.router)  # default pack, gated figure
 app.include_router(voice_wiring.voice_router())  # /voice/whatsapp/webhook
 
 

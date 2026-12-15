@@ -1,0 +1,4 @@
+# Justified exceptions to the banned-word gate. One per line: file :: exact string :: reason
+# The file is relative to backend/; the string must match exactly; each line allows one occurrence.
+# A reason is mandatory. An entry whose string no longer occurs fails the build. An entry never
+# widens to a different string. Prefer changing the string: an exception needs a reviewer's approval.
