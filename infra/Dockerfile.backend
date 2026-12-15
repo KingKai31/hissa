@@ -6,6 +6,7 @@ WORKDIR /srv
 COPY backend/pyproject.toml backend/uv.lock backend/
 RUN cd backend && uv sync --frozen --no-dev
 COPY backend backend
+COPY data/legal data/legal
 COPY rules rules
 COPY casework casework
 COPY packets packets
