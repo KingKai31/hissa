@@ -4,8 +4,14 @@ import logging
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app.domain.propagation import CycleError
 from app.interface.correlation import CORRELATION_HEADER, CorrelationIdMiddleware
-from app.interface.errors import INTERNAL_ERROR_CODE, internal_error_response
+from app.interface.errors import (
+    CAUSAL_CYCLE_ERROR_CODE,
+    INTERNAL_ERROR_CODE,
+    causal_cycle_response,
+    internal_error_response,
+)
 
 
 def _app() -> FastAPI:
@@ -21,7 +27,21 @@ def _app() -> FastAPI:
     def boom() -> None:
         raise RuntimeError("SELECT * FROM persons /srv/backend/app/secret.py")
 
+    app.add_exception_handler(CycleError, causal_cycle_response)
+
+    @app.get("/cycle")
+    def cycle() -> None:
+        raise CycleError("dependency n1 -> n2 /srv/secret would create a cycle")
+
     return app
+
+
+def test_cycle_error_returns_stable_code_and_id_only() -> None:
+    r = TestClient(_app(), raise_server_exceptions=False).get("/cycle")
+    body = r.json()
+    assert r.status_code == 500
+    assert body == {"error": {"code": CAUSAL_CYCLE_ERROR_CODE, "correlation_id": r.headers[CORRELATION_HEADER]}}
+    assert "secret" not in r.text and "Traceback" not in r.text
 
 
 def test_response_carries_generated_correlation_id() -> None:
