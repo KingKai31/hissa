@@ -8,7 +8,8 @@ DB_URL = "postgresql+psycopg://user:pw@localhost:5433/db"  # pragma: allowlist s
 
 
 def _env(**over: str) -> dict[str, str]:
-    base = {"HISSA_ENV": "production", "HISSA_DEBUG": "false", "DATABASE_URL": DB_URL,
+    base = {"HISSA_ENV": "production", "HISSA_DEBUG": "false",
+            "HISSA_CORS_ORIGIN": "https://app.example.test", "DATABASE_URL": DB_URL,
             "FIELD_KEY": Fernet.generate_key().decode()}
     base.update(over)
     return {k: v for k, v in base.items() if v is not None}
@@ -68,3 +69,12 @@ def test_secrets_are_masked_in_repr() -> None:
     env = _env()
     text = repr(load_settings(env))
     assert env["FIELD_KEY"] not in text and "pw@" not in text
+
+
+def test_supabase_session_pooler_url_is_rewritten_for_psycopg3(monkeypatch) -> None:
+    from app.config import database_url
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://postgres.abc@aws-0-x.pooler.supabase.com:5432/postgres")
+    assert database_url() == "postgresql+psycopg://postgres.abc@aws-0-x.pooler.supabase.com:5432/postgres"
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@h/db")
+    assert database_url() == "postgresql+psycopg://u:p@h/db"
