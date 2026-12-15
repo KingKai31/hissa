@@ -1,12 +1,13 @@
-# Deploy: Render free tier (Docker web service + free Postgres)
+# Deploy: Render free web service + Supabase Postgres
 
-Host: Render. Free web service runs a Dockerfile as-is, free Postgres is bundled in the same Blueprint (`render.yaml`), TLS and a public URL come free, no card needed (unconfirmed for your account). Fly.io and Railway need a card or give only trial credit.
+Host: Render. Free web service runs a Dockerfile as-is, the database is Supabase (Render's free Postgres expires in ~30 days, no backups), TLS and a public URL come free, no card needed (unconfirmed for your account). Fly.io and Railway need a card or give only trial credit.
 
 ## Env vars (set in the Render dashboard, none committed)
 
-Set by render.yaml (non-secret, nothing to do): HISSA_ENV, HISSA_DEBUG, HISSA_LOG_LEVEL, DATABASE_URL (linked to the DB).
+Set by render.yaml (non-secret, nothing to do): HISSA_ENV, HISSA_DEBUG, HISSA_LOG_LEVEL.
 
 You must set, when Render prompts at Blueprint creation:
+- [ ] DATABASE_URL: Supabase > Connect > Session pooler string (port 5432, host *.pooler.supabase.com). Paste as given (`postgresql://...`); the app rewrites it to `postgresql+psycopg://`. URL-encode special characters in the password. Do not use the transaction pooler (port 6543): psycopg 3 prepared statements break on it.
 - [ ] FIELD_KEY (Fernet key, see step 1)
 - [ ] HISSA_CORS_ORIGIN (front-end origin, scheme+host only, no path, no wildcard; required when HISSA_ENV is staging/production, startup fails otherwise)
 
@@ -22,7 +23,7 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 ```
 2. Push the branch to GitHub: `git push -u origin deploy-pack`, merge via PR.
 3. Render dashboard > New > Blueprint > pick the repo > branch containing `render.yaml`.
-4. Paste FIELD_KEY and HISSA_CORS_ORIGIN when prompted > Apply. Build takes several minutes (opencv, ffmpeg).
+4. Paste DATABASE_URL, FIELD_KEY and HISSA_CORS_ORIGIN when prompted > Apply. Build takes several minutes (opencv, ffmpeg).
 5. Migration runs automatically on every start (`alembic upgrade head` in the image CMD). Failure to migrate stops the deploy.
 6. Verify (replace host):
 ```powershell
@@ -38,11 +39,15 @@ docker compose -f infra/docker-compose.yml --env-file .env up -d --build db back
 ```
 Use HISSA_ENV=local locally. Backend: http://127.0.0.1:8001/health (BACKEND_PORT). Postgres is bound to 127.0.0.1 only.
 
+## Before any demo or judging session
+
+Hit `/health` a minute beforehand to wake the service (cold start 30-60 s), and confirm the Supabase project is not paused.
+
 ## Free-tier failures
 
 - Cold start: web service sleeps after ~15 min idle; first request takes ~30-60 s (plus migration check). Health probes from outside will not keep it awake.
-- Free Postgres expires after 30 days (then deleted after a grace period), single small instance, low connection limit, no point-in-time backups (limits unconfirmed, check Render's current free-plan page). Export with pg_dump before expiry or upgrade.
+- Supabase free projects pause after about a week of inactivity (unconfirmed, check current terms); resume from its dashboard before a demo. Pooler connection limits are small; SQLAlchemy's default pool (5 + 10 overflow) is per instance. Free plan has no point-in-time backups: pg_dump yourself.
 - Ephemeral disk: the container filesystem resets on each deploy and spin-down. Anything written to local disk (uploads, data/raw, generated packs) is lost. Only Postgres persists.
 - 512 MB RAM: opencv/numpy/pandas/pdf stack may OOM under load. Only the backend service is deployed; outbox worker and MCP server are not (background workers have no free tier).
 - Free instance has no autoscale; rate limiting is in-process, per instance.
-- /openapi.json and /docs are still served (existing tests read the schema); they list routes only, but gate them before real users if routes are sensitive.
+- /docs and /openapi.json are deliberately served so reviewers can read the API.

@@ -1,9 +1,4 @@
-# Render Blueprint: one free web service (Docker) + one free Postgres. No secrets here; sync:false keys are set in the dashboard.
-databases:
-  - name: hissa-db
-    plan: free
-    databaseName: hissa
-    user: hissa
+# Render Blueprint: one free web service (Docker). Database is external (Supabase). No secrets here; sync:false keys are set in the dashboard.
 services:
   - type: web
     name: hissa-backend
@@ -15,9 +10,7 @@ services:
     autoDeploy: false
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: hissa-db
-          property: connectionString
+        sync: false
       - key: HISSA_ENV
         value: production
       - key: HISSA_DEBUG

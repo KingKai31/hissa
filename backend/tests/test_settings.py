@@ -68,3 +68,12 @@ def test_secrets_are_masked_in_repr() -> None:
     env = _env()
     text = repr(load_settings(env))
     assert env["FIELD_KEY"] not in text and "pw@" not in text
+
+
+def test_supabase_session_pooler_url_is_rewritten_for_psycopg3(monkeypatch) -> None:
+    from app.config import database_url
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://postgres.abc:pw@aws-0-x.pooler.supabase.com:5432/postgres")
+    assert database_url() == "postgresql+psycopg://postgres.abc:pw@aws-0-x.pooler.supabase.com:5432/postgres"
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@h/db")
+    assert database_url() == "postgresql+psycopg://u:p@h/db"
