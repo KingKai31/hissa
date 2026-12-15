@@ -1,4 +1,5 @@
 import { Load, type LoadQuery } from '@/components/hissa/load'
+import { Suspended } from '@/components/hissa/refusal'
 import { useI18n } from '@/i18n'
 import { BlockedNotice } from './blocked-notice'
 import { ChecksPanel } from './checks-panel'
@@ -52,6 +53,7 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
                       </p>
                     </section>
                   )}
+                  {data.suspends && data.suspends.length > 0 && <Suspended suspends={data.suspends} />}
                   {data.block && <BlockedNotice code={data.block} />}
                   <WorkflowStepper state={state} onMove={actions.onMove} />
                   {(data.parcel || !final) && <ParcelPanel parcel={data.parcel} onDeclare={actions.onDeclareParcel} />}

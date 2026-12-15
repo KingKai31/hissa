@@ -4,13 +4,15 @@ import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { DEMO } from './seed'
 
-export function SignIn({ onSignedIn }: { onSignedIn: (username: string) => void }) {
+
+export function SignIn({ onSignedIn }: { onSignedIn: (username: string, secret: string) => void }) {
   const { t } = useI18n()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [refused, setRefused] = useState(false)
   const attempt = (name: string, secret: string) => {
-    if (name === DEMO.username && secret === DEMO.password) onSignedIn(name)
+    // No login endpoint yet: the secret is the operator key. The server accepts or refuses it on the first read.
+    if (name.trim() && secret) onSignedIn(name.trim(), secret)
     else setRefused(true)
   }
   // Spec: no autofill, suggestions or spellcheck.

@@ -1,4 +1,4 @@
-/* Shapes mirror hissa-prod's API (Case, CaseState, checks run, parcel). No client is wired here. */
+/* Shapes mirror hissa-prod's API (Case, CaseState, checks run, parcel). Read through src/api/adapter.ts. */
 
 export const WORKFLOW = [
   'DRAFT', 'INTAKE_IN_PROGRESS', 'RECORDS_PARSED', 'HEIR_GRAPH_DRAFTED', 'DEFECTS_IDENTIFIED',
@@ -36,6 +36,9 @@ export type BlockCode =
   | 'BLOCKED_UNVERIFIED' | 'BLOCKED_NO_SIGNATURE' | 'BLOCKED_NO_PRIMARY'
   | 'BLOCKED_NO_RESULT' | 'BLOCKED_DISPOSITION_PENDING'
 
+/** An open suspend: a named pause that blocks some actions until its condition is met. */
+export type Suspend = { kind: string; reason: string; rests_on: string | null; blocks: string[] }
+
 export type Overview = {
   deceasedName: string | null
   dateOfDeath: string
@@ -43,4 +46,5 @@ export type Overview = {
   checks: ChecksRun
   parcel: Parcel | null
   block: BlockCode | null
+  suspends?: Suspend[]
 }

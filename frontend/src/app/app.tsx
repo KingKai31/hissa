@@ -10,6 +10,9 @@ import type { CaseDocument, Running } from '@/screens/documents/model'
 import { CaseOverview } from '@/screens/overview/case-overview'
 import { CaseList } from './case-list'
 import { match, usePath } from './router'
+import { getOverview } from '@/api/adapter'
+import { credential } from '@/api/client'
+import { useLoad } from '@/api/use-load'
 import { CASE, DEFECTS, DOCUMENTS, OVERVIEW, PROPOSALS } from './seed'
 import { SignIn } from './sign-in'
 
@@ -19,11 +22,19 @@ const Landing = lazy(() => import('@/landing/landing'))
 const SESSION = 'hissa-demo-session'
 const WAIT = 1500 // stands in for the server
 
+/** The overview reads the live case. Its write actions have no endpoint behind them yet, so they do nothing. */
+function LiveOverview({ id }: { id: string }) {
+  const query = useLoad((signal) => getOverview(id, signal), [id])
+  return (
+    <CaseOverview caseId={id} query={query} onMove={() => {}} onStop={() => {}} onRunChecks={() => {}} onDeclareParcel={() => {}} />
+  )
+}
+
 function Screens() {
   const route = match(usePath())
   const { t } = useI18n()
   const [user, setUser] = useState(() => sessionStorage.getItem(SESSION))
-  const [overview, setOverview] = useState(OVERVIEW)
+  const [overview] = useState(OVERVIEW)
   const [documents, setDocuments] = useState(DOCUMENTS)
   const [defects, setDefects] = useState(DEFECTS)
   const [busy, setBusy] = useState<Record<string, Running | undefined>>({})
@@ -39,7 +50,8 @@ function Screens() {
   if (!user)
     return (
       <SignIn
-        onSignedIn={(name) => {
+        onSignedIn={(name, secret) => {
+          credential.set(secret)
           sessionStorage.setItem(SESSION, name)
           setUser(name)
         }}
@@ -53,7 +65,7 @@ function Screens() {
       setBusy((b) => ({ ...b, [id]: undefined }))
     }, WAIT)
   }
-  const known = 'id' in route && route.id === CASE.id
+  const known = 'id' in route && (route.id === CASE.id || route.page === 'overview')
 
   return (
     <>
@@ -63,7 +75,7 @@ function Screens() {
           <nav aria-label="Breadcrumb" className="flex flex-wrap gap-x-5">
             <a href="/" className="nav-link" aria-current={route.page === 'list' ? 'page' : undefined}>{t('cases')}</a>
             {known && 'id' in route && (
-              <a href={`/cases/${CASE.id}`} className="nav-link" aria-current={route.page === 'overview' ? 'page' : 'true'}>{CASE.name}</a>
+              <a href={`/cases/${route.id}`} className="nav-link" aria-current={route.page === 'overview' ? 'page' : 'true'}>{route.id === CASE.id ? CASE.name : route.id}</a>
             )}
           </nav>
           <span className="ml-auto text-sm text-text-secondary">{user}</span>
@@ -71,6 +83,7 @@ function Screens() {
             variant="primary"
             onClick={() => {
               sessionStorage.removeItem(SESSION)
+              credential.clear()
               setUser(null)
             }}
           >
@@ -92,16 +105,7 @@ function Screens() {
           <p data-state="empty">{known ? 'This screen is not built yet.' : t('notFoundPage')}</p>
         </main>
       ) : route.page === 'overview' ? (
-        <CaseOverview
-          caseId={CASE.id}
-          query={loaded(overview)}
-          onMove={(to) => setOverview((o) => ({ ...o, state: { ...o.state, state: to } }))}
-          onStop={(stop_state, reason) =>
-            setOverview((o) => ({ ...o, state: { state: stop_state, transitions: [], stop: { stop_state, reason, stopped_at: new Date().toISOString() } } }))
-          }
-          onRunChecks={() => {}}
-          onDeclareParcel={(parcel) => setOverview((o) => ({ ...o, parcel }))}
-        />
+        <LiveOverview key={route.id} id={route.id} />
       ) : route.page === 'documents' ? (
         <DocumentsScreen
           query={loaded(documents)}

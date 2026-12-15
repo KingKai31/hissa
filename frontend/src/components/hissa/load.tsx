@@ -2,6 +2,7 @@ import { useSyncExternalStore, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { useI18n, type Key } from '@/i18n'
 import { Icon } from './icons'
+import { RefusalNotice, type RefusalInfo } from './refusal'
 
 const subscribe = (notify: () => void) => {
   window.addEventListener('online', notify)
@@ -26,7 +27,9 @@ const box = 'rounded-card border p-5 shadow-card'
 
 function Problem({ error }: { error: unknown }) {
   const { t, code } = useI18n()
-  const { reason, field } = (error ?? {}) as { reason?: string; field?: string }
+  const { reason, field, refusal } = (error ?? {}) as { reason?: string; field?: string; refusal?: RefusalInfo | null }
+  // A refusal is an answer, not a fault: it shows its reason and the provision it rests on.
+  if (refusal) return <RefusalNotice refusal={refusal} />
   const key = `err.${reason}`
   return (
     <p role="alert" className="flex gap-2">
