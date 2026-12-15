@@ -314,6 +314,7 @@ app.add_exception_handler(ServiceError, service_error_response)
 app.add_exception_handler(RequestValidationError, validation_error_response)
 app.include_router(integration.router)  # analysis, packet, GET lendability
 app.include_router(output.router)  # default pack, gated figure
+app.include_router(lifecycle_routes.list_router)
 app.include_router(lifecycle_routes.router)  # new lifecycle core, alongside the legacy state machine
 app.include_router(voice_wiring.voice_router())  # /voice/whatsapp/webhook
 

@@ -6,8 +6,10 @@ the lifecycle owns. Time is injected.
 Must not: open a database session, hold a statutory number, choose a rule itself, or save anything when a
 step is refused (nothing is stored unless the whole step succeeds).
 """
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date, timedelta, timezone
+from functools import wraps
 from typing import Any, TypeVar
 from uuid import UUID
 
@@ -28,6 +30,7 @@ from app.domain.service_errors import (
     DATE_IN_FUTURE,
     PERSON_NOT_IN_CASE,
     UNKNOWN_OBJECTION,
+    ServiceError,
     invalid,
 )
 from app.domain.suspends import SPEC_BY_KIND, AliveClaim, CaseFacts, DeathFact, EvalContext, Recording
@@ -61,10 +64,26 @@ class FactsPatch:
     court_permission_on_file: bool | None = None
 
 
+def _enriched(fn: Callable[..., Any]) -> Callable[..., Any]:
+    """Re-raise any refusal with the ledger's settling documents, which a bare domain refusal cannot know."""
+    @wraps(fn)
+    def wrapper(self: "CaseLifecycleService", *a: Any, **k: Any) -> Any:
+        try:
+            return fn(self, *a, **k)
+        except RefusalError as e:
+            r = e.refusal
+            raise RefusalError(build_refusal(r.code, self._docs, r.detail)) from e
+    return wrapper
+
+
 class CaseLifecycleService:
     """One instance per request; all state lives behind the store port."""
 
-    def __init__(self, store: LifecycleStore, router: JurisdictionRouter, periods: PeriodSource, clock: Clock) -> None:
+    def __init__(
+        self, store: LifecycleStore, router: JurisdictionRouter, periods: PeriodSource, clock: Clock,
+        settling_documents: dict[str, str] | None = None,
+    ) -> None:
+        self._docs = settling_documents or {}
         self._store = store
         self._router = router
         self._periods = periods
@@ -121,9 +140,32 @@ class CaseLifecycleService:
         return self._view(case_id, new)
 
     # ---- reads ----
+    def list_cases(self, limit: int) -> list[dict[str, Any]]:
+        """One row per case: id, jurisdiction, lifecycle state, and whether anything is open."""
+        out: list[dict[str, Any]] = []
+        for case_id, raw in self._store.list_cases(limit):
+            row: dict[str, Any] = {"id": str(case_id), "jurisdiction": None, "lifecycle_state": None,
+                                   "started": raw is not None, "anything_open": False, "open_suspend_count": 0}
+            if raw is not None:
+                try:
+                    v = self._view(case_id, codec.decode(raw))
+                except ServiceError:
+                    row.update(anything_open=None, open_suspend_count=None, unreadable=True)
+                else:
+                    held = v["held"] is not None
+                    row.update(jurisdiction=(v["route"] or {}).get("state"), lifecycle_state=v["phase"],
+                               open_suspend_count=len(v["open_suspends"]),
+                               anything_open=held or bool(v["open_suspends"]))
+            out.append(row)
+        return out
+
+    @_enriched
     def state(self, case_id: UUID) -> dict[str, Any]:
         """Current lifecycle view; a missing period shows as a hold with its reason, never as an error."""
         return self._view(case_id, self._load(case_id, lock=False))
+
+    def _rj(self, r: Any) -> dict[str, Any]:
+        return refusal_json(build_refusal(r.code, self._docs, r.detail))
 
     def _view(self, case_id: UUID, st: Stored) -> dict[str, Any]:
         ctx = self._ctx(st)
@@ -134,7 +176,7 @@ class CaseLifecycleService:
         except RefusalError as e:
             if e.code not in PERIOD_CODES:
                 raise
-            held = refusal_json(e.refusal)
+            held = self._rj(e.refusal)
         next_step: dict[str, Any] | None = None
         target = FORWARD.get(live.phase)
         if target is not None and live.phase not in TERMINAL:
@@ -144,7 +186,7 @@ class CaseLifecycleService:
                     core.advance(live, st.facts, ctx)
                     next_step["permitted"] = True
                 except RefusalError as e:
-                    next_step["refusal"] = refusal_json(e.refusal)
+                    next_step["refusal"] = self._rj(e.refusal)
         return {
             "case_id": str(case_id),
             "phase": live.phase.value,
@@ -214,6 +256,7 @@ class CaseLifecycleService:
         return report.status is NoticeStatus.WINDOW_CLOSED
 
     # ---- writes ----
+    @_enriched
     def set_route_facts(self, case_id: UUID, route: CaseRouteFacts) -> dict[str, Any]:
         """Record the facts that do not depend on the death date, then re-select every rule."""
         def step(st: Stored) -> Stored:
@@ -222,6 +265,7 @@ class CaseLifecycleService:
             return self._settle(replace(moved, facts=self._select_all(moved)))
         return self._mutate(case_id, step)
 
+    @_enriched
     def add_death(self, case_id: UUID, person_id: str, alleged: DateRange | None) -> dict[str, Any]:
         """Record a death; its rule is selected at once, and a missing date or refusal leaves a suspend."""
         self._persons(case_id, (person_id,))
@@ -233,6 +277,7 @@ class CaseLifecycleService:
             return self._settle(replace(moved, facts=self._select_all(moved)))
         return self._mutate(case_id, step)
 
+    @_enriched
     def correct_death_date(self, case_id: UUID, person_id: str, alleged: DateRange | None) -> dict[str, Any]:
         """Replace a death's date; rule selection re-runs and the old rule is dropped."""
         self._not_future(None if alleged is None else alleged.latest)
@@ -244,6 +289,7 @@ class CaseLifecycleService:
             return replace(st, case=res.case, facts=res.facts)
         return self._mutate(case_id, step)
 
+    @_enriched
     def patch_facts(self, case_id: UUID, patch: FactsPatch) -> dict[str, Any]:
         """Replace plain facts. People named must be on the case; recordings must be for listed successors."""
         self._persons(case_id, patch.heir_ids or ())
@@ -279,6 +325,7 @@ class CaseLifecycleService:
             return self._settle(replace(st, facts=new))
         return self._mutate(case_id, step)
 
+    @_enriched
     def record_notice(self, case_id: UUID, heir_id: str, served_on: date, mode: str) -> dict[str, Any]:
         """Record service of notice on one listed successor."""
         self._not_future(served_on)
@@ -291,6 +338,7 @@ class CaseLifecycleService:
             return self._settle(replace(st, facts=replace(st.facts, notices=notices)))
         return self._mutate(case_id, step)
 
+    @_enriched
     def record_objection(self, case_id: UUID, heir_id: str, filed_on: date) -> dict[str, Any]:
         """Record an objection; it goes to the authority and never halts other records."""
         self._not_future(filed_on)
@@ -302,6 +350,7 @@ class CaseLifecycleService:
             return self._settle(replace(st, facts=replace(st.facts, objections=objections)))
         return self._mutate(case_id, step)
 
+    @_enriched
     def dispose_objection(self, case_id: UUID, heir_id: str, filed_on: date, disposed_on: date) -> dict[str, Any]:
         """Record the authority's decision on the earliest matching open objection."""
         self._not_future(disposed_on)
@@ -318,6 +367,7 @@ class CaseLifecycleService:
             raise invalid(UNKNOWN_OBJECTION, "No open objection matches that person and date.")
         return self._mutate(case_id, step)
 
+    @_enriched
     def record_order(self, case_id: UUID, on: date) -> dict[str, Any]:
         """Record the authority's order; the appeal clock runs from this date, not from the death."""
         self._not_future(on)
@@ -329,6 +379,7 @@ class CaseLifecycleService:
             return self._settle(replace(st, facts=replace(st.facts, order_recorded_on=on)))
         return self._mutate(case_id, step)
 
+    @_enriched
     def resolve_appeal(self, case_id: UUID) -> dict[str, Any]:
         """Mark any appeal as finally resolved."""
         def step(st: Stored) -> Stored:
@@ -338,16 +389,19 @@ class CaseLifecycleService:
             return self._settle(replace(st, facts=replace(st.facts, appeal_resolved=True)))
         return self._mutate(case_id, step)
 
+    @_enriched
     def advance(self, case_id: UUID) -> dict[str, Any]:
         """Move to the next phase, or refuse naming every blocking suspend or the missing period."""
         def step(st: Stored) -> Stored:
             return replace(st, case=core.advance(st.case, st.facts, self._ctx(st)))
         return self._mutate(case_id, step)
 
+    @_enriched
     def withdraw(self, case_id: UUID, reason: str) -> dict[str, Any]:
         """Claimant withdraws; terminal."""
         return self._mutate(case_id, lambda st: replace(st, case=core.withdraw(st.case, reason, self._today())))
 
+    @_enriched
     def refer(self, case_id: UUID, target: str) -> dict[str, Any]:
         """Hand to legal aid or a court; terminal."""
         return self._mutate(case_id, lambda st: replace(st, case=core.refer(st.case, target, self._today())))

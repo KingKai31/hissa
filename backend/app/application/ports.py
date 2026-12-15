@@ -37,6 +37,10 @@ class LifecycleStore(Protocol):
         """Replace the stored state."""
         ...
 
+    def list_cases(self, limit: int) -> list[tuple[UUID, dict[str, Any] | None]]:
+        """The caller's own cases, newest first, with their stored lifecycle state (None if never driven)."""
+        ...
+
     def person_ids(self, case_id: UUID) -> frozenset[str]:
         """Ids of the persons recorded on this case."""
         ...

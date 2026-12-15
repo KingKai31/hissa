@@ -58,6 +58,9 @@ class MemStore:
     def save(self, case_id: uuid.UUID, state: dict[str, Any]) -> None:
         self.state, self.saves = copy.deepcopy(state), self.saves + 1
 
+    def list_cases(self, limit: int) -> list[tuple[uuid.UUID, dict[str, Any] | None]]:
+        return [(CASE, copy.deepcopy(self.state))][:limit]
+
     def person_ids(self, case_id: uuid.UUID) -> frozenset[str]:
         return self.persons
 
@@ -69,7 +72,8 @@ TODAY = date(2026, 3, 1)
 
 def make(periods: Any = None, day: date = TODAY) -> tuple[CaseLifecycleService, MemStore, Clock]:
     store, clock = MemStore({DECEASED, H1, H2}), Clock(day)
-    return CaseLifecycleService(store, ROUTER, periods or StubPeriods(), clock), store, clock
+    docs = PACK.settling_documents()
+    return CaseLifecycleService(store, ROUTER, periods or StubPeriods(), clock, docs), store, clock
 
 
 def to_heir_graph(svc: CaseLifecycleService) -> dict[str, Any]:
@@ -264,3 +268,32 @@ def test_state_round_trips_through_json() -> None:
     first = svc.state(CASE)
     other = CaseLifecycleService(store, ROUTER, StubPeriods(), Clock(TODAY))
     assert other.state(CASE) == first
+
+
+# ---- refusals carry their basis and settling document ----
+def test_refusals_carry_rests_on_and_resolving_document_everywhere() -> None:
+    svc, _, _ = make(EMPTY_PERIODS)
+    svc.set_route_facts(CASE, KA)
+    svc.add_death(CASE, DECEASED, DEATH)
+    svc.patch_facts(CASE, FactsPatch(heir_ids=(H1,), in_heir_graph=(DECEASED,)))
+    svc.advance(CASE)
+    err = refusal_of(svc.advance, CASE)
+    assert err.refusal.rests_on and err.refusal.resolving_document
+    ns = svc.state(CASE)["next_step"]["refusal"]
+    assert ns["code"] == "PERIOD_NOT_CONFIGURED" and ns["rests_on"] and ns["resolving_document"]
+    svc.correct_death_date(CASE, DECEASED, PRE_2005)  # router refusal keeps its ledger document
+    r = svc.state(CASE)["deaths"][0]["refusals"][0]
+    assert r["code"] == "KARNATAKA_S6A_UNVERIFIED" and r["rests_on"] and r["resolving_document"]
+
+
+def test_case_list_rows() -> None:
+    svc, store, _ = make()
+    assert svc.list_cases(10)[0] == {"id": str(CASE), "jurisdiction": None, "lifecycle_state": None,
+                                     "started": False, "anything_open": False, "open_suspend_count": 0}
+    svc.set_route_facts(CASE, KA)
+    svc.add_death(CASE, DECEASED, None)
+    row = svc.list_cases(10)[0]
+    assert row["jurisdiction"] == "Karnataka" and row["lifecycle_state"] == "intake"
+    assert row["anything_open"] is True and row["open_suspend_count"] == 1
+    store.state = {"v": 9}
+    assert svc.list_cases(10)[0]["unreadable"] is True

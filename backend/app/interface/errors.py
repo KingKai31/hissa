@@ -39,7 +39,7 @@ _log = logging.getLogger("hissa.errors")
 def envelope(code: str, reason: str, status: int, **extra: Any) -> JSONResponse:
     """The one error body: code, reason, correlation id (plus basis and detail for refusals)."""
     cid = get_correlation_id()
-    body = {"code": code, "reason": reason, "correlation_id": cid, **{k: v for k, v in extra.items() if v is not None}}
+    body = {"code": code, "reason": reason, "correlation_id": cid, **extra}
     return JSONResponse({"error": body}, status_code=status, headers={"X-Correlation-ID": cid})
 
 
@@ -61,7 +61,8 @@ def refusal_response(_: Request, exc: Exception) -> JSONResponse:
         return internal_error_response(_, exc)
     r = exc.refusal
     status = CONFLICT_STATUS if r.code in CONFLICT_CODES else REFUSAL_STATUS
-    return envelope(r.code.value, r.reason, status, rests_on=r.rests_on, detail=r.detail)
+    return envelope(r.code.value, r.reason, status, rests_on=r.rests_on,
+                    resolving_document=r.resolving_document, detail=r.detail)
 
 
 def service_error_response(_: Request, exc: Exception) -> JSONResponse:

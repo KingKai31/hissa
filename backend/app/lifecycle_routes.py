@@ -7,7 +7,7 @@ handlers in interface/errors as code, reason and correlation id.
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from app.application.case_lifecycle import CaseLifecycleService
 from app.domain.clock import Clock
@@ -30,6 +30,9 @@ from app.output import build_pack, get_clock
 from app.security import operator_session
 
 router = APIRouter(prefix="/cases/{case_id}/lifecycle", tags=["lifecycle"])
+list_router = APIRouter(tags=["lifecycle"])
+DEFAULT_LIST_LIMIT = 100
+MAX_LIST_LIMIT = 200
 SUMMARY_KEYS = ("phase", "terminal", "held", "open_suspends", "blocked_actions")
 
 
@@ -133,3 +136,13 @@ def get_lifecycle_pack(case_id: UUID, s=Depends(operator_session), svc: CaseLife
     case = s.get(Case, case_id)
     return {"pack": pack_to_json(build_pack(s, case, clock.now())),
             "lifecycle": {k: view[k] for k in SUMMARY_KEYS}}
+
+
+@list_router.get("/cases")
+def list_cases(
+    limit: int = Query(DEFAULT_LIST_LIMIT, ge=1, le=MAX_LIST_LIMIT),
+    s=Depends(operator_session),  # noqa: B008
+    clock: Clock = Depends(get_clock),  # noqa: B008
+) -> list[dict[str, Any]]:
+    """The caller's cases: id, jurisdiction, lifecycle state, and whether anything is open."""
+    return lifecycle_service(s, clock).list_cases(limit)

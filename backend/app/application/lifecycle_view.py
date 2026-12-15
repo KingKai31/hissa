@@ -28,7 +28,8 @@ SUSPEND_REASONS: dict[SuspendKind, str] = {
 
 def refusal_json(r: Refusal) -> dict[str, Any]:
     """Stable code, readable reason, and the basis it rests on."""
-    return {"code": r.code.value, "reason": r.reason, "rests_on": r.rests_on, "detail": r.detail}
+    return {"code": r.code.value, "reason": r.reason, "rests_on": r.rests_on,
+            "resolving_document": r.resolving_document, "detail": r.detail}
 
 
 def suspends_json(case: Case) -> list[dict[str, Any]]:

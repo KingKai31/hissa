@@ -98,6 +98,8 @@ def test_empty_periods_suspend_cleanly_with_a_readable_reason(client) -> None:
     state = client.get(f"/cases/{cid}/lifecycle").json()
     assert state["phase"] == "heir_graph" and state["next_step"]["refusal"]["code"] == "PERIOD_NOT_CONFIGURED"
     e = _error(client.post(f"/cases/{cid}/lifecycle/advance"), 409, "PERIOD_NOT_CONFIGURED")
+    assert e["rests_on"] and e["resolving_document"]
+    assert state["next_step"]["refusal"]["resolving_document"] == e["resolving_document"]
     assert "notice_objection_window_days" in e["detail"] and "Karnataka" in e["detail"]
     assert client.get(f"/cases/{cid}/lifecycle").json()["phase"] == "heir_graph"
 
@@ -205,3 +207,25 @@ def test_legacy_endpoints_still_answer(client) -> None:
     assert client.get(f"/cases/{cid}").status_code == 200
     assert client.get(f"/cases/{cid}/pack").status_code == 200
     assert client.get(f"/cases/{cid}/events").status_code == 200
+
+
+def test_every_refusal_envelope_has_both_basis_keys_even_when_null(client) -> None:
+    cid, _ = _case(client)
+    client.post(f"/cases/{cid}/lifecycle/withdraw", json={"reason": "family chose to stop"})
+    e = _error(client.post(f"/cases/{cid}/lifecycle/advance"), 409, "CASE_TERMINAL")
+    assert "rests_on" in e and "resolving_document" in e
+
+
+def test_case_list_is_scoped_to_the_operator(client) -> None:
+    cid, ids = _case(client)
+    other = client_for(make_operator("B"))
+    other_cid = other.post("/cases", json={"parcel": PARCEL}).json()["id"]
+    rows = client.get("/cases").json()
+    assert [r["id"] for r in rows] == [cid]
+    assert rows[0]["started"] is False and rows[0]["lifecycle_state"] is None
+    client.put(f"/cases/{cid}/lifecycle/route-facts", json=ROUTE)
+    client.post(f"/cases/{cid}/lifecycle/deaths", json={"person_id": ids["dead"]})
+    row = client.get("/cases").json()[0]
+    assert row["jurisdiction"] == "Karnataka" and row["lifecycle_state"] == "intake" and row["anything_open"] is True
+    assert [r["id"] for r in other.get("/cases").json()] == [other_cid]
+    assert client.get("/cases?limit=0").status_code == 422

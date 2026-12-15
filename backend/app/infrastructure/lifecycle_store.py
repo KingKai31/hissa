@@ -39,6 +39,12 @@ class SqlLifecycleStore:
         self._case(case_id, for_update=False).lifecycle = state
         self._s.flush()
 
+    def list_cases(self, limit: int) -> list[tuple[UUID, dict[str, Any] | None]]:
+        """This operator's cases, newest first."""
+        q = select(Case.id, Case.lifecycle).where(Case.operator_id == self._operator)
+        rows = self._s.execute(q.order_by(Case.created_at.desc(), Case.id).limit(limit)).all()
+        return [(r[0], r[1]) for r in rows]
+
     def person_ids(self, case_id: UUID) -> frozenset[str]:
         """Ids of persons on this operator's case."""
         self._case(case_id, for_update=False)

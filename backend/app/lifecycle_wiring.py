@@ -26,17 +26,18 @@ class LegalContext:
 
     router: JurisdictionRouter
     periods: PeriodTable
+    settling_documents: dict[str, str]
 
 
 @lru_cache(maxsize=1)
 def legal_context() -> LegalContext:
     """Load and validate the pack once; raises PackError on anything malformed."""
     pack = load_pack(LEGAL_DIR)
-    return LegalContext(JurisdictionRouter(pack), load_periods(LEGAL_DIR, pack))
+    return LegalContext(JurisdictionRouter(pack), load_periods(LEGAL_DIR, pack), pack.settling_documents())
 
 
 def lifecycle_service(session: Session, clock: Clock) -> CaseLifecycleService:
     """Service bound to this request's operator-scoped transaction."""
     legal = legal_context()
     store = SqlLifecycleStore(session, session.info["operator_id"])
-    return CaseLifecycleService(store, legal.router, legal.periods, clock)
+    return CaseLifecycleService(store, legal.router, legal.periods, clock, legal.settling_documents)
