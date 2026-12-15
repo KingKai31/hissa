@@ -1,0 +1,23 @@
+# Render Blueprint: one free web service (Docker). Database is external (Supabase). No secrets here; sync:false keys are set in the dashboard.
+services:
+  - type: web
+    name: hissa-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./infra/Dockerfile.backend
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: HISSA_ENV
+        value: production
+      - key: HISSA_DEBUG
+        value: "false"
+      - key: HISSA_LOG_LEVEL
+        value: INFO
+      - key: FIELD_KEY
+        sync: false
+      - key: HISSA_CORS_ORIGIN
+        sync: false

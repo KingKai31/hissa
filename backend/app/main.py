@@ -4,6 +4,7 @@ from typing import Any, Literal, Optional
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
@@ -277,10 +278,34 @@ async def _lifespan(_: FastAPI):
     settings = load_settings(os.environ)
     configure_logging(settings.log_level)
     lifecycle_wiring.legal_context()  # a malformed rule pack stops the process here
+    _.state.cors_origin = settings.cors_origin
     yield
 
 
+class _SingleOriginCORS:
+    """CORS for exactly one origin, taken from settings at startup; no origin configured = no CORS headers."""
+
+    def __init__(self, app):
+        self._app = app
+        self._inner = None
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            origin = scope["app"].state.cors_origin
+            if origin and self._inner is None:
+                self._inner = CORSMiddleware(
+                    self._app, allow_origins=[origin], allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+                    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Correlation-Id"],
+                    allow_credentials=True, max_age=600,
+                )
+            if self._inner is not None:
+                return await self._inner(scope, receive, send)
+        return await self._app(scope, receive, send)
+
+
 app = FastAPI(title="Hissa", lifespan=_lifespan, debug=False)
+app.state.cors_origin = None
+app.add_middleware(_SingleOriginCORS)
 app.add_middleware(CorrelationIdMiddleware)
 app.add_exception_handler(Exception, internal_error_response)
 app.add_exception_handler(CycleError, causal_cycle_response)

@@ -6,6 +6,7 @@ Must not: supply defaults for anything security-relevant, or be read ad hoc
 """
 from collections.abc import Mapping
 from enum import StrEnum
+from urllib.parse import urlsplit
 
 from cryptography.fernet import Fernet
 from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError, field_validator, model_validator
@@ -38,6 +39,7 @@ class Settings(BaseModel):
     database_url: SecretStr
     field_key: SecretStr
     log_level: str = DEFAULT_LOG_LEVEL
+    cors_origin: str | None = None
 
     @field_validator("database_url")
     @classmethod
@@ -62,10 +64,26 @@ class Settings(BaseModel):
             raise ValueError("must be a standard log level")
         return v
 
+    @field_validator("cors_origin")
+    @classmethod
+    def _cors_origin(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        u = urlsplit(v)
+        if u.scheme not in ("http", "https") or not u.hostname or u.path or u.query or u.fragment or "*" in v:
+            raise ValueError("must be one exact origin, no wildcard, no path")
+        return v
+
     @model_validator(mode="after")
     def _debug_only_local(self) -> "Settings":
         if self.debug and self.environment is not Environment.LOCAL:
             raise ValueError("debug may be enabled only when environment is local")
+        return self
+
+    @model_validator(mode="after")
+    def _cors_required_when_deployed(self) -> "Settings":
+        if self.environment in (Environment.STAGING, Environment.PRODUCTION) and not self.cors_origin:
+            raise ValueError("cors_origin is required in staging and production")
         return self
 
 
@@ -74,6 +92,7 @@ VAR_DEBUG = "HISSA_DEBUG"
 VAR_DATABASE_URL = "DATABASE_URL"
 VAR_FIELD_KEY = "FIELD_KEY"
 VAR_LOG_LEVEL = "HISSA_LOG_LEVEL"
+VAR_CORS_ORIGIN = "HISSA_CORS_ORIGIN"
 _REQUIRED = (VAR_ENV, VAR_DEBUG, VAR_DATABASE_URL, VAR_FIELD_KEY)
 
 
@@ -101,6 +120,7 @@ def load_settings(environ: Mapping[str, str]) -> Settings:
             database_url=SecretStr(environ[VAR_DATABASE_URL]),
             field_key=SecretStr(environ[VAR_FIELD_KEY]),
             log_level=environ.get(VAR_LOG_LEVEL, DEFAULT_LOG_LEVEL).strip().upper(),
+            cors_origin=environ.get(VAR_CORS_ORIGIN, "").strip().rstrip("/") or None,
         )
     except ValidationError as exc:
         fields = sorted({str(e["loc"][0]) if e["loc"] else str(e["msg"]) for e in exc.errors()})
