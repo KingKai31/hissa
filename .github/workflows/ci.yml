@@ -97,3 +97,15 @@ jobs:
         run: uv run pytest tests/test_migrations.py -q
       - name: Test suite
         run: uv run pytest tests -q
+
+  image-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the backend image (digest-pinned base)
+        run: docker build -f infra/Dockerfile.backend -t hissa-backend:ci .
+      - name: Image runs as non-root and the application imports
+        run: docker run --rm hissa-backend:ci python -c "import os, app.main; assert os.getuid() != 0, 'running as root'; print('uid', os.getuid())"

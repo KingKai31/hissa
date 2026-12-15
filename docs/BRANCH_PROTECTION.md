@@ -4,7 +4,7 @@ Required on `main` (GitHub: Settings, Branches, Branch protection rule):
 
 - Require a pull request before merging; at least one approving review; dismiss stale approvals on new commits.
 - Require status checks to pass, branch up to date: `secret-scan`, `dependency-audit`, `lint`,
-  `schema-name-gates`, `banned-words`, `tests` (workflow `.github/workflows/ci.yml`).
+  `schema-name-gates`, `banned-words`, `tests`, `image-build` (workflow `.github/workflows/ci.yml`).
 - Require linear history; block force pushes; block deletion of the branch.
 - Include administrators.
 
