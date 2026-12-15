@@ -8,7 +8,7 @@ DB_URL = "postgresql+psycopg://user:pw@localhost:5433/db"  # pragma: allowlist s
 
 
 def _env(**over: str) -> dict[str, str]:
-    base = {"HISSA_ENV": "production", "HISSA_DEBUG": "false", "DATABASE_URL": DB_URL,
+    base = {"HISSA_ENV": "production", "HISSA_DEBUG": "false", "HISSA_CORS_ORIGIN": "https://app.example.test", "DATABASE_URL": DB_URL,
             "FIELD_KEY": Fernet.generate_key().decode()}
     base.update(over)
     return {k: v for k, v in base.items() if v is not None}

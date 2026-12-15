@@ -28,6 +28,7 @@ def test_startup_fails_loudly_when_environment_missing(monkeypatch: pytest.Monke
 
 def test_startup_refuses_debug_outside_local(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("HISSA_ENV", "production")
+    monkeypatch.setenv("HISSA_CORS_ORIGIN", "https://app.example.test")
     monkeypatch.setenv("HISSA_DEBUG", "true")
     monkeypatch.setenv("FIELD_KEY", Fernet.generate_key().decode())
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u@localhost/db")
@@ -44,3 +45,37 @@ def test_startup_succeeds_with_valid_settings_and_health_leaks_nothing(monkeypat
         r = client.get("/health")
     assert r.status_code == 200 and r.json() == {"ok": True} and "X-Correlation-ID" in r.headers
     assert app.debug is False
+
+
+def _env(monkeypatch: pytest.MonkeyPatch, env: str, origin: str | None) -> None:
+    monkeypatch.setenv("HISSA_ENV", env)
+    monkeypatch.setenv("HISSA_DEBUG", "false")
+    monkeypatch.setenv("FIELD_KEY", Fernet.generate_key().decode())
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u@localhost/db")
+    if origin is None:
+        monkeypatch.delenv("HISSA_CORS_ORIGIN", raising=False)
+    else:
+        monkeypatch.setenv("HISSA_CORS_ORIGIN", origin)
+
+
+def test_cors_allows_only_the_configured_origin(monkeypatch: pytest.MonkeyPatch) -> None:
+    _env(monkeypatch, "production", "https://app.example.test/")
+    with TestClient(app) as c:
+        ok = c.get("/health", headers={"Origin": "https://app.example.test"})
+        bad = c.get("/health", headers={"Origin": "https://evil.example.test"})
+    assert ok.headers["access-control-allow-origin"] == "https://app.example.test"
+    assert "access-control-allow-origin" not in bad.headers
+
+
+@pytest.mark.parametrize("origin", [None, "*", "https://*.example.test", "https://a.test/path", "ftp://a.test"])
+def test_deployed_env_refuses_missing_or_wildcard_origin(monkeypatch: pytest.MonkeyPatch, origin: str | None) -> None:
+    _env(monkeypatch, "production", origin)
+    with pytest.raises(SettingsError, match="cors_origin"), TestClient(app):
+        pass
+
+
+def test_no_origin_configured_means_no_cors_headers(monkeypatch: pytest.MonkeyPatch) -> None:
+    _env(monkeypatch, "test", None)
+    with TestClient(app) as c:
+        r = c.get("/health", headers={"Origin": "https://a.test"})
+    assert "access-control-allow-origin" not in r.headers
