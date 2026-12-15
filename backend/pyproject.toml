@@ -92,6 +92,8 @@ select = ["E", "F", "W", "I", "B", "S", "BLE", "T20", "ERA", "UP"]
 "tests/**" = ["S101", "S105", "S106", "S608", "ERA001"]
 "alembic/versions/**" = ["S608"]
 "ci/**" = ["T201"]
+"app/domain/refusals.py" = ["E501"]  # legal prose, one string per catalogue field
+"tests/test_router.py" = ["E501"]
 
 [tool.mypy]
 strict = true
