@@ -1,1 +1,1 @@
-# One repo-relative text path per line (relative to backend/). Stream F adds claimant-facing string files here.
+# One backend-relative text path per line. Every line is scanned for banned words and banned phrases.

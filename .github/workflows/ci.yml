@@ -82,7 +82,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
-      - name: Banned words in claimant-facing strings (stub; Stream F widens the set)
+      - name: Banned words and phrases in claimant-facing strings
         run: python ci/banned_words.py
 
   tests:

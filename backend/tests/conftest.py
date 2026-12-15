@@ -16,7 +16,8 @@ os.environ["FIELD_KEY"] = Fernet.generate_key().decode()  # throwaway test key
 from app.config import database_url  # noqa: E402  (loads root .env)
 
 _dev_url = make_url(database_url())
-TEST_URL = _dev_url.set(database="hissa_test")
+TEST_DB = os.environ.get("HISSA_TEST_DB", "hissa_test")  # a separate name lets concurrent sessions avoid each other
+TEST_URL = _dev_url.set(database=TEST_DB)
 os.environ["DATABASE_URL"] = TEST_URL.render_as_string(hide_password=False)
 
 from app.db import get_engine, get_sessionmaker  # noqa: E402
@@ -35,8 +36,8 @@ PARCEL = dict(state="MH", district="Pune", taluka="Haveli", village="Uruli", sur
 def _database():
     admin = _dev_url.set(drivername="postgresql").render_as_string(hide_password=False)
     with psycopg.connect(admin, autocommit=True) as c:
-        if not c.execute("select 1 from pg_database where datname='hissa_test'").fetchone():
-            c.execute("create database hissa_test")
+        if not c.execute("select 1 from pg_database where datname=%s", (TEST_DB,)).fetchone():
+            c.execute(f'create database "{TEST_DB}"')
     eng = get_engine()
     with eng.begin() as c:
         c.execute(text("drop schema public cascade; create schema public"))

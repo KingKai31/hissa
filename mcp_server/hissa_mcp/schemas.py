@@ -18,28 +18,25 @@ class ToolError(Strict):
 
 
 # ---- compute_shares -------------------------------------------------------------------------
-class ShareOut(Strict):
-    person_id: str
-    share: str  # exact fraction, e.g. "1/3"
-    is_minor: bool
-    rule_ids: list[str]
-    explanation: str
-
-
-class AssumptionOut(Strict):
+class GateUnmet(Strict):
     code: str
-    text: str
+    reason: str
+
+
+class FigureOut(Strict):
+    person_id: str
+    fraction: str  # exact fraction, e.g. "1/3"
+    rules: list[str]
 
 
 class SharesResult(Strict):
-    status: Literal["COMPUTED", "COMPUTED_WITH_ASSUMPTIONS", "UNDETERMINED"]
-    shares: list[ShareOut]
-    rule_ids: list[str]
-    citations: dict[str, str]
-    assumptions: list[AssumptionOut]
-    reason_codes: list[str]
-    route: Optional[str]
-    explanation: str
+    """The backend's gated figure. `figures` is empty unless every precondition holds (`available`)."""
+
+    case_id: str
+    available: bool
+    unmet: list[GateUnmet]
+    figures: list[FigureOut]
+    error: Optional[ToolError] = None
 
 
 # ---- state_rules ----------------------------------------------------------------------------
@@ -177,7 +174,7 @@ class PacketResult(Strict):
 # ---- check_proposal -------------------------------------------------------------------------
 class ProposedShares(Strict):
     kind: Literal["shares"] = "shares"
-    case: dict[str, Any]  # a FamilyCase (validated by the rules engine's own model)
+    case_id: str  # the backend case whose gated figure the proposal is checked against
     shares: dict[str, str]  # person_id -> exact fraction string, e.g. {"p1": "1/2"}
 
 

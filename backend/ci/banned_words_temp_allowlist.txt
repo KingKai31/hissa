@@ -1,6 +1,0 @@
-# TEMPORARY. file :: line :: exact string :: reason :: #issue
-# Pre-existing claimant-facing messages. Stream F owns refusal wording and deletes this file (issue #22).
-app/casework.py :: 74 :: heir must acknowledge notice before profile data :: pre-existing; Stream F owns refusal wording :: #22
-app/casework.py :: 120 :: notice to a woman heir must go via sakhi or in_person, never via the initiator :: pre-existing; Stream F owns refusal wording :: #22
-app/casework.py :: 134 :: a woman heir's acknowledgement cannot come via the initiator :: pre-existing; Stream F owns refusal wording :: #22
-app/casework.py :: 193 :: consent from a woman heir must be taken via sakhi or in_person, never via the initiator :: pre-existing; Stream F owns refusal wording :: #22

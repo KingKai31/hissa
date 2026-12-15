@@ -1,0 +1,6 @@
+# One backend-relative .py path per line. Every string literal in these modules (docstrings excepted)
+# is claimant-facing and is scanned for banned words.
+app/domain/wording.py
+app/domain/share_gate.py
+app/domain/pack.py
+app/interface/pack_json.py

@@ -78,10 +78,10 @@ def _tree(tmp_path: Path, body: str) -> tuple[Path, Path]:
     return tmp_path, manifest
 
 
-ENTRY = "app/c.py :: 1 :: the heir is told :: pre-existing :: #22\n"
+ENTRY = "app/c.py :: the heir is told :: reviewed wording needed in a quoted statute\n"
 
 
-def test_temp_allowlist_passes_only_the_exact_string(tmp_path: Path) -> None:
+def test_allowlist_passes_only_the_exact_string(tmp_path: Path) -> None:
     root, manifest = _tree(tmp_path, "raise Refusal('c', 'the heir is told')\n")
     allow = tmp_path / "allow.txt"
     allow.write_text(ENTRY, encoding="utf-8")
@@ -99,17 +99,63 @@ def test_new_occurrence_of_an_allowed_string_still_fails(tmp_path: Path) -> None
     assert len(banned_words.run(root, manifest, allow)) == 1
 
 
-def test_allowlist_entry_missing_issue_or_reason_is_rejected(tmp_path: Path) -> None:
+def test_allowlist_entry_without_a_reason_is_rejected(tmp_path: Path) -> None:
     allow = tmp_path / "allow.txt"
-    for bad in ("app/c.py :: 1 :: s :: reason :: 22\n", "app/c.py :: x :: s :: reason :: #22\n",
-                "app/c.py :: 1 :: s :: :: #22\n"):
+    for bad in ("app/c.py :: s ::\n", "app/c.py :: s :: \n", "app/c.py :: s\n"):
         allow.write_text(bad, encoding="utf-8")
         with pytest.raises(SystemExit):
-            banned_words.load_temp_allowlist(allow)
+            banned_words.load_allowlist(allow)
 
 
-def test_real_backend_passes_only_through_the_four_listed_messages() -> None:
-    allowed = banned_words.load_temp_allowlist(banned_words.TEMP_ALLOWLIST)
-    assert sum(allowed.values()) == 4
+def test_catalogue_module_strings_are_scanned_but_docstrings_are_not(tmp_path: Path) -> None:
+    root, manifest = _tree(tmp_path, '"""Mentions the owner in a docstring."""\nX = "your share is ready"\n')
+    modules = tmp_path / "modules.txt"
+    modules.write_text("app/c.py\n", encoding="utf-8")
+    result = banned_words.run(root, manifest, None, modules)
+    assert len(result) == 1 and "'share'" in result[0]
+    assert banned_words.run(root, manifest) == []  # not listed: only message calls are scanned
+
+
+def test_listed_module_that_does_not_exist_fails(tmp_path: Path) -> None:
+    root, manifest = _tree(tmp_path, "X = 1\n")
+    modules = tmp_path / "modules.txt"
+    modules.write_text("app/missing.py\n", encoding="utf-8")
+    assert banned_words.run(root, manifest, None, modules)
+
+
+@pytest.mark.parametrize("phrase", ["officially acknowledged", "legal_review_pending", "Post-mutation reconciliation"])
+def test_banned_phrase_in_any_string_fails(tmp_path: Path, phrase: str) -> None:
+    root, manifest = _tree(tmp_path, f"STATE = {phrase!r}\n")
+    assert banned_words.run(root, manifest)
+
+
+def test_serialised_messages_are_scanned_in_keys_and_values() -> None:
+    assert banned_words.scan_serialised({"a": ["fine", {"owner": "x"}]})
+    assert banned_words.scan_serialised({"a": "it is Clear"})
+    assert banned_words.scan_serialised({"a": ["searched the register; no entry found"]}) == []
+
+
+def test_real_backend_passes_with_an_empty_allowlist() -> None:
+    assert banned_words.load_allowlist(banned_words.ALLOWLIST) == {}
     assert banned_words.main() == 0
-    assert banned_words.run(banned_words.BACKEND, banned_words.MANIFEST)  # without the allowlist it fails
+
+
+def test_repo_paths_are_scanned_when_present_and_ignored_when_absent(tmp_path: Path) -> None:
+    root, manifest = _tree(tmp_path, "X = 1\n")
+    optional = tmp_path / "optional.txt"
+    optional.write_text("frontend/i18n.ts\n../outside.ts\n", encoding="utf-8")
+    assert banned_words.run(root, manifest, None, None, optional, tmp_path) == []
+    (tmp_path / "frontend").mkdir()
+    (tmp_path / "frontend" / "i18n.ts").write_text('"A": "Officially acknowledged"\n"B": "A share"\n', encoding="utf-8")
+    result = banned_words.run(root, manifest, None, None, optional, tmp_path)
+    assert len(result) == 2 and all(v.startswith("frontend/i18n.ts:") for v in result)
+
+
+def test_the_front_end_catalogues_are_listed() -> None:
+    listed = banned_words._listed(banned_words.OPTIONAL)
+    assert listed == [f"frontend/src/i18n/{n}.ts" for n in ("en", "kn", "mr")]
+
+
+def test_underscore_form_of_the_banned_phrase_is_caught() -> None:
+    assert banned_words.scan_text('"OFFICIALLY_ACKNOWLEDGED": "x"', "f")
+    assert banned_words.scan_text('"LEGAL_REVIEW_PENDING": "x"', "f")
