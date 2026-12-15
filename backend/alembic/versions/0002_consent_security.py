@@ -95,4 +95,30 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    raise NotImplementedError("forward-only migration")
+    op.execute("DROP POLICY own_case ON outbox")
+    op.execute("ALTER TABLE outbox DISABLE ROW LEVEL SECURITY")
+    for t in CASE_TABLES:
+        op.execute(f"DROP POLICY own_case ON {t}")
+        op.execute(f"ALTER TABLE {t} DISABLE ROW LEVEL SECURITY")
+    op.execute("DROP POLICY own_cases ON cases")
+    op.execute("ALTER TABLE cases DISABLE ROW LEVEL SECURITY")
+    op.execute("DROP POLICY own_row ON operators")
+    op.execute("ALTER TABLE operators DISABLE ROW LEVEL SECURITY")
+    op.execute("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM hissa_app")
+    op.execute("REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM hissa_app")
+    op.execute("REVOKE USAGE ON SCHEMA public FROM hissa_app")
+    op.drop_table("api_keys")
+    op.drop_index("ix_notices_person_id", table_name="notices")
+    op.drop_index("ix_notices_case_id", table_name="notices")
+    op.drop_table("notices")
+    op.drop_constraint("consent_channel", "consents", type_="check")
+    op.create_check_constraint("consent_channel", "consents", "channel IN ('ivr','whatsapp','in_person','sms')")
+    op.drop_constraint("uq_consents_person_purpose", "consents", type_="unique")
+    op.drop_constraint("consents_guardian_fk", "consents", type_="foreignkey")
+    op.drop_column("consents", "guardian_person_id")
+    op.drop_column("consents", "purpose")
+    op.create_unique_constraint("consents_person_id_key", "consents", ["person_id"])
+    op.drop_column("persons", "listed")
+    for col in ("women_at_certification", "women_at_packet", "women_baseline",
+                "cool_off_until", "dlsa_flag", "fee_eligible"):
+        op.drop_column("cases", col)
