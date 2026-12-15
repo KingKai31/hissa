@@ -198,24 +198,20 @@ def run_demo(c, out_dir: Path, async_http_factory, say=print, lender=None) -> di
     assert all(x["status"] == "granted" for x in st["consents"])
 
     # 7 ------------------------------------------------------------------------------------
-    step("check_proposal: an LLM-proposed wrong share is rejected by the rules engine")
+    step("compute_shares and check_proposal: no figure is released until every precondition holds")
+    sh = mcp_call("compute_shares", {"case_id": cid})
+    assert sh["available"] is False and sh["figures"] == [] and sh["unmet"]
+    say(f"  compute_shares: withheld; {len(sh['unmet'])} preconditions unmet, e.g. {sh['unmet'][0]['code']}")
     ids = {k: v["id"] for k, v in people.items()}
-    fam = an["family_case"]
-    sh = mcp_call("compute_shares", {"case": fam})
-    eng = {s["person_id"]: s["share"] for s in sh["shares"]}
-    say(f"  engine ({sh['status']}): " + ", ".join(f"{k}={eng[ids[k]]}" for k in ids))
     wrong = {ids["Ramesh Patil"]: "1/2", ids["Sunil Patil"]: "1/2"}  # LLM leaves out widow and daughter
-    v = mcp_call("check_proposal", {"proposal": {"kind": "shares", "case": fam, "shares": wrong}})
-    say(f"  LLM proposes sons 1/2 + 1/2 only -> {v['verdict'].upper()}: {v['reason'][:110]}...")
-    assert v["verdict"] == "rejected"
-    wrong2 = {**eng, ids["Anita Kulkarni"]: "1/8"}  # 'daughters get a smaller share'
-    v2 = mcp_call("check_proposal", {"proposal": {"kind": "shares", "case": fam, "shares": wrong2}})
-    say(f"  LLM proposes daughter 1/8 -> {v2['verdict'].upper()}")
-    assert v2["verdict"] == "rejected"
-    v3 = mcp_call("check_proposal", {"proposal": {"kind": "shares", "case": fam, "shares": eng}})
-    say(f"  engine's own shares -> {v3['verdict'].upper()}")
-    assert v3["verdict"] == "accepted"
-    res["verdicts"] = [v["verdict"], v2["verdict"], v3["verdict"]]
+    guess = {ids["Ramesh Patil"]: "1/4", ids["Sunil Patil"]: "1/4", ids["Anita Kulkarni"]: "1/4"}
+    verdicts = []
+    for label, proposal in (("sons 1/2 + 1/2 only", wrong), ("a guess at the true split", guess)):
+        v = mcp_call("check_proposal", {"proposal": {"kind": "shares", "case_id": cid, "shares": proposal}})
+        say(f"  LLM proposes {label} -> {v['verdict'].upper()}: {v['reason'][:80]}")
+        assert v["verdict"] == "rejected" and "1/" not in v["reason"]
+        verdicts.append(v["verdict"])
+    res["verdicts"] = verdicts
 
     # 8 ------------------------------------------------------------------------------------
     step("Packet PDF (MH e-Hakk varas file) + family view")

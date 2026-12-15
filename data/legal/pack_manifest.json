@@ -1,0 +1,7 @@
+{
+  "negative_finding_ids": [
+    "Central:HSA:24",
+    "Central:HMGA:8(2) - negative finding: recording an inherited interest"
+  ],
+  "expected_counts": {"EXECUTABLE": 32, "NEGATIVE_FINDING": 2, "UNVERIFIED": 4}
+}

@@ -16,26 +16,26 @@ the handler's service path, not in a decorator, and the requester check is one o
 
 | # | Code | Owner of the fact |
 |---|---|---|
-| 1 | gate_jurisdiction_resolved | C |
-| 2 | gate_rule_pack_fully_checked | C |
-| 3 | gate_rule_pack_signed_off | C |
-| 4 | gate_event_date_fixed | B / C |
-| 5 | gate_no_contested_dependency | B |
-| 6 | gate_evidence_not_stale | B |
-| 7 | gate_proof_path_strength_met | B |
-| 8 | gate_parcel_version_unambiguous | B |
-| 9 | gate_no_open_suspend_or_refusal | D |
-| 10 | gate_notice_served_no_objection | D |
-| 11 | gate_confirmations_competent | E |
-| 12 | gate_identity_linked | E |
-| 13 | gate_engine_result_computed | F (rules engine status is COMPUTED, no assumptions) |
-| 14 | gate_requester_authorised | F (operator role) |
+| 1 | GATE_JURISDICTION_RESOLVED | C |
+| 2 | GATE_RULE_PACK_FULLY_CHECKED | C |
+| 3 | GATE_RULE_PACK_SIGNED_OFF | C |
+| 4 | GATE_EVENT_DATE_FIXED | B / C |
+| 5 | GATE_NO_CONTESTED_DEPENDENCY | B |
+| 6 | GATE_EVIDENCE_NOT_STALE | B |
+| 7 | GATE_PROOF_PATH_STRENGTH_MET | B |
+| 8 | GATE_PARCEL_VERSION_UNAMBIGUOUS | B |
+| 9 | GATE_NO_OPEN_SUSPEND_OR_REFUSAL | D |
+| 10 | GATE_NOTICE_SERVED_NO_OBJECTION | D |
+| 11 | GATE_CONFIRMATIONS_COMPETENT | E |
+| 12 | GATE_IDENTITY_LINKED | E |
+| 13 | GATE_ENGINE_RESULT_COMPUTED | F (rules engine status is COMPUTED, no assumptions) |
+| 14 | GATE_REQUESTER_AUTHORISED | F (operator role) |
 
 Facts 1 to 12 come from `app.output.external_gate_facts`, which returns nothing until Streams B to E supply them, so
 the figure is withheld in every real case today. That is deliberate.
 
 ## Banned words
-`ci/banned_words.py`. Words: verified, confirmed, official, clear, heir, share, owner. Scanned: refusal and HTTP
+`ci/banned_words.py`. Repo-relative files that may not exist on every branch (`ci/claimant_facing_repo_paths.txt`, currently the three front end i18n files, issue #30) are scanned when present. Words: verified, confirmed, official, clear, heir, share, owner. Scanned: refusal and HTTP
 messages, every string in the modules in `ci/claimant_facing_modules.txt`, every file in `ci/claimant_facing_paths.txt`,
 and serialised responses in tests (`scan_serialised`). Phrases banned in any string under `app/`: "officially
 acknowledged", "legal_review_pending", "post-mutation reconciliation". Exception: append

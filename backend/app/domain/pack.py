@@ -13,7 +13,7 @@ from app.domain import wording
 
 @dataclass(frozen=True)
 class EvidenceCard:
-    """Three phrases that replace the old tier labels. Each is a separate, true statement."""
+    """Three phrases that replace the old evidence labels. Each is a separate, true statement."""
 
     document_exists: str = wording.CARD_DOCUMENT_EXISTS
     office_recorded: str = wording.CARD_OFFICE_RECORDED

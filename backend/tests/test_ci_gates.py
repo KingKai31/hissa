@@ -138,3 +138,24 @@ def test_serialised_messages_are_scanned_in_keys_and_values() -> None:
 def test_real_backend_passes_with_an_empty_allowlist() -> None:
     assert banned_words.load_allowlist(banned_words.ALLOWLIST) == {}
     assert banned_words.main() == 0
+
+
+def test_repo_paths_are_scanned_when_present_and_ignored_when_absent(tmp_path: Path) -> None:
+    root, manifest = _tree(tmp_path, "X = 1\n")
+    optional = tmp_path / "optional.txt"
+    optional.write_text("frontend/i18n.ts\n../outside.ts\n", encoding="utf-8")
+    assert banned_words.run(root, manifest, None, None, optional, tmp_path) == []
+    (tmp_path / "frontend").mkdir()
+    (tmp_path / "frontend" / "i18n.ts").write_text('"A": "Officially acknowledged"\n"B": "A share"\n', encoding="utf-8")
+    result = banned_words.run(root, manifest, None, None, optional, tmp_path)
+    assert len(result) == 2 and all(v.startswith("frontend/i18n.ts:") for v in result)
+
+
+def test_the_front_end_catalogues_are_listed() -> None:
+    listed = banned_words._listed(banned_words.OPTIONAL)
+    assert listed == [f"frontend/src/i18n/{n}.ts" for n in ("en", "kn", "mr")]
+
+
+def test_underscore_form_of_the_banned_phrase_is_caught() -> None:
+    assert banned_words.scan_text('"OFFICIALLY_ACKNOWLEDGED": "x"', "f")
+    assert banned_words.scan_text('"LEGAL_REVIEW_PENDING": "x"', "f")

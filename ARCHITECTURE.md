@@ -54,7 +54,7 @@ Source: `docs/HISSA_MASTER_RECORD_AND_PLAN.md`, Part I Section B.
    what the twelve-state machine treated as the end was waiting.
 9. Jurisdiction router resolves (state, land class, personal law, tribal status, event date) to exactly one rule
    module; refuses on zero, on multiple, on intra-route conflict; no default to the HSA (Stream C). Why: a default
-   silently gives a tribal claimant a Hindu-law answer. Only the `RouteKey` shape and the `JurisdictionRouter`
+   silently gives a tribal claimant a Hindu-law answer. Only the `RouteRequest` shape and the `JurisdictionRouter`
    port exist here.
 10. Six confirmation types by epistemic competence; legal characterisation cannot be confirmed by a lay interested
     party (Stream E). Why: families mislabel ancestral property and one-party reconciliation is not reconciliation.
