@@ -363,3 +363,51 @@ def test_table_row_is_frozen() -> None:
     with pytest.raises(AttributeError):
         ROUTE_TABLE[0].state = "x"  # type: ignore[misc]
     assert isinstance(ROUTE_TABLE[0], Row)
+
+
+# ---- Tier A golden cases (docs/tier_a_golden_cases.md) ----
+def test_golden_manifest_matches_two_negative_findings(pack) -> None:  # type: ignore[no-untyped-def]
+    assert NEG == {"Central:HSA:24", "Central:HMGA:8(2) - negative finding: recording an inherited interest"}
+    assert {r.record_id for r in pack.of_kind(RecordKind.NEGATIVE_FINDING)} == NEG
+
+
+def test_golden_1_2_3_7_8_records(pack) -> None:  # type: ignore[no-untyped-def]
+    s6 = pack.get("Central:HSA:6 (as printed)")
+    assert s6 and s6.kind is RecordKind.EXECUTABLE and s6.effective_from == date(2005, 9, 9)
+    s24 = pack.get("Central:HSA:24")
+    assert s24 and s24.kind is RecordKind.NEGATIVE_FINDING and s24.status_on(POST) is Provision.OMITTED
+    hmga = pack.get("Central:HMGA:8(2) - negative finding: recording an inherited interest")
+    assert hmga and hmga.kind is RecordKind.NEGATIVE_FINDING
+    assert pack.get("Central:HAMA:12").effective_from == date(1956, 12, 21)  # type: ignore[union-attr]
+    shariat = pack.get("Central:MPLSAA:2")
+    assert shariat and shariat.kind is RecordKind.EXECUTABLE and shariat.effective_from == date(1937, 10, 7)
+    kerala = pack.get("Kerala:MPLSAA:2 (Kerala substitution)")
+    assert kerala and kerala.kind is RecordKind.UNVERIFIED and kerala.status_on(date(2100, 1, 1)) is not Provision.IN_FORCE
+
+
+def test_golden_4_karnataka_s6a_refuses_naming_gazette(router) -> None:  # type: ignore[no-untyped-def]
+    out = router.resolve(req(alleged_occurred_on=date(1995, 1, 1)))
+    assert isinstance(out, Refused) and codes(out) == (R.KARNATAKA_S6A_UNVERIFIED,)
+    assert "Karnataka Gazette" in (out.primary.resolving_document or "")
+
+
+def test_golden_5_6_8_refuse_naming_documents(router) -> None:  # type: ignore[no-untyped-def]
+    tn = router.resolve(req(state="Tamil Nadu"))
+    assert isinstance(tn, Refused) and "Tamil Nadu Gazette" in (tn.primary.resolving_document or "")
+    ke = router.resolve(req(state="Kerala", land_class=LandClass.NON_AGRICULTURAL))
+    assert isinstance(ke, Refused) and "Kerala Gazette" in (ke.primary.resolving_document or "")
+    ks = router.resolve(req(state="Kerala", personal_law=PersonalLaw.MUSLIM))
+    assert codes(ks) == (R.KERALA_SHARIAT_UNVERIFIED,) and "Kerala Act 42 of 1963" in (ks.primary.resolving_document or "")
+
+
+def test_parked_unverified_note_never_carries_s6a_rule(router, pack) -> None:  # type: ignore[no-untyped-def]
+    out = router.resolve(req())
+    assert isinstance(out, Resolved) and out.parked_unverified
+    parked_ids = {rid for rid, _ in out.parked_unverified}
+    assert parked_ids == {"Karnataka:HSA:6A (Karnataka amendment)"}
+    applied = set(out.record_ids) | set(out.negative_finding_ids)
+    assert not parked_ids & applied
+    for rid in applied:
+        rec = pack.get(rid)
+        assert rec and rec.kind is not RecordKind.UNVERIFIED and rec.jurisdiction == "Central"
+        assert "6A" not in rec.section and "co-parcener in her own right" not in rec.operative_quotation

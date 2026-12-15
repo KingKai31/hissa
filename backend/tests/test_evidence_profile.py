@@ -98,11 +98,28 @@ def test_exactly_nine_dimensions_and_no_aggregate_field() -> None:
     ]
 
 
+_VERIFICATION_BAR = re.compile(r"\btier[ _][ab](?![A-Za-z0-9])", re.IGNORECASE)
+_EVIDENCE_TIER = re.compile(r"tier|ladder", re.IGNORECASE)
+
+
+def has_evidence_tier_concept(text: str) -> bool:
+    """True if text mentions the deleted evidence ladder; the Tier A/B verification bar is not that concept."""
+    return bool(_EVIDENCE_TIER.search(_VERIFICATION_BAR.sub("", text)))
+
+
 def test_no_tier_concept_in_application_code() -> None:
     app_dir = Path(__file__).resolve().parents[1] / "app"
-    pattern = re.compile(r"tier|ladder", re.IGNORECASE)
-    hits = [str(p) for p in app_dir.rglob("*.py") if pattern.search(p.read_text(encoding="utf-8"))]
+    hits = [str(p) for p in app_dir.rglob("*.py") if has_evidence_tier_concept(p.read_text(encoding="utf-8"))]
     assert hits == []
+
+
+def test_tier_scan_flags_evidence_tier_but_not_verification_bar() -> None:
+    assert has_evidence_tier_concept("evidence tier 3")
+    assert has_evidence_tier_concept("the ladder")
+    assert has_evidence_tier_concept("Tier A and evidence tier 3")
+    assert not has_evidence_tier_concept("Tier A record")
+    assert not has_evidence_tier_concept("TIER B, tier_a, tier_b, tier_a_records.jsonl")
+    assert has_evidence_tier_concept("tier_apex")
 
 
 @pytest.mark.parametrize("question", list(Question))
