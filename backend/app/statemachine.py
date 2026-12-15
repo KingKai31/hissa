@@ -1,4 +1,9 @@
-"""Pure case state machine. No DB, no I/O."""
+"""Legacy pure case state machine. No DB, no I/O.
+
+Deprecated: replaced by app.domain.lifecycle (scoped suspends). Cutover of the
+cases.state column and every service that reads it is tracked in issue #26.
+Do not import this module from new code; ci/check_statemachine_imports.py enforces it.
+"""
 from dataclasses import dataclass
 from enum import Enum
 from typing import Callable, Optional
