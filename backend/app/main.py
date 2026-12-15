@@ -295,7 +295,7 @@ class _SingleOriginCORS:
             if origin and self._inner is None:
                 self._inner = CORSMiddleware(
                     self._app, allow_origins=[origin], allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
-                    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Correlation-Id"],
+                    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-API-Key", "X-Correlation-Id"],
                     allow_credentials=True, max_age=600,
                 )
             if self._inner is not None:
