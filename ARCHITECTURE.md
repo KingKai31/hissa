@@ -19,7 +19,7 @@ Enforced in CI by import-linter (`backend/pyproject.toml`, four `forbidden` cont
 `app/domain`.
 
 Legacy modules (`app/models.py`, `casework.py`, `services.py`, `main.py` and the other flat files) predate the layers.
-They are excluded from ruff in `pyproject.toml` and are moved into the layers stream by stream; each
+They are excluded from ruff in `pyproject.toml` and are moved into the layers stream by stream (plan and target layer per module: issue #23); each
 move deletes its exclusion entry. They are not hidden: `app.domain` is forbidden from importing any of them.
 
 ## Invariants and why they exist
