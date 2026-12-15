@@ -190,7 +190,11 @@ class Packet(Base):
 
 
 class Event(Base):
-    """Append-only audit log. hash = sha256(prev_hash + canonical(row))."""
+    """Case event log. hash = sha256(prev_hash + canonical(row)).
+
+The chain shows only that this database's own rows were not edited after the fact by
+someone who did not also recompute the chain. It does not show that any event was true,
+who really acted, or that the record was never altered by its holder."""
 
     __tablename__ = "events"
     __table_args__ = (

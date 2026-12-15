@@ -76,8 +76,8 @@ class EventOut(BaseModel):
     actor: str
     payload: dict
     created_at: Any
-    prev_hash: str
-    hash: str
+    prev_hash: str = Field(description="Internal-consistency link only; not proof the event was true or untampered.")
+    hash: str = Field(description="Internal-consistency digest only; not proof the event was true or untampered.")
 
 
 
