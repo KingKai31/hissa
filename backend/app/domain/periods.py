@@ -9,7 +9,7 @@ the Karnataka notice or appeal periods, so an unconfigured period refuses.
 from enum import StrEnum
 from typing import Protocol
 
-from .refusals import RefusalCode, refuse
+from .lifecycle_refusals import PERIOD_INVALID, PERIOD_NOT_CONFIGURED, LifecycleRefusal
 
 
 class PeriodKey(StrEnum):
@@ -31,7 +31,7 @@ def require_period(source: PeriodSource, jurisdiction: str, key: PeriodKey) -> i
     """Return a configured positive period, or refuse with a named code."""
     value = source.get(jurisdiction, key)
     if value is None:
-        raise refuse(RefusalCode.PERIOD_NOT_CONFIGURED, f"{key.value} is not configured for {jurisdiction}")
+        raise LifecycleRefusal(PERIOD_NOT_CONFIGURED, f"{key.value} is not configured for {jurisdiction}")
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise refuse(RefusalCode.PERIOD_INVALID, f"{key.value} for {jurisdiction} must be a positive integer")
+        raise LifecycleRefusal(PERIOD_INVALID, f"{key.value} for {jurisdiction} must be a positive integer")
     return value

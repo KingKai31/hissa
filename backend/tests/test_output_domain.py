@@ -30,7 +30,7 @@ def _all_true() -> GateFacts:
 
 def test_every_precondition_has_a_fact_and_a_reason() -> None:
     names = {f.name for f in dataclasses.fields(GateFacts)}
-    assert {p.name.lower() for p in Precondition} == names
+    assert {p.value.removeprefix("gate_") for p in Precondition} == names
     assert set(share_gate.REASONS) == set(Precondition) and len(Precondition) == 14
 
 
@@ -43,7 +43,7 @@ def test_gate_opens_only_when_all_facts_hold() -> None:
 def test_one_unmet_or_unknown_precondition_closes_the_gate(name: str, bad: bool | None) -> None:
     r = evaluate(dataclasses.replace(_all_true(), **{name: bad}))
     assert not r.open
-    assert [u.code.value for u in r.unmet] == ["GATE_" + name.upper()]
+    assert [u.code.value for u in r.unmet] == ["gate_" + name]
     assert r.unmet[0].reason == share_gate.REASONS[r.unmet[0].code]
 
 

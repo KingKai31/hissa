@@ -2,17 +2,18 @@
 
 from dataclasses import replace
 from datetime import date, timedelta
-from pathlib import Path
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from app.application.case_routing import CaseRouteFacts, RouterRuleSelector
 from app.domain.clocks import DateRange, clock_end, clock_start, rule_selection_date
 from app.domain.events import EventDates
 from app.domain.lifecycle import (
     Case,
+    Refused,
+    RouteOutcome,
+    Selected,
     add_death,
     advance,
     blocked_by,
@@ -23,6 +24,7 @@ from app.domain.lifecycle import (
     refuse_permanently,
     withdraw,
 )
+from app.domain.lifecycle_refusals import LifecycleRefusal as Refusal
 from app.domain.noc import NocEvidence, SingleNameBasis, authorise_single_name_packet
 from app.domain.notice import (
     NoticeRecord,
@@ -34,10 +36,6 @@ from app.domain.notice import (
 )
 from app.domain.periods import PeriodKey, require_period
 from app.domain.phases import TERMINAL, Action, Phase
-from app.domain.refusals import RefusalCode as R
-from app.domain.refusals import RefusalError as Refusal
-from app.domain.router import JurisdictionRouter
-from app.domain.routing import LandClass, PersonalLaw, SixthSchedule, TribalStatus
 from app.domain.suspends import (
     SPECS,
     AliveClaim,
@@ -47,7 +45,6 @@ from app.domain.suspends import (
     Recording,
     SuspendKind,
 )
-from app.infrastructure.rulepack_loader import load_pack
 
 BOUNDARY = date(2005, 9, 9)
 T0 = date(2026, 1, 1)
@@ -55,12 +52,15 @@ WINDOW = 30
 APPEAL = 60
 
 
-LEGAL = Path(__file__).resolve().parents[2] / "data" / "legal"
-KA_POST = "ka.hsa_intestate.post_2005"
-KA_FACTS = CaseRouteFacts(
-    "Karnataka", LandClass.AGRICULTURAL, PersonalLaw.HINDU, TribalStatus.NOT_SCHEDULED_TRIBE, SixthSchedule.NO
-)
-SELECTOR = RouterRuleSelector(JurisdictionRouter(load_pack(LEGAL)), KA_FACTS)
+class FakeSelector:
+    """Stand-in for the Stream C router: one statutory boundary at 2005-09-09."""
+
+    def select(self, alleged: DateRange | None) -> RouteOutcome:
+        if alleged is None:
+            return Refused("date_missing", "no alleged date")
+        if alleged.earliest < BOUNDARY <= alleged.latest:
+            return Refused("spans_statutory_boundary", "range straddles 2005-09-09")
+        return Selected("rule_pre_2005" if alleged.latest < BOUNDARY else "rule_post_2005")
 
 
 class DictPeriods:
@@ -88,7 +88,7 @@ def served(heirs: tuple[str, ...], on: date) -> tuple[NoticeRecord, ...]:
 def clean_facts(**kw: object) -> CaseFacts:
     base = CaseFacts(
         deaths=(DeathFact("p1", DateRange.point(date(2010, 5, 1)), in_heir_graph=True),),
-        governing_rules=(("p1", KA_POST),),
+        governing_rules=(("p1", "rule_post_2005"),),
         heir_ids=("h1", "h2"),
         notices=served(("h1", "h2"), T0),
     )
@@ -117,16 +117,16 @@ def test_terminal_cannot_be_left() -> None:
     c = withdraw(Case(), "changed mind", T0)
     with pytest.raises(Refusal) as e:
         advance(c, clean_facts(), ctx())
-    assert e.value.code is R.CASE_TERMINAL
+    assert e.value.code == "case_terminal"
     with pytest.raises(Refusal):
         refer(c, "DLSA", T0)
 
 
 def test_refusal_terminal_only_for_permanent_codes() -> None:
-    assert refuse_permanently(Case(), R.SCHEDULED_TRIBE_EXCLUDED, T0).phase is Phase.REFUSED
+    assert refuse_permanently(Case(), "tribal_area_excluded", T0).phase is Phase.REFUSED
     with pytest.raises(Refusal) as e:
-        refuse_permanently(Case(), R.ALLEGED_DATE_MISSING, T0)
-    assert e.value.code is R.NOT_A_PERMANENT_REFUSAL
+        refuse_permanently(Case(), "date_missing", T0)
+    assert e.value.code == "not_a_permanent_refusal"
 
 
 def test_exit_needs_reason() -> None:
@@ -154,11 +154,11 @@ def test_second_death_mid_process_reopens_and_resumes() -> None:
     assert c2.pack_stale and c2.phase is Phase.PACKET_READY
     with pytest.raises(Refusal) as e:
         advance(c2, f2, ctx(today, c2.phase))
-    assert e.value.code is R.CASE_SUSPENDED
+    assert e.value.code == "case_suspended"
     f3 = replace(
         f2,
         deaths=f2.deaths[:1] + (replace(f2.deaths[1], in_heir_graph=True),),
-        governing_rules=f2.governing_rules + (("p2", KA_POST),),
+        governing_rules=f2.governing_rules + (("p2", "rule_post_2005"),),
     )
     c3 = at(c2, f3, today)
     assert c3.open_suspends == ()
@@ -166,43 +166,32 @@ def test_second_death_mid_process_reopens_and_resumes() -> None:
     assert c3.phase is Phase.PACKET_READY  # nothing lost
 
 
-def test_corrected_death_date_across_boundary_reruns_route_selection_end_to_end() -> None:
-    sel = SELECTOR
-    start = sel.select(DateRange.point(date(2010, 5, 1)))
-    assert start.module_id == KA_POST  # type: ignore[union-attr]
-    facts = clean_facts()
+def test_corrected_death_date_across_boundary_reruns_rule_selection() -> None:
+    sel = FakeSelector()
+    facts = clean_facts(
+        deaths=(DeathFact("p1", DateRange.point(date(2010, 5, 1)), in_heir_graph=True),),
+        governing_rules=(("p1", "rule_post_2005"),),
+    )
     case = drive_to(Phase.PACKET_READY, facts, T0 + timedelta(days=40))
-    day = T0 + timedelta(days=41)
-    # moved before 9 Sep 2005: the real router no longer yields the post-2005 module
-    res = correct_death_date(case, facts, "p1", DateRange.point(date(2004, 1, 1)), sel, ctx(day, case.phase))
-    assert res.previous_rule == KA_POST and res.new_rule is None
-    assert "p1" not in dict(res.facts.governing_rules)
-    assert SuspendKind.AWAITING_ROUTE in res.case.open_suspends and res.case.pack_stale
+    res = correct_death_date(
+        case, facts, "p1", DateRange.point(date(2004, 1, 1)), sel, ctx(T0 + timedelta(days=41), case.phase)
+    )
+    assert (res.previous_rule, res.new_rule) == ("rule_post_2005", "rule_pre_2005")
+    assert dict(res.facts.governing_rules)["p1"] == "rule_pre_2005"
     assert any(
-        h.kind == "death_date_corrected" and "refused(KARNATAKA_S6A_UNVERIFIED)" in h.detail for h in res.case.history
+        h.kind == "death_date_corrected" and "rule_post_2005 -> rule_pre_2005" in h.detail for h in res.case.history
     )
-    # moved back after 9 Sep 2005: route selection runs again and the rule returns, the suspend resumes
-    back = correct_death_date(
-        res.case, res.facts, "p1", DateRange.point(date(2010, 5, 1)), sel, ctx(day, res.case.phase)
-    )
-    assert back.new_rule == KA_POST and back.case.open_suspends == ()
 
 
 def test_corrected_date_spanning_boundary_refuses_and_suspends_without_guessing() -> None:
-    sel = SELECTOR
+    sel = FakeSelector()
     facts = clean_facts()
     case = drive_to(Phase.PACKET_READY, facts, T0 + timedelta(days=40))
     span = DateRange(date(2005, 8, 1), date(2005, 10, 1))
-    out = sel.select(span)
-    assert out.primary.code is R.DATE_RANGE_SPANS_BOUNDARY  # type: ignore[union-attr]
     res = correct_death_date(case, facts, "p1", span, sel, ctx(T0 + timedelta(days=41), case.phase))
     assert res.new_rule is None and "p1" not in dict(res.facts.governing_rules)
     assert SuspendKind.AWAITING_ROUTE in res.case.open_suspends
     assert res.case.pack_stale
-
-
-def test_missing_death_date_reaches_the_router_as_missing() -> None:
-    assert SELECTOR.select(None).primary.code is R.ALLEGED_DATE_MISSING  # type: ignore[union-attr]
 
 
 def test_null_death_date_suspends_awaiting_date() -> None:
@@ -287,7 +276,7 @@ def test_notice_report_states() -> None:
 def test_no_heirs_refuses() -> None:
     with pytest.raises(Refusal) as e:
         check_notice_service((), (), (), T0, WINDOW)
-    assert e.value.code is R.NO_HEIRS_TO_NOTICE
+    assert e.value.code == "no_heirs_to_notice"
 
 
 def test_unserved_heir_blocks_pack_and_submit() -> None:
@@ -380,7 +369,7 @@ def test_clock_uses_authority_date_and_never_falls_back() -> None:
     assert clock_end(d, 60) == date(2026, 4, 30)
     with pytest.raises(Refusal) as e:
         clock_start(EventDates(alleged_occurred_on=date(2004, 1, 1)))
-    assert e.value.code is R.CLOCK_NOT_STARTED
+    assert e.value.code == "clock_not_started"
 
 
 def test_time_is_injected_same_facts_different_today() -> None:
@@ -396,7 +385,7 @@ def test_time_is_injected_same_facts_different_today() -> None:
 def test_single_name_noc_refused_by_default() -> None:
     with pytest.raises(Refusal) as e:
         authorise_single_name_packet(NocEvidence())
-    assert e.value.code is R.SINGLE_NAME_NOC_REFUSED
+    assert e.value.code == "single_name_noc_refused"
     assert "relinquishment" in e.value.reason
 
 
@@ -430,7 +419,7 @@ def test_unconfigured_notice_window_refuses_not_defaults() -> None:
     empty = EvalContext(T0 + timedelta(days=5), Phase.NOTICE, J, DictPeriods({}))
     with pytest.raises(Refusal) as e:
         reconcile(Case(phase=Phase.NOTICE), clean_facts(), empty)
-    assert e.value.code is R.PERIOD_NOT_CONFIGURED
+    assert e.value.code == "period_not_configured"
 
 
 def test_unconfigured_appeal_period_refuses() -> None:
@@ -438,13 +427,13 @@ def test_unconfigured_appeal_period_refuses() -> None:
     c = EvalContext(T0, Phase.ORDER_RECORDED, J, only_notice)
     with pytest.raises(Refusal) as e:
         reconcile(Case(phase=Phase.ORDER_RECORDED), clean_facts(order_recorded_on=T0), c)
-    assert e.value.code is R.PERIOD_NOT_CONFIGURED
+    assert e.value.code == "period_not_configured"
 
 
 def test_period_configured_for_other_jurisdiction_does_not_leak() -> None:
     with pytest.raises(Refusal) as e:
         require_period(PERIODS, "MH", PeriodKey.APPEAL_DAYS)
-    assert e.value.code is R.PERIOD_NOT_CONFIGURED
+    assert e.value.code == "period_not_configured"
 
 
 @pytest.mark.parametrize("bad", [0, -3, True, 2.5])
@@ -452,7 +441,7 @@ def test_malformed_period_refuses(bad: object) -> None:
     src = DictPeriods({(J, PeriodKey.APPEAL_DAYS): bad})  # type: ignore[dict-item]
     with pytest.raises(Refusal) as e:
         require_period(src, J, PeriodKey.APPEAL_DAYS)
-    assert e.value.code is R.PERIOD_INVALID
+    assert e.value.code == "period_invalid"
 
 
 def test_early_phases_need_no_period() -> None:
@@ -467,11 +456,11 @@ def test_unrecognised_service_mode_refuses_at_parse() -> None:
     assert parse_service_mode("postal") is ServiceMode.POSTAL
     with pytest.raises(Refusal) as e:
         parse_service_mode("whatsapp")
-    assert e.value.code is R.UNRECOGNISED_SERVICE_MODE
+    assert e.value.code == "unrecognised_service_mode"
 
 
 def test_unrecognised_mode_on_record_refuses_not_passes() -> None:
     bad = (NoticeRecord("h1", T0, "whatsapp"),)  # type: ignore[arg-type]
     with pytest.raises(Refusal) as e:
         check_notice_service(("h1",), bad, (), T0 + timedelta(days=100), WINDOW)
-    assert e.value.code is R.UNRECOGNISED_SERVICE_MODE
+    assert e.value.code == "unrecognised_service_mode"

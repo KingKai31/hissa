@@ -2,7 +2,7 @@
 
 Responsible for: every fixed string that leaves the system in a pack, as a named constant, and the
 negative-search sentence builder.
-Must not: contain any banned word (see ci/banned_words.py), any share figure, or any tier label.
+Must not: contain any banned word (see ci/banned_words.py), any share figure, or any old evidence label.
 """
 from datetime import date
 

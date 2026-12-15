@@ -4,33 +4,45 @@ Responsible for: enumerating every precondition for releasing a figure, and deci
 which are unmet. Every precondition must be satisfied; a fact that is absent or unknown counts as unmet.
 Must not: compute the figure, read the database, or let any single precondition be skipped.
 """
-
 from dataclasses import dataclass, fields
 from enum import StrEnum
 
-from .refusals import CATALOGUE, RefusalCode
-
 
 class Precondition(StrEnum):
-    """Stable codes. Each is also a RefusalCode (GATE_*) in the single refusal catalogue, which owns the reason text."""
+    """Stable codes. Each maps to one named reason; Stream C's refusal catalogue adopts them by code."""
 
-    JURISDICTION_RESOLVED = "GATE_JURISDICTION_RESOLVED"
-    RULE_PACK_FULLY_CHECKED = "GATE_RULE_PACK_FULLY_CHECKED"
-    RULE_PACK_SIGNED_OFF = "GATE_RULE_PACK_SIGNED_OFF"
-    EVENT_DATE_FIXED = "GATE_EVENT_DATE_FIXED"
-    NO_CONTESTED_DEPENDENCY = "GATE_NO_CONTESTED_DEPENDENCY"
-    EVIDENCE_NOT_STALE = "GATE_EVIDENCE_NOT_STALE"
-    PROOF_PATH_STRENGTH_MET = "GATE_PROOF_PATH_STRENGTH_MET"
-    PARCEL_VERSION_UNAMBIGUOUS = "GATE_PARCEL_VERSION_UNAMBIGUOUS"
-    NO_OPEN_SUSPEND_OR_REFUSAL = "GATE_NO_OPEN_SUSPEND_OR_REFUSAL"
-    NOTICE_SERVED_NO_OBJECTION = "GATE_NOTICE_SERVED_NO_OBJECTION"
-    CONFIRMATIONS_COMPETENT = "GATE_CONFIRMATIONS_COMPETENT"
-    IDENTITY_LINKED = "GATE_IDENTITY_LINKED"
-    ENGINE_RESULT_COMPUTED = "GATE_ENGINE_RESULT_COMPUTED"
-    REQUESTER_AUTHORISED = "GATE_REQUESTER_AUTHORISED"
+    JURISDICTION_RESOLVED = "gate_jurisdiction_resolved"
+    RULE_PACK_FULLY_CHECKED = "gate_rule_pack_fully_checked"
+    RULE_PACK_SIGNED_OFF = "gate_rule_pack_signed_off"
+    EVENT_DATE_FIXED = "gate_event_date_fixed"
+    NO_CONTESTED_DEPENDENCY = "gate_no_contested_dependency"
+    EVIDENCE_NOT_STALE = "gate_evidence_not_stale"
+    PROOF_PATH_STRENGTH_MET = "gate_proof_path_strength_met"
+    PARCEL_VERSION_UNAMBIGUOUS = "gate_parcel_version_unambiguous"
+    NO_OPEN_SUSPEND_OR_REFUSAL = "gate_no_open_suspend_or_refusal"
+    NOTICE_SERVED_NO_OBJECTION = "gate_notice_served_no_objection"
+    CONFIRMATIONS_COMPETENT = "gate_confirmations_competent"
+    IDENTITY_LINKED = "gate_identity_linked"
+    ENGINE_RESULT_COMPUTED = "gate_engine_result_computed"
+    REQUESTER_AUTHORISED = "gate_requester_authorised"
 
 
-REASONS: dict[Precondition, str] = {p: CATALOGUE[RefusalCode(p.value)].reason for p in Precondition}
+REASONS: dict[Precondition, str] = {
+    Precondition.JURISDICTION_RESOLVED: "The law for this land and event is not settled to exactly one rule set.",
+    Precondition.RULE_PACK_FULLY_CHECKED: "The rule set for this place is not in the fully checked register.",
+    Precondition.RULE_PACK_SIGNED_OFF: "The rule set has not been signed off by an advocate.",
+    Precondition.EVENT_DATE_FIXED: "The date of the event is missing or falls across a change in the law.",
+    Precondition.NO_CONTESTED_DEPENDENCY: "A fact this rests on is contested.",
+    Precondition.EVIDENCE_NOT_STALE: "Evidence this rests on has changed since it was last assessed.",
+    Precondition.PROOF_PATH_STRENGTH_MET: "A chain of evidence behind this is too weak.",
+    Precondition.PARCEL_VERSION_UNAMBIGUOUS: "It is not settled which version of the parcel this concerns.",
+    Precondition.NO_OPEN_SUSPEND_OR_REFUSAL: "The case is paused or refused on a named condition.",
+    Precondition.NOTICE_SERVED_NO_OBJECTION: "Notice is not shown as served, or an objection is open.",
+    Precondition.CONFIRMATIONS_COMPETENT: "A needed confirmation is missing, or its giver is not competent to give it.",
+    Precondition.IDENTITY_LINKED: "A person is not linked to their records.",
+    Precondition.ENGINE_RESULT_COMPUTED: "The rules cannot reach a result without assumptions.",
+    Precondition.REQUESTER_AUTHORISED: "The requester is not authorised to ask for this figure.",
+}
 
 
 @dataclass(frozen=True)
@@ -75,5 +87,7 @@ class GateResult:
 def evaluate(facts: GateFacts) -> GateResult:
     """Return every unmet precondition. Exactly True satisfies one; anything else does not."""
     by_name = {f.name: getattr(facts, f.name) for f in fields(facts)}
-    unmet = tuple(Unmet(p, REASONS[p]) for p in Precondition if by_name[p.name.lower()] is not True)
+    unmet = tuple(
+        Unmet(p, REASONS[p]) for p in Precondition if by_name[p.value.removeprefix("gate_")] is not True
+    )
     return GateResult(unmet=unmet)

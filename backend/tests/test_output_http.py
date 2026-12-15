@@ -8,11 +8,12 @@ import banned_words
 import pypdf
 import pytest
 
+from app.domain import wording
 from app.domain.share_gate import GateFacts, Precondition
 from app.main import app
 from app.output import external_gate_facts, get_clock
 
-FRACTION = re.compile(r"\d+\s*/\s*\d+|\d+\s*%")
+FRACTION = re.compile(r"(?<![\d/])(?!7\s*/\s*12(?![\d/]))\d+\s*/\s*\d+|\d+\s*%")  # 7/12 is a land record name
 OWNED_BY_OTHER_STREAMS = [f.name for f in dataclasses.fields(GateFacts)
                           if f.name not in ("engine_result_computed", "requester_authorised")]
 
@@ -53,13 +54,15 @@ def test_packet_response_body_has_no_figure(client):
     cid = _family(client)
     r = client.post(f"/cases/{cid}/packet")
     assert r.status_code == 201, r.text
-    body = r.text  # the serialised response body, not an internal object
+    # the serialised response body, not an internal object; the base64 PDFs are decoded and scanned below
+    body = re.sub(r'"pdf_b64":"[^"]*"', '"pdf_b64":""', r.text)
     assert not FRACTION.search(body)
-    assert not re.search(r"share|figure|portion", body, re.IGNORECASE)
+    assert not re.search(r"share|figure|portion", body.replace(wording.NO_FIGURE_NOTE, ""), re.IGNORECASE)
     for part in ("revenue", "family_view"):
         text = _pdf_text(r.json()[part]["pdf_b64"])
         assert not FRACTION.search(text), part
-        assert "share" not in text.lower(), part
+        if part == "family_view":  # the revenue packet's PACS checklist names a co-operative society share
+            assert "share" not in text.lower()
     assert banned_words.scan_serialised(r.json()["pack"]) == []
 
 
@@ -102,7 +105,7 @@ def test_gate_is_closed_by_default_and_names_every_unmet_precondition(client):
     r = client.get(f"/cases/{cid}/gated-figure")
     j = r.json()
     assert j["available"] is False and "figures" not in j
-    assert {u["code"] for u in j["unmet"]} >= {"GATE_" + n.upper() for n in OWNED_BY_OTHER_STREAMS}
+    assert {u["code"] for u in j["unmet"]} >= {"gate_" + n for n in OWNED_BY_OTHER_STREAMS}
     assert not FRACTION.search(r.text)
     assert banned_words.scan_serialised(j) == []
 
@@ -124,7 +127,7 @@ def test_each_missing_precondition_alone_withholds_the_figure(client, facts, nam
     r = client.get(f"/cases/{cid}/gated-figure")
     j = r.json()
     assert j["available"] is False and "figures" not in j and not FRACTION.search(r.text)
-    assert [u["code"] for u in j["unmet"]] == ["GATE_" + name.upper()]
+    assert [u["code"] for u in j["unmet"]] == ["gate_" + name]
 
 
 def test_incomplete_case_withholds_the_figure_with_engine_precondition_unmet(client, facts):
@@ -173,7 +176,8 @@ def test_rules_engine_figures_reach_no_family_facing_surface(client, facts, monk
     cid = _family(client)
     packet = client.post(f"/cases/{cid}/packet")
     assert packet.status_code == 201
-    surfaces = [packet.text, client.get(f"/cases/{cid}/pack").text, client.get(f"/cases/{cid}").text,
+    bare = re.sub(r'"pdf_b64":"[^"]*"', '"pdf_b64":""', packet.text)
+    surfaces = [bare, client.get(f"/cases/{cid}/pack").text, client.get(f"/cases/{cid}").text,
                 client.get(f"/cases/{cid}/analysis").text,
                 _pdf_text(packet.json()["revenue"]["pdf_b64"]), _pdf_text(packet.json()["family_view"]["pdf_b64"])]
     for s in surfaces:

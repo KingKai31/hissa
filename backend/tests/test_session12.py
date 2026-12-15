@@ -105,7 +105,7 @@ def test_end_to_end_demo(client, tmp_path, monkeypatch):
         lambda: httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t", headers=hdr),
         say=lines.append, lender=_lender_client())
     assert {"migrant_heir", "daughter_not_listed"} <= set(res["stall_codes"])
-    assert res["verdicts"] == ["rejected", "rejected", "accepted"]
+    assert res["verdicts"] == ["rejected", "rejected"]  # no figure is released, so no proposal is confirmed
     assert [res[k]["title_status"] for k in ("card_red", "card_amber", "card_green")] == ["red", "amber", "green"]
     assert res["card_green"]["value"]["grade"] != "ABSTAIN" and res["card_green"]["value_data_source"] == "synthetic"
     assert len(res["packet"]["content_sha256"]) == 64 and res["packet"]["state"] == "MH"

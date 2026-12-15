@@ -8,7 +8,7 @@ registered relinquishment or a court order already in the file.
 from dataclasses import dataclass
 from enum import StrEnum
 
-from .refusals import RefusalCode, refuse
+from .lifecycle_refusals import SINGLE_NAME_NOC_REFUSED, LifecycleRefusal
 
 
 class SingleNameBasis(StrEnum):
@@ -32,7 +32,7 @@ def authorise_single_name_packet(evidence: NocEvidence) -> SingleNameBasis:
         return SingleNameBasis.COURT_ORDER
     if evidence.registered_relinquishment_on_file:
         return SingleNameBasis.REGISTERED_RELINQUISHMENT
-    raise refuse(
-        RefusalCode.SINGLE_NAME_NOC_REFUSED,
+    raise LifecycleRefusal(
+        SINGLE_NAME_NOC_REFUSED,
         "single-name transfer needs a registered relinquishment or a court order in the file",
     )

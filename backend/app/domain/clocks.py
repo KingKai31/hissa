@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from .events import EventDates
-from .refusals import RefusalCode, refuse
+from .lifecycle_refusals import CLOCK_NOT_STARTED, LifecycleRefusal
 
 
 @dataclass(frozen=True)
@@ -42,7 +42,7 @@ def clock_start(dates: EventDates) -> date:
     alleged date, because that would start the clock before the party could know.
     """
     if dates.authority_recorded_on is None:
-        raise refuse(RefusalCode.CLOCK_NOT_STARTED, "no authority-record date; the clock has not started")
+        raise LifecycleRefusal(CLOCK_NOT_STARTED, "no authority-record date; the clock has not started")
     return dates.authority_recorded_on
 
 
