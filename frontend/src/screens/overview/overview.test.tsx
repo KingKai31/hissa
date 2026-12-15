@@ -80,3 +80,7 @@ it.each([
   for (const text of ['Run checks again</button>', 'id="parcel"', 'Run check D']) expect(out.includes(text), text).toBe(offered)
   expect(out).toContain('data-check-state="lapsed"')
 })
+
+it('the checks section is absent until a check has a result', () => {
+  expect(html(<ChecksPanel checks={{ ran: [], not_run: [], reasons: {} }} hasParcel onRun={() => {}} />)).not.toContain('checks-heading')
+})
