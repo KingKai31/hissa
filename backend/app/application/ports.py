@@ -6,7 +6,7 @@ Must not: contain any implementation or default behaviour.
 from typing import Protocol
 
 from app.domain.audit import AuditEntry
-from app.domain.routing import RouteKey
+from app.domain.routing import Refused, Resolved, RouteRequest
 
 
 class AuditLog(Protocol):
@@ -18,8 +18,8 @@ class AuditLog(Protocol):
 
 
 class JurisdictionRouter(Protocol):
-    """Stream C: resolve a RouteKey to exactly one rule module id, or refuse."""
+    """Resolve a RouteRequest to exactly one rule module, or refuse."""
 
-    def resolve(self, key: RouteKey) -> str:
-        """Return the single rule module id for the key."""
+    def resolve(self, req: RouteRequest) -> Resolved | Refused:
+        """Return the single resolution, or every applicable refusal."""
         ...
