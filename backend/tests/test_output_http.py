@@ -12,7 +12,7 @@ from app.domain.share_gate import GateFacts, Precondition
 from app.main import app
 from app.output import external_gate_facts, get_clock
 
-FRACTION = re.compile(r"\d+\s*/\s*\d+|\d+\s*%")
+FRACTION = re.compile(r"(?<![\d/])(?!7\s*/\s*12(?![\d/]))\d+\s*/\s*\d+|\d+\s*%")  # 7/12 is a land record name
 OWNED_BY_OTHER_STREAMS = [f.name for f in dataclasses.fields(GateFacts)
                           if f.name not in ("engine_result_computed", "requester_authorised")]
 
