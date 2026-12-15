@@ -8,6 +8,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 
+import os
+from contextlib import asynccontextmanager
+
 from . import casework, integration, voice_wiring
 from .casework import Refusal
 from .models import (
@@ -19,6 +22,10 @@ from .services import (
     CaseNotFound, IdempotencyMismatch, StaleVersion, create_case, transition,
 )
 from .statemachine import State, TransitionError
+from .infrastructure.logging import configure_logging
+from .infrastructure.settings import load_settings
+from .interface.correlation import CorrelationIdMiddleware
+from .interface.errors import internal_error_response
 
 class ParcelIn(BaseModel):
     state: Literal["MH", "KA"]
@@ -257,7 +264,17 @@ def consent_out(c, token: Optional[str] = None) -> ConsentOut:
     )
 
 
-app = FastAPI(title="Hissa")
+@asynccontextmanager
+async def _lifespan(_: FastAPI):
+    """Single startup load of settings; a bad configuration stops the process."""
+    settings = load_settings(os.environ)
+    configure_logging(settings.log_level)
+    yield
+
+
+app = FastAPI(title="Hissa", lifespan=_lifespan, debug=False)
+app.add_middleware(CorrelationIdMiddleware)
+app.add_exception_handler(Exception, internal_error_response)
 app.include_router(integration.router)  # analysis, packet, GET lendability
 app.include_router(voice_wiring.voice_router())  # /voice/whatsapp/webhook
 

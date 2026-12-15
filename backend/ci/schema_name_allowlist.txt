@@ -1,0 +1,4 @@
+# file :: token :: reason. Each entry is a pre-existing serialised name awaiting an owner decision.
+# Renaming a serialised name needs owner confirmation (compatibility rule), so Stream A does not touch these.
+app/casework.py :: share :: key in the /metrics/women-retention response: share of women retained, a ratio, not a land share. Owner to decide rename or removal.
+app/protections.py :: keep_share :: value (not a field name) of the consent `choice` field; renaming changes stored and serialised data. Owner to decide.
