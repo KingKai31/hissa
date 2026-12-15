@@ -53,7 +53,8 @@ line-length = 120
 target-version = "py311"
 extend-exclude = [
     ".venv",
-    # Legacy flat modules, not yet moved into the four layers. Remove each entry as it is migrated.
+    # Legacy flat modules, not yet moved into the four layers. Shrink plan and target layers: issue #23.
+    # Remove each entry as it is migrated; the list must end at ".venv" only.
     "app/assemble.py",
     "app/audit.py",
     "app/casework.py",

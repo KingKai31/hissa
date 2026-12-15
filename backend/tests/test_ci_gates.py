@@ -70,6 +70,46 @@ def test_manifest_files_are_scanned_and_missing_manifest_fails(tmp_path: Path) -
     assert banned_words.run(tmp_path, tmp_path / "absent.txt")
 
 
-def test_gate_currently_fails_on_existing_claimant_messages() -> None:
-    """Stub is live: existing refusal messages still say 'heir'; Stream F rewrites them."""
-    assert banned_words.main() == 1
+def _tree(tmp_path: Path, body: str) -> tuple[Path, Path]:
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "c.py").write_text(body, encoding="utf-8")
+    manifest = tmp_path / "manifest.txt"
+    manifest.write_text("", encoding="utf-8")
+    return tmp_path, manifest
+
+
+ENTRY = "app/c.py :: 1 :: the heir is told :: pre-existing :: #22\n"
+
+
+def test_temp_allowlist_passes_only_the_exact_string(tmp_path: Path) -> None:
+    root, manifest = _tree(tmp_path, "raise Refusal('c', 'the heir is told')\n")
+    allow = tmp_path / "allow.txt"
+    allow.write_text(ENTRY, encoding="utf-8")
+    assert banned_words.run(root, manifest, allow) == []
+    (root / "app" / "c.py").write_text("raise Refusal('c', 'the heir is told now')\n", encoding="utf-8")
+    result = banned_words.run(root, manifest, allow)
+    assert any("'heir'" in v for v in result) and any("stale allowlist entry" in v for v in result)
+
+
+def test_new_occurrence_of_an_allowed_string_still_fails(tmp_path: Path) -> None:
+    body = "raise Refusal('c', 'the heir is told')\nraise Refusal('d', 'the heir is told')\n"
+    root, manifest = _tree(tmp_path, body)
+    allow = tmp_path / "allow.txt"
+    allow.write_text(ENTRY, encoding="utf-8")
+    assert len(banned_words.run(root, manifest, allow)) == 1
+
+
+def test_allowlist_entry_missing_issue_or_reason_is_rejected(tmp_path: Path) -> None:
+    allow = tmp_path / "allow.txt"
+    for bad in ("app/c.py :: 1 :: s :: reason :: 22\n", "app/c.py :: x :: s :: reason :: #22\n",
+                "app/c.py :: 1 :: s :: :: #22\n"):
+        allow.write_text(bad, encoding="utf-8")
+        with pytest.raises(SystemExit):
+            banned_words.load_temp_allowlist(allow)
+
+
+def test_real_backend_passes_only_through_the_four_listed_messages() -> None:
+    allowed = banned_words.load_temp_allowlist(banned_words.TEMP_ALLOWLIST)
+    assert sum(allowed.values()) == 4
+    assert banned_words.main() == 0
+    assert banned_words.run(banned_words.BACKEND, banned_words.MANIFEST)  # without the allowlist it fails
