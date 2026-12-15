@@ -8,6 +8,7 @@ import banned_words
 import pypdf
 import pytest
 
+from app.domain import wording
 from app.domain.share_gate import GateFacts, Precondition
 from app.main import app
 from app.output import external_gate_facts, get_clock
@@ -56,7 +57,7 @@ def test_packet_response_body_has_no_figure(client):
     # the serialised response body, not an internal object; the base64 PDFs are decoded and scanned below
     body = re.sub(r'"pdf_b64":"[^"]*"', '"pdf_b64":""', r.text)
     assert not FRACTION.search(body)
-    assert not re.search(r"share|figure|portion", body, re.IGNORECASE)
+    assert not re.search(r"share|figure|portion", body.replace(wording.NO_FIGURE_NOTE, ""), re.IGNORECASE)
     for part in ("revenue", "family_view"):
         text = _pdf_text(r.json()[part]["pdf_b64"])
         assert not FRACTION.search(text), part
@@ -174,7 +175,8 @@ def test_rules_engine_figures_reach_no_family_facing_surface(client, facts, monk
     cid = _family(client)
     packet = client.post(f"/cases/{cid}/packet")
     assert packet.status_code == 201
-    surfaces = [re.sub(r'"pdf_b64":"[^"]*"', '"pdf_b64":""', packet.text), client.get(f"/cases/{cid}/pack").text, client.get(f"/cases/{cid}").text,
+    bare = re.sub(r'"pdf_b64":"[^"]*"', '"pdf_b64":""', packet.text)
+    surfaces = [bare, client.get(f"/cases/{cid}/pack").text, client.get(f"/cases/{cid}").text,
                 client.get(f"/cases/{cid}/analysis").text,
                 _pdf_text(packet.json()["revenue"]["pdf_b64"]), _pdf_text(packet.json()["family_view"]["pdf_b64"])]
     for s in surfaces:
