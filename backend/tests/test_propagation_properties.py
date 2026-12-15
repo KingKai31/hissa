@@ -5,9 +5,10 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from app.domain.epistemic import EpistemicState as S
+from app.domain.epistemic import Standing
 from app.domain.evidence import Stance
 from app.domain.evidence_profile import EvidenceProfile, Ordering, Question, compare, meet
-from app.domain.propagation import CycleError, EvidenceGraph, NodeKind
+from app.domain.propagation import CycleError, EvidenceGraph, NodeKind, PathRefusal, PathStrength
 from tests.test_evidence_profile import profiles
 
 N = 6
@@ -18,6 +19,12 @@ operation = st.one_of(
     st.tuples(st.just("stale"), ids),
 )
 operations = st.lists(operation, max_size=40)
+
+
+def _single(g: EvidenceGraph, node: str) -> list[PathStrength]:
+    result = g.path_strengths(node)
+    assert not isinstance(result, PathRefusal)
+    return result
 
 
 def fresh() -> EvidenceGraph:
@@ -46,8 +53,8 @@ def test_contested_never_collapses_under_any_operation_sequence(ops: list[tuple[
     for op in ops:
         apply(g, op)
         for n in contested:
-            assert g.effective_state(n) is S.CONTESTED
-        contested |= {f"n{i}" for i in range(N) if g.effective_state(f"n{i}") is S.CONTESTED}
+            assert g.effective_state(n) is Standing.CONTESTED
+        contested |= {f"n{i}" for i in range(N) if g.effective_state(f"n{i}") is Standing.CONTESTED}
 
 
 @settings(max_examples=300)
@@ -117,8 +124,22 @@ def test_strength_is_monotone_non_increasing_along_a_path(chain: list[EvidencePr
             g.add_dependency(f"p{i}", f"p{i - 1}")
     previous: EvidenceProfile | None = None
     for i in range(len(chain)):
-        (path,) = g.path_strengths(f"p{i}")
+        (path,) = _single(g, f"p{i}")
         assert path.profile is not None
         if previous is not None:
             assert compare(path.profile, previous, q) in (Ordering.LESS, Ordering.EQUAL)
         previous = path.profile
+
+
+@settings(max_examples=300)
+@given(operations)
+def test_contradicted_in_cone_never_reads_supported(ops: list[tuple[object, ...]]) -> None:
+    g = fresh()
+    for op in ops:
+        apply(g, op)
+        for i in range(N):
+            node = f"n{i}"
+            if any(g.own_state(c) is S.CONTRADICTED for c in g.cone(node)):
+                assert g.effective_state(node) is not Standing.SUPPORTED
+            if g.is_contested(node):
+                assert g.effective_state(node) is Standing.CONTESTED

@@ -44,3 +44,15 @@ STANCE_STATE: dict[Stance, EpistemicState] = {
     Stance.SUPPORTS: EpistemicState.SUPPORTED,
     Stance.CONTRADICTS: EpistemicState.CONTRADICTED,
 }
+
+
+class Standing(StrEnum):
+    """What a reader is told about a node in the causal graph: the four Belnap values plus
+    RESTS_ON_CONTRADICTED, for a node with no evidence against it that depends on a
+    CONTRADICTED premise. It is derived, never stored, and never joined."""
+
+    UNKNOWN = "unknown"
+    SUPPORTED = "supported"
+    CONTRADICTED = "contradicted"
+    CONTESTED = "contested"
+    RESTS_ON_CONTRADICTED = "rests_on_contradicted"

@@ -5,13 +5,16 @@ import pytest
 
 from app.domain import propagation
 from app.domain.epistemic import EpistemicState as S
+from app.domain.epistemic import Standing
 from app.domain.evidence import Stance
 from app.domain.evidence_profile import Authenticity, Directness, Question, SourceClass
 from app.domain.propagation import (
+    PATH_LIMIT_REFUSAL_CODE,
     CycleError,
     EvidenceGraph,
     NodeKind,
-    PathLimitError,
+    PathRefusal,
+    PathStrength,
     UnknownNodeError,
 )
 from tests.test_evidence_profile import BASE
@@ -30,8 +33,8 @@ def test_unrelated_weak_fact_does_not_degrade_other_conclusions() -> None:
     g.add_node("conclusion_b", NodeKind.FACT)
     g.add_dependency("conclusion_a", "deed")
     g.add_dependency("conclusion_b", "oral")
-    assert [s.profile for s in g.path_strengths("conclusion_a")] == [STRONG]
-    assert [s.profile for s in g.path_strengths("conclusion_b")] == [WEAK_ORAL]
+    assert [s.profile for s in _paths(g, "conclusion_a")] == [STRONG]
+    assert [s.profile for s in _paths(g, "conclusion_b")] == [WEAK_ORAL]
 
 
 def test_weak_link_on_the_same_path_does_degrade() -> None:
@@ -41,7 +44,7 @@ def test_weak_link_on_the_same_path_does_degrade() -> None:
     g.add_node("c", NodeKind.FACT)
     g.add_dependency("oral", "deed")
     g.add_dependency("c", "oral")
-    (only,) = g.path_strengths("c")
+    (only,) = _paths(g, "c")
     assert only.path == ("deed", "oral", "c")
     assert only.profile is not None
     assert only.profile.source_class is SourceClass.COMPOSITE
@@ -55,7 +58,7 @@ def test_each_proof_path_is_reported_separately() -> None:
     g.add_node("c", NodeKind.FACT)
     g.add_dependency("c", "deed")
     g.add_dependency("c", "oral")
-    by_path = {s.path: s.profile for s in g.path_strengths("c")}
+    by_path = {s.path: s.profile for s in _paths(g, "c")}
     assert by_path == {("deed", "c"): STRONG, ("oral", "c"): WEAK_ORAL}
     assert g.strongest("c", Question.TITLE) == [STRONG]
 
@@ -68,9 +71,9 @@ def test_contested_flag_is_union_over_cone_only() -> None:
     g.add_dependency("b", "a")
     g.record("a", Stance.SUPPORTS)
     g.record("a", Stance.CONTRADICTS)
-    assert g.effective_state("c") is S.CONTESTED
-    assert g.effective_state("b") is S.CONTESTED
-    assert g.effective_state("other") is S.UNKNOWN
+    assert g.effective_state("c") is Standing.CONTESTED
+    assert g.effective_state("b") is Standing.CONTESTED
+    assert g.effective_state("other") is Standing.UNKNOWN
     assert g.own_state("c") is S.UNKNOWN
 
 
@@ -143,5 +146,30 @@ def test_path_explosion_refused(monkeypatch: pytest.MonkeyPatch) -> None:
         g.add_node(n, NodeKind.FACT)
     for r in ("r1", "r2", "r3"):
         g.add_dependency("c", r)
-    with pytest.raises(PathLimitError):
-        g.path_strengths("c")
+    refusal = g.path_strengths("c")
+    assert isinstance(refusal, PathRefusal)
+    assert refusal.code == PATH_LIMIT_REFUSAL_CODE
+    assert "2" in refusal.reason
+    assert g.strongest("c", Question.TITLE) == refusal
+
+
+def test_conclusion_resting_on_contradicted_premise_is_not_supported() -> None:
+    g = EvidenceGraph()
+    for n in ("premise", "mid", "c", "bystander"):
+        g.add_node(n, NodeKind.FACT)
+    g.add_dependency("mid", "premise")
+    g.add_dependency("c", "mid")
+    g.record("premise", Stance.CONTRADICTS)
+    g.record("c", Stance.SUPPORTS)
+    assert g.effective_state("premise") is Standing.CONTRADICTED
+    assert g.effective_state("c") is Standing.RESTS_ON_CONTRADICTED
+    assert g.effective_state("mid") is Standing.RESTS_ON_CONTRADICTED
+    assert g.effective_state("bystander") is Standing.UNKNOWN
+    g.record("premise", Stance.SUPPORTS)
+    assert g.effective_state("c") is Standing.CONTESTED
+
+
+def _paths(g: EvidenceGraph, node: str) -> list[PathStrength]:
+    result = g.path_strengths(node)
+    assert not isinstance(result, PathRefusal)
+    return result

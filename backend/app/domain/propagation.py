@@ -4,14 +4,19 @@ Responsible for: the acyclic dependency graph; strength computed per proof path 
 weakest-link meet along that path; contested flags as a union over the causal cone;
 staleness flowing to every dependent.
 Must not: compute a global minimum over unrelated nodes, collapse CONTESTED, allow a
-cycle (it is a hard error), clear staleness (re-issue belongs to the lifecycle), or
-import any other layer.
+cycle (it is a hard error), clear staleness (re-issue belongs to the lifecycle), raise
+for a path explosion (it is returned as a refusal), or import any other layer.
+
+Known imprecision: the meet of two different source classes is COMPOSITE, a valid lower
+bound but not the greatest one. Consequence: some conclusions read weaker than they are.
+This is deliberate and sound; replacing it with a "closer" join would risk overstating
+strength. Do not fix it by raising the bound.
 """
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 
-from app.domain.epistemic import STANCE_STATE, EpistemicState, join
+from app.domain.epistemic import STANCE_STATE, EpistemicState, Standing, join
 from app.domain.evidence import Stance
 from app.domain.evidence_profile import EvidenceProfile, Question, maximal, meet
 
@@ -36,8 +41,20 @@ class UnknownNodeError(KeyError):
     """Raised when an operation names a node that was never added."""
 
 
-class PathLimitError(Exception):
-    """Raised when a node has more proof paths than MAX_PROOF_PATHS."""
+PATH_LIMIT_REFUSAL_CODE = "path_limit_exceeded"
+
+
+@dataclass(frozen=True)
+class PathRefusal:
+    """Returned, never raised, when a node has more proof paths than MAX_PROOF_PATHS.
+    The code is stable; the refusal catalogue maps it to claimant-facing wording."""
+
+    code: str
+    reason: str
+
+
+class _PathLimitExceeded(Exception):
+    """Internal signal inside proof_paths; converted to PathRefusal before it leaves this module."""
 
 
 @dataclass(frozen=True)
@@ -113,11 +130,19 @@ class EvidenceGraph:
         """True if anything in the causal cone is contested."""
         return any(self._own[n] == EpistemicState.CONTESTED for n in self.cone(node_id))
 
-    def effective_state(self, node_id: str) -> EpistemicState:
-        """CONTESTED if the cone is contested, otherwise the node's own state."""
+    def effective_state(self, node_id: str) -> Standing:
+        """What a reader may be told. CONTESTED if anything in the cone is contested; else the
+        node's own CONTRADICTED; else RESTS_ON_CONTRADICTED if any premise in the cone is
+        CONTRADICTED (never SUPPORTED, and not CONTRADICTED since the node itself has no
+        evidence against it); else the node's own state."""
         if self.is_contested(node_id):
-            return EpistemicState.CONTESTED
-        return self._own[node_id]
+            return Standing.CONTESTED
+        own = self._own[node_id]
+        if own == EpistemicState.CONTRADICTED:
+            return Standing.CONTRADICTED
+        if any(self._own[n] == EpistemicState.CONTRADICTED for n in self.cone(node_id) if n != node_id):
+            return Standing.RESTS_ON_CONTRADICTED
+        return Standing(own.value)
 
     def mark_stale(self, node_id: str) -> frozenset[str]:
         """Mark a node and every dependent, transitively, stale. Returns the newly stale set."""
@@ -153,17 +178,21 @@ class EvidenceGraph:
             if not premises:
                 count += 1
                 if count > MAX_PROOF_PATHS:
-                    raise PathLimitError(node_id)
+                    raise _PathLimitExceeded
                 yield suffix
                 continue
             for p in sorted(premises):
                 stack.append((p, (p, *suffix)))
 
-    def path_strengths(self, node_id: str) -> list[PathStrength]:
+    def path_strengths(self, node_id: str) -> list[PathStrength] | PathRefusal:
         """Weakest-link meet along each proof path of node_id separately. Nodes outside
-        the cone never influence the result."""
+        the cone never influence the result. Over MAX_PROOF_PATHS returns a PathRefusal."""
         out: list[PathStrength] = []
-        for path in self.proof_paths(node_id):
+        try:
+            paths = list(self.proof_paths(node_id))
+        except _PathLimitExceeded:
+            return PathRefusal(PATH_LIMIT_REFUSAL_CODE, f"more than {MAX_PROOF_PATHS} proof paths")
+        for path in paths:
             profile: EvidenceProfile | None = None
             for n in path:
                 p = self._profile[n]
@@ -172,9 +201,12 @@ class EvidenceGraph:
             out.append(PathStrength(path, profile))
         return out
 
-    def strongest(self, node_id: str, question: Question) -> list[EvidenceProfile]:
+    def strongest(self, node_id: str, question: Question) -> list[EvidenceProfile] | PathRefusal:
         """Maximal path strengths; several are returned when paths are incomparable."""
-        return maximal([s.profile for s in self.path_strengths(node_id) if s.profile is not None], question)
+        strengths = self.path_strengths(node_id)
+        if isinstance(strengths, PathRefusal):
+            return strengths
+        return maximal([s.profile for s in strengths if s.profile is not None], question)
 
     def topological_order(self) -> list[str]:
         """Premises before dependents. Raises CycleError if the graph is somehow cyclic."""
