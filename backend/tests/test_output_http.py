@@ -105,7 +105,7 @@ def test_gate_is_closed_by_default_and_names_every_unmet_precondition(client):
     r = client.get(f"/cases/{cid}/gated-figure")
     j = r.json()
     assert j["available"] is False and "figures" not in j
-    assert {u["code"] for u in j["unmet"]} >= {"gate_" + n for n in OWNED_BY_OTHER_STREAMS}
+    assert {u["code"] for u in j["unmet"]} >= {"GATE_" + n.upper() for n in OWNED_BY_OTHER_STREAMS}
     assert not FRACTION.search(r.text)
     assert banned_words.scan_serialised(j) == []
 
@@ -127,7 +127,7 @@ def test_each_missing_precondition_alone_withholds_the_figure(client, facts, nam
     r = client.get(f"/cases/{cid}/gated-figure")
     j = r.json()
     assert j["available"] is False and "figures" not in j and not FRACTION.search(r.text)
-    assert [u["code"] for u in j["unmet"]] == ["gate_" + name]
+    assert [u["code"] for u in j["unmet"]] == ["GATE_" + name.upper()]
 
 
 def test_incomplete_case_withholds_the_figure_with_engine_precondition_unmet(client, facts):

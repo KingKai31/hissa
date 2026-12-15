@@ -12,35 +12,24 @@ from datetime import date
 from typing import Protocol
 
 from .clocks import DateRange
-from .lifecycle_refusals import (
-    CASE_SUSPENDED,
-    CASE_TERMINAL,
-    INVALID_TRANSITION,
-    NOT_A_PERMANENT_REFUSAL,
-    LifecycleRefusal,
-)
 from .phases import ACTION_FOR_TARGET, FORWARD, TERMINAL, Action, Phase, reached
+from .refusals import RefusalCode, refuse
+from .routing import Refused, Resolved
 from .suspends import SPEC_BY_KIND, CaseFacts, DeathFact, EvalContext, SuspendKind, open_kinds
 
-PERMANENT_REFUSAL_CODES = frozenset({"tribal_area_excluded", "goa_civil_code_route", "outside_launch_jurisdiction"})
+# Refusals no later fact in this file can lift: the law itself excludes the case.
+PERMANENT_REFUSAL_CODES = frozenset(
+    {
+        RefusalCode.SCHEDULED_TRIBE_EXCLUDED,
+        RefusalCode.SIXTH_SCHEDULE_BARRED,
+        RefusalCode.ART_371A_NAGALAND,
+        RefusalCode.ART_371G_MIZORAM,
+        RefusalCode.GOA_CIVIL_CODE_ROUTE,
+    }
+)
 
 
-@dataclass(frozen=True)
-class Selected:
-    """Selector outcome: exactly one rule module."""
-
-    rule_id: str
-
-
-@dataclass(frozen=True)
-class Refused:
-    """Selector outcome: zero, several or unusable matches; the selector never guesses."""
-
-    code: str
-    reason: str
-
-
-RouteOutcome = Selected | Refused
+RouteOutcome = Resolved | Refused
 
 
 class RuleSelector(Protocol):
@@ -95,7 +84,7 @@ def reconcile(case: Case, facts: CaseFacts, ctx: EvalContext) -> Case:
 
 def _require_live(case: Case) -> None:
     if case.phase in TERMINAL:
-        raise LifecycleRefusal(CASE_TERMINAL, f"case is {case.phase.value}; open a new case")
+        raise refuse(RefusalCode.CASE_TERMINAL, f"case is {case.phase.value}; open a new case")
 
 
 def can(case: Case, facts: CaseFacts, ctx: EvalContext, action: Action) -> bool:
@@ -110,15 +99,15 @@ def advance(case: Case, facts: CaseFacts, ctx: EvalContext) -> Case:
     live = reconcile(case, facts, ctx)
     target = FORWARD.get(live.phase)
     if target is None:
-        raise LifecycleRefusal(INVALID_TRANSITION, f"no forward move from {live.phase.value}")
+        raise refuse(RefusalCode.INVALID_TRANSITION, f"no forward move from {live.phase.value}")
     action = ACTION_FOR_TARGET.get(target)
     blocking = blocked_by(live, Action.ADVANCE) + (blocked_by(live, action) if action else ())
     if blocking:
-        raise LifecycleRefusal(CASE_SUSPENDED, "blocked by: " + ", ".join(k.value for k in dict.fromkeys(blocking)))
+        raise refuse(RefusalCode.CASE_SUSPENDED, "blocked by: " + ", ".join(k.value for k in dict.fromkeys(blocking)))
     if target is Phase.NOTICE and not facts.heir_ids:
-        raise LifecycleRefusal(INVALID_TRANSITION, "no heirs recorded")
+        raise refuse(RefusalCode.INVALID_TRANSITION, "no heirs recorded")
     if target is Phase.ORDER_RECORDED and facts.order_recorded_on is None:
-        raise LifecycleRefusal(INVALID_TRANSITION, "no order recorded")
+        raise refuse(RefusalCode.INVALID_TRANSITION, "no order recorded")
     entry = HistoryEntry(ctx.today, "advanced", target.value)
     stale = False if target is Phase.PACKET_READY else live.pack_stale
     moved = replace(live, phase=target, history=live.history + (entry,), pack_stale=stale)
@@ -128,7 +117,7 @@ def advance(case: Case, facts: CaseFacts, ctx: EvalContext) -> Case:
 def _exit(case: Case, phase: Phase, reason: str, today: date) -> Case:
     _require_live(case)
     if not reason.strip():
-        raise LifecycleRefusal(INVALID_TRANSITION, "a reason is required")
+        raise refuse(RefusalCode.INVALID_TRANSITION, "a reason is required")
     entry = HistoryEntry(today, "terminal", f"{phase.value}: {reason}")
     return replace(case, phase=phase, open_suspends=(), history=case.history + (entry,), terminal_reason=reason)
 
@@ -143,11 +132,11 @@ def refer(case: Case, target: str, today: date) -> Case:
     return _exit(case, Phase.REFERRED, target, today)
 
 
-def refuse_permanently(case: Case, code: str, today: date) -> Case:
+def refuse_permanently(case: Case, code: RefusalCode, today: date) -> Case:
     """Terminal refusal, only for codes that no later fact can change."""
     if code not in PERMANENT_REFUSAL_CODES:
-        raise LifecycleRefusal(NOT_A_PERMANENT_REFUSAL, f"{code} is a suspend, not a terminal refusal")
-    return _exit(case, Phase.REFUSED, code, today)
+        raise refuse(RefusalCode.NOT_A_PERMANENT_REFUSAL, f"{code.value} is a suspend, not a terminal refusal")
+    return _exit(case, Phase.REFUSED, code.value, today)
 
 
 @dataclass(frozen=True)
@@ -166,20 +155,20 @@ def correct_death_date(
     """Replace a death's alleged date and re-run rule selection; never keep the old rule."""
     _require_live(case)
     if not any(d.person_id == person_id for d in facts.deaths):
-        raise LifecycleRefusal(INVALID_TRANSITION, "unknown person")
+        raise refuse(RefusalCode.INVALID_TRANSITION, "unknown person")
     deaths = tuple(replace(d, alleged=alleged) if d.person_id == person_id else d for d in facts.deaths)
     previous = dict(facts.governing_rules).get(person_id)
     outcome = selector.select(alleged)
     kept = tuple((p, r) for p, r in facts.governing_rules if p != person_id)
     new_rule: str | None = None
-    if isinstance(outcome, Selected):
-        new_rule = outcome.rule_id
+    if isinstance(outcome, Resolved):
+        new_rule = outcome.module_id
         kept = kept + ((person_id, new_rule),)
     new_facts = replace(facts, deaths=deaths, governing_rules=kept)
     detail = (
         f"{person_id}: {previous} -> {new_rule}"
-        if isinstance(outcome, Selected)
-        else (f"{person_id}: {previous} -> refused({outcome.code})")
+        if isinstance(outcome, Resolved)
+        else (f"{person_id}: {previous} -> refused({outcome.primary.code.value})")
     )
     note = HistoryEntry(ctx.today, "death_date_corrected", detail)
     updated = reconcile(replace(case, history=case.history + (note,)), new_facts, ctx)
@@ -189,5 +178,5 @@ def correct_death_date(
 def add_death(facts: CaseFacts, person_id: str, alleged: DateRange | None) -> CaseFacts:
     """Record a further death mid-process; it enters with no heir graph and no rule yet."""
     if any(d.person_id == person_id for d in facts.deaths):
-        raise LifecycleRefusal(INVALID_TRANSITION, "death already recorded")
+        raise refuse(RefusalCode.INVALID_TRANSITION, "death already recorded")
     return replace(facts, deaths=facts.deaths + (DeathFact(person_id, alleged),))
