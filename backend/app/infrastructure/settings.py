@@ -6,10 +6,9 @@ Must not: supply defaults for anything security-relevant, or be read ad hoc
 """
 from collections.abc import Mapping
 from enum import StrEnum
-
-from cryptography.fernet import Fernet
 from urllib.parse import urlsplit
 
+from cryptography.fernet import Fernet
 from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError, field_validator, model_validator
 
 DEFAULT_LOG_LEVEL = "INFO"
