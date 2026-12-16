@@ -1,0 +1,131 @@
+@import './fonts.css';
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Shared looks, so every screen draws cards, fields, links and headings the same way. */
+@layer components {
+  .card {
+    @apply relative rounded-card border border-border bg-surface p-4 shadow-card sm:p-6;
+  }
+  .card-title {
+    @apply mb-3 text-lg font-semibold;
+  }
+  .page-title {
+    @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+  }
+  .purpose {
+    @apply mt-2 max-w-2xl text-base text-text-secondary;
+  }
+  .label {
+    @apply text-xs font-semibold text-text-tertiary;
+  }
+  .shell {
+    @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+  }
+  /* Negative tracking breaks Indic clusters. */
+  :lang(mr) .page-title,
+  :lang(kn) .page-title {
+    letter-spacing: normal;
+  }
+  .field-label {
+    @apply block text-sm font-medium text-text-secondary;
+  }
+  .field {
+    @apply mt-1.5 block min-h-touch w-full rounded-field border border-border-strong bg-surface px-4 py-3 text-base font-normal text-text-primary;
+  }
+  /* The ring replaces the outline; the transparent outline still shows in forced-colours mode. */
+  .field:focus,
+  .field:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: 0 0 0 3px hsl(var(--color-accent) / 0.3);
+  }
+  .link {
+    @apply text-accent-text hover:underline;
+  }
+  .nav-link {
+    @apply flex min-h-touch items-center text-text-secondary hover:text-text-primary;
+  }
+  .nav-link[aria-current] {
+    @apply font-semibold text-text-primary;
+  }
+  .code-badge {
+    @apply inline-block break-all rounded-badge border border-border px-1.5 font-mono text-xs text-text-secondary;
+  }
+}
+
+@layer base {
+  /* Any element with lang (or a .font-* class) picks its own face, including mixed-language pages. */
+  :root,
+  :lang(en),
+  .font-latin {
+    --font-sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+  }
+  :lang(hi),
+  :lang(mr),
+  .font-devanagari {
+    --font-sans: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+    --font-heading: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+  }
+  :lang(kn),
+  .font-kannada {
+    --font-sans: 'Noto Sans Kannada', 'Inter', system-ui, sans-serif;
+    --font-heading: 'Noto Sans Kannada', 'Inter', system-ui, sans-serif;
+  }
+
+  [lang],
+  .font-latin,
+  .font-devanagari,
+  .font-kannada {
+    font-family: var(--font-sans);
+  }
+
+  summary {
+    @apply flex min-h-touch cursor-pointer items-center gap-2;
+  }
+
+  body {
+    @apply bg-bg font-sans text-base text-text-primary antialiased;
+    overflow-wrap: break-word;
+  }
+  /* Indic vowel signs need more vertical room than Latin. */
+  :lang(hi),
+  :lang(mr),
+  :lang(kn) {
+    --lh-xs: 1.7;
+    --lh-sm: 1.75;
+    --lh-base: 1.8;
+    --lh-lg: 1.7;
+    --lh-xl: 1.6;
+    --lh-2xl: 1.55;
+    --lh-3xl: 1.5;
+    line-height: 1.8;
+  }
+
+  h1,
+  h2,
+  .card-title {
+    font-family: var(--font-heading);
+  }
+
+  b,
+  strong {
+    font-weight: 600;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
