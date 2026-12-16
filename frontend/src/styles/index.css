@@ -11,10 +11,24 @@
     @apply relative rounded-card border border-border bg-surface p-4 shadow-card sm:p-6;
   }
   .card-title {
-    @apply mb-3 text-lg font-bold;
+    @apply mb-3 text-lg font-semibold;
   }
   .page-title {
-    @apply text-2xl font-semibold;
+    @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+  }
+  .purpose {
+    @apply mt-2 max-w-2xl text-base text-text-secondary;
+  }
+  .label {
+    @apply text-xs font-semibold text-text-tertiary;
+  }
+  .shell {
+    @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+  }
+  /* Negative tracking breaks Indic clusters. */
+  :lang(mr) .page-title,
+  :lang(kn) .page-title {
+    letter-spacing: normal;
   }
   .field-label {
     @apply block text-sm font-medium text-text-secondary;
@@ -69,6 +83,10 @@
     font-family: var(--font-sans);
   }
 
+  summary {
+    @apply flex min-h-touch cursor-pointer items-center gap-2;
+  }
+
   body {
     @apply bg-bg font-sans text-base text-text-primary antialiased;
     overflow-wrap: break-word;
@@ -83,6 +101,7 @@
     --lh-lg: 1.7;
     --lh-xl: 1.6;
     --lh-2xl: 1.55;
+    --lh-3xl: 1.5;
     line-height: 1.8;
   }
 

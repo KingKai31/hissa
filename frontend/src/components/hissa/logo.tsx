@@ -1,12 +1,12 @@
-/* Three rising bars, for shares. Decorative: the wordmark beside it names the app. */
+/* Three stacked records. Decorative: the wordmark beside it names the app. */
 export function Logo() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-8 w-8 shrink-0 text-accent">
-      <rect width="24" height="24" rx="7" fill="currentColor" />
-      <g className="text-accent-contrast" fill="currentColor">
-        <rect x="6" y="12" width="3" height="6" rx="1.5" />
-        <rect x="10.5" y="9" width="3" height="9" rx="1.5" />
-        <rect x="15" y="6" width="3" height="12" rx="1.5" />
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-text-primary">
+      <rect width="24" height="24" rx="6" fill="currentColor" />
+      <g className="text-surface" fill="currentColor">
+        <rect x="6" y="6.5" width="12" height="2.5" rx="1" />
+        <rect x="6" y="11" width="12" height="2.5" rx="1" />
+        <rect x="6" y="15.5" width="7" height="2.5" rx="1" />
       </g>
     </svg>
   )

@@ -1,25 +1,25 @@
 /* HSL channels, so Tailwind opacity modifiers (bg-accent/10) work. Values: HISSA frontend spec. */
 :root {
-  --color-bg: 40 12% 96%;
+  --color-bg: 220 24% 98%;
   --color-surface: 0 0% 100%;
-  --color-surface-muted: 40 10% 93%;
-  --color-border: 40 8% 85%;
-  --color-border-strong: 220 6% 48%;
-  --color-text-primary: 220 18% 12%;
-  --color-text-secondary: 220 9% 34%;
-  --color-text-tertiary: 220 7% 40%;
-  --color-accent: 212 55% 32%;
-  --color-accent-text: 212 58% 30%;
-  --color-accent-hover: 212 60% 26%;
-  --color-accent-subtle: 212 30% 94%;
+  --color-surface-muted: 220 20% 95%;
+  --color-border: 220 17% 89%;
+  --color-border-strong: 220 10% 50%;
+  --color-text-primary: 222 32% 11%;
+  --color-text-secondary: 220 14% 31%;
+  --color-text-tertiary: 220 10% 41%;
+  --color-accent: 221 72% 43%;
+  --color-accent-text: 221 72% 39%;
+  --color-accent-hover: 221 74% 35%;
+  --color-accent-subtle: 220 72% 96%;
   --color-accent-contrast: 0 0% 100%;
   --color-proposed-border: 40 30% 46%;
   --color-proposed-bg: 45 40% 96%;
   --color-success: 155 30% 27%;
   --color-success-subtle: 150 20% 94%;
-  --color-notice: 40 10% 93%;
+  --color-notice: 220 20% 95%;
   --color-warning: 34 60% 30%;
-  --color-warning-subtle: 35 15% 94%;
+  --color-warning-subtle: 40 30% 95%;
   --color-danger: 8 45% 36%;
   --color-danger-subtle: 5 15% 94%;
   --color-info: 262 25% 40%;
@@ -41,19 +41,19 @@
 
 :root.dark,
 .dark {
-  --color-bg: 220 10% 9%;
-  --color-surface: 220 9% 13%;
-  --color-surface-muted: 220 8% 17%;
-  --color-border: 220 7% 24%;
-  --color-border-strong: 220 6% 52%;
-  --color-text-primary: 40 10% 91%;
-  --color-text-secondary: 40 6% 72%;
-  --color-text-tertiary: 40 4% 64%;
-  --color-accent: 212 55% 70%;
-  --color-accent-text: 212 60% 76%;
-  --color-accent-hover: 212 60% 76%;
-  --color-accent-subtle: 212 22% 18%;
-  --color-accent-contrast: 220 15% 10%;
+  --color-bg: 222 18% 8%;
+  --color-surface: 222 15% 12%;
+  --color-surface-muted: 222 13% 16%;
+  --color-border: 222 12% 23%;
+  --color-border-strong: 220 8% 54%;
+  --color-text-primary: 220 20% 93%;
+  --color-text-secondary: 220 12% 74%;
+  --color-text-tertiary: 220 9% 66%;
+  --color-accent: 218 90% 72%;
+  --color-accent-text: 218 92% 78%;
+  --color-accent-hover: 218 92% 79%;
+  --color-accent-subtle: 220 36% 18%;
+  --color-accent-contrast: 222 40% 9%;
   --color-proposed-border: 40 30% 55%;
   --color-proposed-bg: 40 18% 17%;
   --color-success: 155 28% 62%;

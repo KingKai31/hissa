@@ -8,7 +8,7 @@ export function EvidenceCard({ lines }: { lines: string[] }) {
     <section data-evidence-card aria-label={t('evidenceCard')} className="card">
       <ol>
         {lines.map((line, i) => (
-          <li key={line} className={`py-3 ${weight[Math.min(i, 2)]}`}>{line}</li>
+          <li key={line} lang="en" className={`py-3 ${weight[Math.min(i, 2)]}`}>{line}</li>
         ))}
       </ol>
     </section>
