@@ -794,7 +794,7 @@ export const en = {
   "verdict.pauseLifts": "The pause lifts when this is met.",
   "verdict.openLine": "This case is open: nothing in it is refused or paused.",
   "verdict.openChange": "A new fact that raised a refusal or a pause.",
-  "verdict.openWaiting": "A new fact could raise a refusal or a pause. Its next stage is still waiting:",
+  "verdict.openWaiting": "The next stage opens once this is resolved",
   "verdict.change": "What would change this:",
   "head.allCases": "← All cases",
   "head.case": "Case",

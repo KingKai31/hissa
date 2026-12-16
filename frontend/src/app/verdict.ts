@@ -59,6 +59,7 @@ export function verdict({ state, refusals = [], suspends = [] }: Pick<Overview, 
     short: 'verdict.open',
     headline: 'verdict.openLine',
     change: waiting ? 'verdict.openWaiting' : 'verdict.openChange',
-    server: waiting ? plain(why) : undefined,
+    // In brackets, so any server wording finishes our sentence.
+    server: waiting ? `(${plain(why).replace(/\.$/, '')}).` : undefined,
   }
 }
