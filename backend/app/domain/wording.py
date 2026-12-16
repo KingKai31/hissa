@@ -12,7 +12,8 @@ CARD_LEGAL_TRUTH_NOT_SETTLED = "The entry does not settle who holds the right"
 
 MUTATION_BANNER_TITLE = "About a mutation entry"
 MUTATION_BANNER_BODY = (
-    "A mutation entry records that an office noted a change. It is kept for revenue purposes and does not decide who holds the right."
+    "A mutation entry records that an office noted a change. It is kept "
+    "for revenue purposes and does not decide who holds the right."
 )
 QUOTE_BHIMABAI = "does not create or extinguish the title over such land"
 CITE_BHIMABAI = "Bhimabai Mahadeo Kambekar"

@@ -9,7 +9,7 @@
       ],
       "issued_at": "2026-01-01T00:00:00+00:00",
       "mutation_banner": {
-        "body": "A mutation entry records that an office noted a change. It is a revenue record, not a decision on ownership.",
+        "body": "A mutation entry records that an office noted a change. It is kept for revenue purposes and does not decide who holds the right.",
         "quotes": [
           {
             "source": "Bhimabai Mahadeo Kambekar",
@@ -74,7 +74,7 @@
     "route_refusal_for_early_date": [
       {
         "code": "KARNATAKA_S6A_UNVERIFIED",
-        "reason": "For events before 2005-09-09 the Karnataka s.6A amendment may govern and its commencement is unverified.",
+        "reason": "For events before 2005-09-09 the Karnataka s.6A amendment may govern, and its commencement date is not established.",
         "resolving_document": "Karnataka Gazette notification commencing Karnataka Act 23 of 1994, s.2; the consolidation prints the text and citation but no commencement date.",
         "rests_on": "Hindu Succession Act 1956 s.6A (Karnataka amendment), Karnataka Act 23 of 1994."
       }
