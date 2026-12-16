@@ -1,6 +1,5 @@
 /* One plain sentence for what the system concluded about a case. Reads only what the server sent;
    it decides nothing of its own. Our words are catalogue keys; `server` is the server's English. */
-import { plain } from '@/components/hissa/wording'
 import type { RefusalInfo } from '@/components/hissa/refusal'
 import type { Key } from '@/i18n'
 import { isStop, type Overview } from '@/screens/overview/model'
@@ -36,7 +35,7 @@ export function verdict({ state, refusals = [], suspends = [] }: Pick<Overview, 
       kind: 'refused',
       short: `verdict.${kind}`,
       headline: `verdict.${kind}Line`,
-      ...(first.resolving_document ? { server: plain(first.resolving_document) } : { change: 'refusal.noDocument' }),
+      ...(first.resolving_document ? { server: first.resolving_document } : { change: 'refusal.noDocument' }),
     }
   }
   if (suspends.length > 0) {
@@ -48,7 +47,7 @@ export function verdict({ state, refusals = [], suspends = [] }: Pick<Overview, 
       headline: all ? 'verdict.pausedLine' : 'verdict.partlyLine',
       blocks: all ? undefined : blocks,
       change: 'verdict.pauseLifts',
-      server: plain(suspends.map((s) => s.reason).join(' ')),
+      server: suspends.map((s) => s.reason).join(' '),
     }
   }
   const next = state.transitions.find((x) => !isStop(x.to_state))
@@ -60,6 +59,6 @@ export function verdict({ state, refusals = [], suspends = [] }: Pick<Overview, 
     headline: 'verdict.openLine',
     change: waiting ? 'verdict.openWaiting' : 'verdict.openChange',
     // In brackets, so any server wording finishes our sentence.
-    server: waiting ? `(${plain(why).replace(/\.$/, '')}).` : undefined,
+    server: waiting ? `(${why.replace(/\.$/, '')}).` : undefined,
   }
 }

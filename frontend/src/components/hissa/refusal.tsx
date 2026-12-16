@@ -1,6 +1,5 @@
 /* A named refusal and a suspend. The reason and the provision are the product, so both always show. */
 import { useI18n, type Key } from '@/i18n'
-import { plain } from './wording'
 import type { Suspend } from '@/screens/overview/model'
 
 export type RefusalInfo = {
@@ -38,17 +37,17 @@ export function RefusalNotice({ refusal, translated }: { refusal: RefusalInfo; t
         <div className={part}>
           <dt className="label">{t('refusal.plain')}</dt>
           <dd>
-            <p lang={server} className="text-lg font-medium sm:text-xl">{plain(refusal.reason)}</p>
-            {refusal.detail && <p lang={server} className="mt-1 text-sm text-text-secondary">{plain(refusal.detail)}</p>}
+            <p lang={server} className="text-lg font-medium sm:text-xl">{refusal.reason}</p>
+            {refusal.detail && <p lang={server} className="mt-1 text-sm text-text-secondary">{refusal.detail}</p>}
           </dd>
         </div>
         <div className={part}>
           <dt className="label">{t('refusal.provision')}</dt>
-          <dd data-provision lang={refusal.rests_on ? 'en' : undefined} className={refusal.rests_on ? 'font-statute text-lg' : undefined}>{refusal.rests_on ? plain(refusal.rests_on) : t('refusal.noProvision')}</dd>
+          <dd data-provision lang={refusal.rests_on ? 'en' : undefined} className={refusal.rests_on ? 'font-statute text-lg' : undefined}>{refusal.rests_on ? refusal.rests_on : t('refusal.noProvision')}</dd>
         </div>
         <div className={part}>
           <dt className="label">{t('refusal.settles')}</dt>
-          <dd data-resolving-document lang={refusal.resolving_document ? server : undefined}>{refusal.resolving_document ? plain(refusal.resolving_document) : t('refusal.noDocument')}</dd>
+          <dd data-resolving-document lang={refusal.resolving_document ? server : undefined}>{refusal.resolving_document ? refusal.resolving_document : t('refusal.noDocument')}</dd>
         </div>
         <div className={`${part} bg-surface-muted`}>
           <dt className="label">{t('refusal.code')}</dt>
@@ -71,7 +70,7 @@ export function Suspended({ suspends, blocked }: { suspends: Suspend[]; blocked?
       <ul className="mt-2 divide-y divide-border">
         {suspends.map((s) => (
           <li key={s.code} data-suspend={s.code} className="py-3">
-            <p lang="en" className="text-lg">{plain(s.reason)}</p>
+            <p lang="en" className="text-lg">{s.reason}</p>
             {s.blocks.length > 0 && <p className="mt-1 text-sm text-text-secondary">{t('suspend.holds', { list: actionWords(s.blocks, t) })}</p>}
             <code className="code-badge mt-2">{s.code}</code>
           </li>
