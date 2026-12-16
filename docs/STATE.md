@@ -25,3 +25,7 @@ Session 3
 ## fix-demo-overview, 2026-12-16
 - Done: lifecycle deaths carry name and alleged date; demo_seed seeds the four screen cases (old walk-through behind --stage).
 - Next step: review and merge.
+
+## rtc-field-check, 2026-12-16
+- Done: docs/RTC_FIELD_CHECK.md; issues #43-#46. No code.
+- Next step: review and merge.
