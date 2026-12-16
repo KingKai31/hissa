@@ -76,7 +76,6 @@ Open the browser's developer tools, Network tab, and repeat the action.
 
 - Container disk is wiped on every deploy and spin-down; only Postgres persists. Without files in `data/raw`, valuation figures are synthetic.
 - Only the API is deployed, not the outbox worker or MCP server.
-- Supabase exposes the `public` schema through its own REST API: check its Security Advisor for tables without row-level security (`api_keys` in particular) before loading anything that is not synthetic.
 
 ## Local compose
 
