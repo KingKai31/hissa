@@ -107,7 +107,7 @@ function Screens() {
       <header className="bg-surface">
         <div className="shell flex flex-wrap items-center gap-x-1 py-2 sm:gap-x-4">
           <a href="/" className="flex min-h-touch items-center gap-2 text-lg font-semibold"><Logo />{t('app')}</a>
-          <nav aria-label={t('ui.navMain')} className="ml-3 sm:ml-4">
+          <nav aria-label={t('ui.navMain')} className="ml-4 hidden sm:block">
             <a href="/" className="nav-link text-sm" aria-current={route.page === 'list' ? 'page' : undefined}>{t('cases')}</a>
           </nav>
           <LanguageSwitcher className="ml-auto" />

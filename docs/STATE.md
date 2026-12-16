@@ -41,3 +41,5 @@ Session 3
 - Done: light-first theme; verdict line on overview and pack; refusal and pause panels rebuilt; nine dead tabs replaced by Conclusion and Pack; case list shows each conclusion. Screenshots in docs/screenshots/ui-redesign/.
 - Open: server strings say "verified" and "heirs" (reworded at display in components/hissa/wording.ts; fix in backend); no language switcher, new copy is English only; documents and defects screens are seed data and unlinked.
 - Next step: review and merge.
+
+Merged ui-design-system (PR 50): all redesign strings are catalogue keys in en/kn/mr (model-written kn/mr, unreviewed); server text is tagged lang="en". Next: review and merge PR 52.
