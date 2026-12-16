@@ -26,6 +26,7 @@ VALIDATION_ERROR_CODE = "INVALID_REQUEST"
 VALIDATION_ERROR_REASON = "The request is malformed or names a value we do not accept."
 VALIDATION_ERROR_STATUS = 422
 LIFECYCLE_PATH_MARKER = "/lifecycle"
+CASE_READ_SUFFIXES = ("/documents", "/defects")
 CONFLICT_STATUS = 409
 REFUSAL_STATUS = 422
 NOT_FOUND_STATUS = 404
@@ -77,8 +78,9 @@ def service_error_response(_: Request, exc: Exception) -> JSONResponse:
 
 
 async def validation_error_response(request: Request, exc: Exception) -> JSONResponse:
-    """Lifecycle routes get the stable envelope; legacy routes keep FastAPI's own 422 body."""
-    if LIFECYCLE_PATH_MARKER in request.url.path:
+    """Lifecycle routes and case reads get the stable envelope; legacy routes keep FastAPI's own 422 body."""
+    path = request.url.path
+    if LIFECYCLE_PATH_MARKER in path or (request.method == "GET" and path.endswith(CASE_READ_SUFFIXES)):
         _log.info("request rejected at the boundary", extra={"error_type": type(exc).__name__})
         return envelope(VALIDATION_ERROR_CODE, VALIDATION_ERROR_REASON, VALIDATION_ERROR_STATUS)
     assert isinstance(exc, RequestValidationError)  # noqa: S101
