@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from 'motion/react'
 import { StatusBadge } from '@/components/hissa/status-badge'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
-import { isStop, MISMATCH, REFERRAL, WORKFLOW, type CaseState } from './model'
+import { RefusalNotice } from '@/components/hissa/refusal'
+import { isStop, WORKFLOW, type CaseState } from './model'
 
 type Position = 'done' | 'current' | 'pending'
 
@@ -41,16 +42,13 @@ function Tile({ value, position, note, tone, step }: { value: string; position: 
 export function WorkflowStepper({ state, onMove }: { state: CaseState; onMove: (to: string) => void }) {
   const { code } = useI18n()
   const stopped = isStop(state.state)
-  const mismatch = state.state === MISMATCH
   // A stopped case does not report where it stood, so no stage is claimed as done.
-  const at = mismatch ? WORKFLOW.indexOf('POST_MUTATION_RECONCILED') : WORKFLOW.indexOf(state.state as never)
+  const at = WORKFLOW.indexOf(state.state as never)
   const position = (i: number): Position =>
-    stopped ? 'pending' : i < at ? 'done' : i === at && !mismatch ? 'current' : 'pending'
+    stopped ? 'pending' : i < at ? 'done' : i === at ? 'current' : 'pending'
   const NOTE = { done: 'Completed', current: 'Current', pending: 'Not reached' }
-  // Stops have their own panel; only a comparison may record the last two.
-  const moves = state.transitions.filter(
-    (x) => !isStop(x.to_state) && x.to_state !== MISMATCH && x.to_state !== 'POST_MUTATION_RECONCILED',
-  )
+  // Stops have their own panel.
+  const moves = state.transitions.filter((x) => !isStop(x.to_state))
 
   return (
     <section aria-labelledby="stages" className="card"><Spotlight />
@@ -63,14 +61,8 @@ export function WorkflowStepper({ state, onMove }: { state: CaseState; onMove: (
       </ol>
       <h3 className="mt-4 border-t border-border pt-4 text-sm font-semibold">Branches</h3>
       <ul className="mt-3 grid gap-3 sm:grid-cols-3">
-        <Tile
-          value={MISMATCH}
-          tone="warning"
-          position={mismatch ? 'current' : 'pending'}
-          note={mismatch ? 'Current · branched after stage 10' : 'Branch after stage 10'}
-        />
         {stopped ? (
-          <Tile value={state.state} tone="warning" position="current" note={state.state === REFERRAL ? 'Current · case ended' : 'Current · stopped'} />
+          <Tile value={state.state} tone="warning" position="current" note="Current · case ended" />
         ) : (
           <li className="rounded-badge border border-border p-2 text-sm text-text-tertiary">
             A stop can be recorded from any active stage.
@@ -84,13 +76,9 @@ export function WorkflowStepper({ state, onMove }: { state: CaseState; onMove: (
               <Button variant="primary" disabled={!x.guard_met} onClick={() => onMove(x.to_state)}>
                 Move to: {code(x.to_state)}
               </Button>
-              {!x.guard_met && (
-                <p className="mt-1 text-sm text-text-secondary">
-                  {x.to_state === 'HEIR_GRAPH_DRAFTED'
-                    ? 'Needs a death certificate with a verified signature.'
-                    : 'The conditions for this step are not met yet.'}
-                </p>
-              )}
+              {!x.guard_met && (x.refusal ? <div className="mt-2"><RefusalNotice refusal={x.refusal} /></div> : (
+                <p className="mt-1 text-sm text-text-secondary">The conditions for this step are not met yet.</p>
+              ))}
             </div>
           ))}
         </div>

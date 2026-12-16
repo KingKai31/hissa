@@ -22,6 +22,8 @@ export function ReversibilityNote({ stop }: { stop: string }) {
 /** Meaning and resolver are unverified procedural guidance; the callers say so. */
 export function StopMeaning({ stop }: { stop: string }) {
   const { t, code } = useI18n()
+  // Guidance exists only for the stops that have words; the others show their reason alone.
+  if (code(`stopMeans.${stop}`) === `stopMeans.${stop}`) return null
   return (
     <dl className="mt-1 text-sm text-text-secondary">
       <dt className="font-medium">{t('means')}</dt>
