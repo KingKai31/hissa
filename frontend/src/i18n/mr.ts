@@ -796,7 +796,7 @@ export const mr: Record<Key, string> = {
   "verdict.pauseLifts": "ही अट पूर्ण झाल्यावर थांबा उठतो.",
   "verdict.openLine": "हे प्रकरण खुले आहे: यातील काहीही नाकारलेले किंवा थांबवलेले नाही.",
   "verdict.openChange": "नकार किंवा थांबा निर्माण करणारी नवी बाब.",
-  "verdict.openWaiting": "एखादी नवी बाब नकार किंवा थांबा निर्माण करू शकते. पुढील टप्पा अजून प्रतीक्षेत आहे:",
+  "verdict.openWaiting": "हे सुटल्यावर पुढील टप्पा खुला होतो",
   "verdict.change": "हे कशामुळे बदलेल:",
   "head.allCases": "← सर्व प्रकरणे",
   "head.case": "प्रकरण",

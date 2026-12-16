@@ -43,3 +43,5 @@ Session 3
 - Next step: review and merge.
 
 Merged ui-design-system (PR 50): all redesign strings are catalogue keys in en/kn/mr (model-written kn/mr, unreviewed); server text is tagged lang="en". Next: review and merge PR 52.
+
+Follow-up after PR 52: wording.ts removed (server wording fixed on main by PR 53), open-case sentence rewritten, frontend CI added. Next: review and merge.
