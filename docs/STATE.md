@@ -29,3 +29,4 @@ Session 3
 ## rtc-field-check, 2026-12-16
 - Done: docs/RTC_FIELD_CHECK.md; issues #43-#46. No code.
 - Next step: review and merge.
+- case-docs-defects (branch case-docs-defects) | GET /cases/{id}/documents and /defects, tests, shapes in docs/UI_WIRING_NEEDS.md | Open: docs/HISSA_MASTER_RECORD_AND_PLAN.md is not in the repo; signature state is uploader-reported; no accept or settle endpoints; nothing writes stall_codes.

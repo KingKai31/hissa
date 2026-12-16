@@ -12,7 +12,7 @@ from sqlalchemy import select
 import os
 from contextlib import asynccontextmanager
 
-from . import casework, integration, lifecycle_routes, lifecycle_wiring, output, voice_wiring
+from . import case_reads, casework, integration, lifecycle_routes, lifecycle_wiring, output, voice_wiring
 from .casework import Refusal
 from .models import (
     Case, Channel, ConsentStatus, Event, Person, PersonRole, RelationKind,
@@ -316,6 +316,7 @@ app.include_router(integration.router)  # analysis, packet, GET lendability
 app.include_router(output.router)  # default pack, gated figure
 app.include_router(lifecycle_routes.list_router)
 app.include_router(lifecycle_routes.router)  # new lifecycle core, alongside the legacy state machine
+app.include_router(case_reads.router)  # GET documents, defects
 app.include_router(voice_wiring.voice_router())  # /voice/whatsapp/webhook
 
 
