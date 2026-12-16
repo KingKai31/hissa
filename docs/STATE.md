@@ -52,3 +52,9 @@ Follow-up after PR 52: wording.ts removed (server wording fixed on main by PR 53
 - Next step: review and merge; restart the dev server.
 
 - Follow-up: rewrote server strings in backend/app/domain/refusals.py and wording.py; checked all cases in en/kn/mr against this branch on :8002. 109 pure backend tests and the word gate pass; DB tests not run.
+
+## First-visitor pass, 2026-12-16
+- Done: sign-in explains the product and shows the demo name and key; case list intro; documents/defects addresses no longer served; sample previews are development only; `python -m app.cli add-key` added. 73 front-end tests pass.
+- Demo key on a deployed database: set `DATABASE_URL`, `DEV_OPERATOR_KEY` (the key that owns the demo cases) and `NEW_OPERATOR_KEY=hissa123`, then run `python -m app.cli add-key` in `backend/`. Only its sha256 is stored. Revoke by setting `api_keys.revoked_at`.
+- Open: the demo key has full operator rights; refusal and pause text stays English in kn/mr; new kn/mr strings not reviewed by a native speaker.
+- Next step: review and merge PR 58.

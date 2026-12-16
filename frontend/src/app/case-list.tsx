@@ -38,7 +38,7 @@ export function CaseList({ query }: { query: LoadQuery<CaseSummary[]> }) {
   return (
     <main className="shell py-10">
       <h1 className="page-title">{t('cases')}</h1>
-      <p className="purpose">{t('app.purpose')}</p>
+      <p className="purpose">{t('list.intro')}</p>
       <div className="mt-8">
         <Load query={query} empty="noCases" isEmpty={(d) => d.length === 0}>
           {(cases) => (

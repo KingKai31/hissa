@@ -53,10 +53,14 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string) => void 
         <p className="flex items-center gap-2 text-lg font-semibold"><Logo />{t('app')}</p>
         <h1 className="mt-5 text-xl font-semibold sm:text-2xl">{t('app.purpose')}</h1>
         <p className="mt-4 text-sm"><a href="/welcome" className="link">{t('ui.how')}</a></p>
-        <p className="mt-2 text-sm text-text-secondary">{t('demoBanner')}</p>
       </div>
       <div>
       <div className="mb-3 flex justify-end"><LanguageSwitcher /></div>
+      <p className="mb-4 font-medium">{t('signin.product')}</p>
+      <p className="mb-3 rounded-card border border-border bg-surface px-4 py-3 text-sm">
+        {t('signin.judgeName')} <code className="mx-1 font-semibold">judge</code> {t('signin.judgeKey')} <code className="mx-1 font-semibold">hissa123</code>
+      </p>
+      <p className="mb-4 text-sm text-text-secondary">{t('signin.synthetic')}</p>
       <form
         autoComplete="off"
         className="rounded-card border border-border bg-surface p-6 shadow-raised"
