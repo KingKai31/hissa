@@ -22,3 +22,8 @@ Session 3
 - 2026-12-16 | Demo cases (branch s-demo-cases) | scripts/demo_cases.py (idempotent, pure domain, fixed dates), data/demo/cases_output.json, backend/tests/test_demo_cases.py (4 cases + idempotence; HTTP walk skipped, marker HTTP-WALK-PENDING-G1) | Tests: 6 passed, 1 skipped (--noconftest) | Open: Karnataka pre-2005 refuses (s.6A commencement unverified) rather than selecting an older rule; HTTP walk awaits G1 endpoints
 - 2026-12-16 | Render deployment config (branch deploy/render) | infra/render.yaml (backend + static front end), docs/DEPLOY.md rewritten | Tests: not run (owner instruction); nothing deployed | Open: ci.yml backend jobs (removed by a4f3f5c) restored; root render.yaml is now redundant
 - 2026-12-16 | CI gates (branch deploy/render) | renamed notice guard identifiers and message, migration 0007 (database role hardening), secrets baseline entries | Tests: see PR 56
+
+## fix/backend-local
+
+Backend starts clean from backend/.venv with the root .env; no code changes. Evidence, start command and open items: docs/LOCAL_BACKEND_CHECK.md. Next step: none.
+- Case 119 now ends as refused (service calls refuse_permanently); seeded deceased records completed. Next step: none.
