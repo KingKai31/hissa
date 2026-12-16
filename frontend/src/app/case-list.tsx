@@ -18,9 +18,9 @@ export function CaseList({ query }: { query: LoadQuery<CaseSummary[]> }) {
               <li key={c.id}>
                 <a href={`/cases/${c.id}`} className="card flex flex-wrap items-center justify-between gap-4 hover:border-accent">
                   <span>
-                    <span className="card-title block">Case {c.id.slice(0, 8)}</span>
+                    <span className="card-title block">{t('case.title', { id: c.id.slice(0, 8) })}</span>
                     <span className="block text-sm text-text-secondary">
-                      {c.jurisdiction ?? 'Jurisdiction not set'} · {c.openSuspends ? `${c.openSuspends} open pause${c.openSuspends === 1 ? '' : 's'}` : c.anythingOpen ? 'Something is open' : 'Nothing open'}
+                      {c.jurisdiction ?? t('case.noJurisdiction')} · {c.openSuspends ? t(c.openSuspends === 1 ? 'case.pauseOne' : 'case.pauseMany', { n: c.openSuspends }) : t(c.anythingOpen ? 'case.somethingOpen' : 'case.nothingOpen')}
                     </span>
                     <span className="code-badge mt-2">{c.id}</span>
                   </span>

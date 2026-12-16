@@ -9,7 +9,7 @@ import type { Defect, Reason } from './model'
 type Record_ = (defectId: string, reason: Reason, note: string | null) => void
 
 export function DefectRow({ defect, onRecord }: { defect: Defect; onRecord: Record_ }) {
-  const { code } = useI18n()
+  const { t, code } = useI18n()
   const panel = useId()
   const [pinned, setPinned] = useState(false)
   const [hovered, setHovered] = useState(false)
@@ -41,16 +41,16 @@ export function DefectRow({ defect, onRecord }: { defect: Defect; onRecord: Reco
       <h2>
         <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setPinned(!pinned)} className="block w-full rounded-card p-6 text-left font-sans sm:p-8">
           <span className="card-title flex items-center gap-3">
-            {title === defect.defect_code ? 'A problem found in the papers' : title}
+            {title === defect.defect_code ? t('defect.generic') : title}
           </span>
           <span className="code-badge">{defect.defect_code}</span>
           <span className="mt-2 block text-base font-normal">
             {detail === `defectDetail.${defect.defect_code}` ? defect.description : detail}
           </span>
           <span className="mt-2 block text-sm font-medium text-accent-text">
-            {defect.dispositions.length > 0 ? `Settled: ${code(defect.dispositions[0].reason_code)}` : 'Open'}
+            {defect.dispositions.length > 0 ? t('defect.settled', { reason: code(defect.dispositions[0].reason_code) }) : t('defect.open')}
             {' · '}
-            {defect.evidence.length} {defect.evidence.length === 1 ? 'piece' : 'pieces'} of evidence
+            {t(defect.evidence.length === 1 ? 'defect.evidenceOne' : 'defect.evidenceMany', { n: defect.evidence.length })}
           </span>
         </button>
       </h2>

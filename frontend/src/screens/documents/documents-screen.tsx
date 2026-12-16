@@ -19,6 +19,7 @@ export type DocumentActions = {
 /** A sheet going through a scanner slot, in place of a progress bar. */
 export function PaperFeed({ filename }: { filename: string }) {
   const still = useReducedMotion()
+  const { t } = useI18n()
   return (
     <div data-feed role="status" className="mt-4">
       <div aria-hidden="true" className="h-2 rounded-badge bg-text-secondary" />
@@ -35,7 +36,7 @@ export function PaperFeed({ filename }: { filename: string }) {
           <span className="absolute inset-x-0 h-px animate-scan bg-accent motion-reduce:animate-none" />
         </motion.div>
       </div>
-      <p className="mt-2 text-sm text-text-secondary">Feeding in {filename}…</p>
+      <p className="mt-2 text-sm text-text-secondary">{t('doc.feeding', { file: filename })}</p>
     </div>
   )
 }
@@ -51,7 +52,7 @@ function UploadPanel({ hasDeceased, uploading, onUpload }: { hasDeceased: boolea
       <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
         <label className="field-label">
           {t('documentType')}
-          <select value={type} onChange={(e) => setType(e.target.value)} autoComplete="off" className="field h-12">
+          <select value={type} onChange={(e) => setType(e.target.value)} autoComplete="off" className="field min-h-12">
             <option value="">{t('choose')}</option>
             {DOCUMENT_TYPES.map((value) => (
               <option key={value} value={value}>{code(value)}</option>
@@ -60,7 +61,7 @@ function UploadPanel({ hasDeceased, uploading, onUpload }: { hasDeceased: boolea
         </label>
         <label className="field-label min-w-0">
           {t('file')}
-          <input ref={input} type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="field h-12 px-2.5 text-sm" />
+          <input ref={input} type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="field min-h-12 px-2.5 text-sm" />
         </label>
         <Button
           variant="primary"
@@ -122,7 +123,7 @@ function DocumentCard({ doc, running, actions }: { doc: CaseDocument; running: R
             {doc.filename}
           </p>
         </div>
-        {actions.onOpen && <Button variant="ghost" onClick={() => actions.onOpen!(doc.id)}>Open PDF</Button>}
+        {actions.onOpen && <Button variant="ghost" onClick={() => actions.onOpen!(doc.id)}>{t('doc.openPdf')}</Button>}
       </header>
       {doc.tampered && <TamperNotice recordedHash={doc.content_sha256} />}
       <Pipeline doc={doc} running={running} />
@@ -141,7 +142,7 @@ function DocumentCard({ doc, running, actions }: { doc: CaseDocument; running: R
           </div>
           {status !== 'NOT_RUN' && status !== 'COMPLETED' && running !== 'read' && (
             <p data-seam-failure={status} className="rounded-card border border-border-strong bg-surface-muted p-3 text-sm">
-              The machine could not read this document. The case continues; enter the values by hand.
+              {t('doc.unreadable')}
               <small className="block text-text-secondary">{status}</small>
             </p>
           )}

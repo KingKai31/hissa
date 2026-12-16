@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { Icon } from '@/components/hissa/icons'
+import { useI18n, type Key, type Vars } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { canRead, type CaseDocument, type Running } from './model'
 import { SIGNATURE_STYLE } from './signature-result'
 
 export type StepState = 'waiting' | 'ready' | 'running' | 'done' | 'attention' | 'held'
-export type Step = { key: Running; title: string; state: StepState; note: string }
+export type Step = { key: Running; title: Key; state: StepState; note: Key | null; vars?: Vars }
 
 /** Where each of the three steps stands. A step lights only when the one before it has finished. */
 export function steps(doc: CaseDocument, running: Running | null): Step[] {
@@ -22,14 +23,14 @@ export function steps(doc: CaseDocument, running: Running | null): Step[] {
     : read === 'COMPLETED' ? 'done' : 'attention'
   const count = extraction.proposals.length
   return [
-    { key: 'upload', title: 'Upload', state: tampered ? 'held' : 'done',
-      note: tampered ? 'File no longer matches' : `Stored · ${doc.content_sha256.slice(0, 8)}` },
-    { key: 'verify', title: 'Check signature', state: verify,
-      note: { waiting: '', ready: 'Not checked yet', running: 'Checking…', held: 'Held',
-        done: 'Signature valid', attention: signature ? SIGNATURE_STYLE[signature].means : '' }[verify] },
-    { key: 'read', title: 'Read values', state: values,
-      note: { waiting: signature === null ? 'After the signature check' : 'Blocked: the signature is invalid', ready: 'Not read yet', running: 'Reading the document…', held: 'Held',
-        done: `${count} proposed, none accepted`, attention: 'Nothing was read. Enter by hand.' }[values] },
+    { key: 'upload', title: 'upload', state: tampered ? 'held' : 'done',
+      note: tampered ? 'pipe.mismatch' : 'pipe.stored', vars: { hash: doc.content_sha256.slice(0, 8) } },
+    { key: 'verify', title: 'verify', state: verify,
+      note: ({ waiting: null, ready: 'pipe.notChecked', running: 'pipe.checking', held: 'pipe.held',
+        done: 'SIGNATURE_VALID', attention: signature ? SIGNATURE_STYLE[signature].means : null } as const)[verify] },
+    { key: 'read', title: 'pipe.readTitle', state: values,
+      note: ({ waiting: signature === null ? 'pipe.after' : 'pipe.blocked', ready: 'pipe.notRead', running: 'pipe.reading', held: 'pipe.held',
+        done: 'pipe.proposed', attention: 'pipe.nothingRead' } as const)[values], vars: { n: count } },
   ]
 }
 
@@ -44,9 +45,10 @@ const NODE: Record<StepState, string> = {
 
 export function Pipeline({ doc, running }: { doc: CaseDocument; running: Running | null }) {
   const still = useReducedMotion()
+  const { t } = useI18n()
   const list = steps(doc, running)
   return (
-    <ol aria-label="Progress of this document" className="flex flex-col sm:flex-row">
+    <ol aria-label={t('pipe.progress')} className="flex flex-col sm:flex-row">
       {list.map((step, i) => {
         const next = list[i + 1]
         const flowing = next?.state === 'running'
@@ -84,8 +86,8 @@ export function Pipeline({ doc, running }: { doc: CaseDocument; running: Running
               )}
             </div>
             <div className="pb-4 sm:pb-0 sm:pr-4">
-              <p className={cn('font-semibold', step.state === 'waiting' ? 'text-text-tertiary' : 'text-text-primary')}>{step.title}</p>
-              <p className="text-sm text-text-secondary" aria-live="polite">{step.note}</p>
+              <p className={cn('font-semibold', step.state === 'waiting' ? 'text-text-tertiary' : 'text-text-primary')}>{t(step.title)}</p>
+              <p className="text-sm text-text-secondary" aria-live="polite">{step.note && t(step.note, step.vars)}</p>
             </div>
           </li>
         )

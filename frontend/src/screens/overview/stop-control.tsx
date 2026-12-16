@@ -11,9 +11,9 @@ export function ReversibilityNote({ stop }: { stop: string }) {
   const kind = reversibility(stop)
   return (
     <p data-reversibility={kind} className={cn('text-sm font-semibold', kind === 'terminal' ? 'text-text-primary' : 'text-text-primary')}>
-      {kind === 'terminal' && `This cannot be undone. ${t('terminal')}`}
-      {kind === 'reversible' && `Reversible. ${t('reopenLater')}`}
-      {kind === 'conditional' && `Reversible only on a condition. ${t('reopenByReplacing')}`}
+      {kind === 'terminal' && `${t('stop.irreversible')} ${t('terminal')}`}
+      {kind === 'reversible' && `${t('stop.reversible')} ${t('reopenLater')}`}
+      {kind === 'conditional' && `${t('stop.conditional')} ${t('reopenByReplacing')}`}
     </p>
   )
 }
@@ -37,7 +37,7 @@ export function StopSummary({ stop }: { stop: Stop }) {
   const { t } = useI18n()
   return (
     <section data-stop-summary className="rounded-card border-2 border-warning bg-warning-subtle p-5 shadow-card sm:p-6">
-      <h2 className="card-title">{stop.stop_state === REFERRAL ? 'This case has ended' : t('stopped')}</h2>
+      <h2 className="card-title">{stop.stop_state === REFERRAL ? t('stop.ended') : t('stopped')}</h2>
       <div className="mt-2">
         <StatusBadge value={stop.stop_state} tone="warning" />
       </div>
@@ -111,8 +111,8 @@ export function StopControl({ available, onRecord }: {
                 </label>
                 <StopMeaning stop={s} />
                 <p className="mt-1 text-xs font-semibold">
-                  {{ reversible: 'Reversible', conditional: 'Reversible on a condition', terminal: 'Final' }[reversibility(s)]}
-                  {!available.includes(s) && ' · not available from this stage'}
+                  {t(({ reversible: 'stop.kindReversible', conditional: 'stop.kindConditional', terminal: 'stop.kindFinal' } as const)[reversibility(s)])}
+                  {!available.includes(s) && ` · ${t('stop.unavailable')}`}
                 </p>
               </div>
             ))}
@@ -120,7 +120,7 @@ export function StopControl({ available, onRecord }: {
 
           <div data-commit className="mt-4 border-t-2 border-text-primary pt-4">
             {stop === '' ? (
-              <p className="text-sm text-text-secondary">Choose a stop above.</p>
+              <p className="text-sm text-text-secondary">{t('stop.choose')}</p>
             ) : (
               <>
                 <p className="mb-1 font-semibold">{code(stop)}</p>

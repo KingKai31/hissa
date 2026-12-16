@@ -16,22 +16,28 @@ const alias: Record<string, string> = {
   'notRun.a land record has not been signature-verified': 'notRun.landRecordSignature',
 }
 
-const LangContext = createContext<Lang>('en')
+export const LANGS = Object.keys(tables) as Lang[]
+export const endonym = (lang: Lang) => tables[lang].endonym
+export type Vars = Record<string, string | number>
 
-export function I18nProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
+const LangContext = createContext<{ lang: Lang; setLang: (lang: Lang) => void }>({ lang: 'en', setLang: () => {} })
+
+export function I18nProvider({ lang, setLang = () => {}, children }: { lang: Lang; setLang?: (lang: Lang) => void; children: ReactNode }) {
   return (
-    <LangContext.Provider value={lang}>
+    <LangContext.Provider value={{ lang, setLang }}>
       <div lang={lang}>{children}</div>
     </LangContext.Provider>
   )
 }
 
 export function useI18n() {
-  const lang = useContext(LangContext)
+  const { lang, setLang } = useContext(LangContext)
   const table: Record<string, string> = tables[lang]
   return {
     lang,
-    t: (key: Key) => table[key],
+    setLang,
+    /** `{name}` in the words is replaced by `vars.name`. */
+    t: (key: Key, vars?: Vars) => (vars ? table[key].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name])) : table[key]),
     /** A server code's words; the code itself if there are none. */
     code: (key: string) => table[alias[key] ?? key] ?? key,
   }

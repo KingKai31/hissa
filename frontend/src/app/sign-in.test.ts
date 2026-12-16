@@ -21,14 +21,14 @@ it('accepts a key the server accepts and keeps it', async () => {
 
 it('names a rejected key and drops it', async () => {
   reply(401, { detail: 'invalid api key' })
-  expect(await checkOperatorKey('hk_bad')).toMatch(/^Operator key rejected/)
+  expect(await checkOperatorKey('hk_bad')).toBe('signin.keyRejected')
   expect(credential.get()).toBeNull()
 })
 
 it('tells a lender key, a dead server and an unsendable key apart', async () => {
   reply(403, { detail: 'lender keys cannot use operator endpoints' })
-  expect(await checkOperatorKey('hk_lender')).toBe('This key is not an operator key.')
+  expect(await checkOperatorKey('hk_lender')).toBe('signin.notOperatorKey')
   vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('down') }))
-  expect(await checkOperatorKey('hk_x')).toMatch(/cannot be reached/)
-  expect(await checkOperatorKey('hk_é')).toMatch(/^Operator key rejected/)
+  expect(await checkOperatorKey('hk_x')).toBe('signin.unreachable')
+  expect(await checkOperatorKey('hk_é')).toBe('signin.keyRejected')
 })
