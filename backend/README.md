@@ -20,4 +20,4 @@ Needs Python 3.11, uv (`pip install --user uv`, then `python -m uv ...`), Docker
 - Wiring routes: `GET /cases/{id}/analysis`, `POST /cases/{id}/packet`, `GET /cases/{id}/lendability`, `/health`, `/voice/whatsapp/webhook`, `POST /lendability/card[.pdf]`. Sibling packages are put on `sys.path` by `app/paths.py`.
 - Persons PATCH accepts `migrated` + `residence` (stall-code inputs). The land record for the rules comes from the latest 7/12|RTC document's `meta.record`.
 - Outbox worker: `uv run python -m app.outbox` (needs `LYZR_WEBHOOK_URL` + `LYZR_WEBHOOK_SECRET`; idle/exit when the URL is empty).
-- Demo (from repo root, dev DB migrated, `DEV_OPERATOR_KEY` in `.env`): `python -m uv run --project backend python scripts/demo_seed.py` -> PDFs in `data/demo/`.
+- Demo (from repo root, dev DB migrated, `DEV_OPERATOR_KEY` in `.env`): `python -m uv run --project backend python scripts/demo_seed.py` seeds the four cases the screens show (add `--stage` for the Maharashtra walk-through, PDFs in `data/demo/`).

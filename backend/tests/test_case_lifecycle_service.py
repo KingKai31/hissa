@@ -61,6 +61,9 @@ class MemStore:
     def list_cases(self, limit: int) -> list[tuple[uuid.UUID, dict[str, Any] | None]]:
         return [(CASE, copy.deepcopy(self.state))][:limit]
 
+    def person_names(self, case_id: uuid.UUID) -> dict[str, str]:
+        return {}
+
     def person_ids(self, case_id: uuid.UUID) -> frozenset[str]:
         return self.persons
 

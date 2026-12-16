@@ -45,6 +45,12 @@ class SqlLifecycleStore:
         rows = self._s.execute(q.order_by(Case.created_at.desc(), Case.id).limit(limit)).all()
         return [(r[0], r[1]) for r in rows]
 
+    def person_names(self, case_id: UUID) -> dict[str, str]:
+        """Name by person id on this operator's case."""
+        self._case(case_id, for_update=False)
+        rows = self._s.execute(select(Person.id, Person.name_enc).where(Person.case_id == case_id)).all()
+        return {str(r[0]): r[1] for r in rows}
+
     def person_ids(self, case_id: UUID) -> frozenset[str]:
         """Ids of persons on this operator's case."""
         self._case(case_id, for_update=False)
