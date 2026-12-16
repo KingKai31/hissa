@@ -1,4 +1,3 @@
-import { IconBadge } from '@/components/hissa/icon-badge'
 import { useId, useState } from 'react'
 import { Load, type LoadQuery } from '@/components/hissa/load'
 import { useI18n } from '@/i18n'
@@ -35,14 +34,13 @@ export function DefectRow({ defect, onRecord }: { defect: Defect; onRecord: Reco
         setFocused(false)
       }}
       className={cn(
-        'rounded-card border bg-surface shadow-card transition-[transform,box-shadow] duration-200 motion-reduce:transition-none',
-        open ? 'scale-[1.01] border-border shadow-lg' : 'border-border',
+        'rounded-card border bg-surface shadow-card transition-shadow duration-200 motion-reduce:transition-none',
+        open ? 'border-border-strong shadow-raised' : 'border-border',
       )}
     >
       <h2>
         <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setPinned(!pinned)} className="block w-full rounded-card p-6 text-left font-sans sm:p-8">
           <span className="card-title flex items-center gap-3">
-            <IconBadge name="alert" tone="warning" className="h-10 w-10" />
             {title === defect.defect_code ? 'A problem found in the papers' : title}
           </span>
           <span className="code-badge">{defect.defect_code}</span>
@@ -59,7 +57,7 @@ export function DefectRow({ defect, onRecord }: { defect: Defect; onRecord: Reco
       {/* Grid rows animate to the content's own height. Hidden content is also out of the tab order. */}
       <div
         id={panel}
-        className={cn('grid transition-all duration-200 motion-reduce:transition-none', open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]')}
+        className={cn('grid transition-opacity duration-200 motion-reduce:transition-none', open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]')}
       >
         <div className="overflow-hidden">
           <div className="flex flex-col gap-4 px-6 pb-6 sm:px-8 sm:pb-8">

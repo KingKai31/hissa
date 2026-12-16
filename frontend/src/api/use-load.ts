@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { LoadQuery } from '@/components/hissa/load'
+import { beginStep } from '@/lib/activity'
 
 /** Runs a read and exposes it in the shape Load expects. Aborts on unmount or when the read changes. */
 export function useLoad<T>(read: (signal: AbortSignal) => Promise<T>, deps: unknown[]): LoadQuery<T> {
@@ -10,13 +11,21 @@ export function useLoad<T>(read: (signal: AbortSignal) => Promise<T>, deps: unkn
   useEffect(() => {
     const ctl = new AbortController()
     setState((s) => ({ ...s, fetching: true }))
+    const end = beginStep('activity.reading')
     run(ctl.signal).then(
-      (data) => setState({ data, error: null, fetching: false }),
+      (data) => {
+        end()
+        setState({ data, error: null, fetching: false })
+      },
       (error: unknown) => {
+        end()
         if (!ctl.signal.aborted) setState((s) => ({ ...s, error, fetching: false }))
       },
     )
-    return () => ctl.abort()
+    return () => {
+      end()
+      ctl.abort()
+    }
   }, [run, tick])
   return {
     data: state.data,

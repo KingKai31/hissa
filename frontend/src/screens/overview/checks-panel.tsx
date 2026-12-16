@@ -9,6 +9,9 @@ const IDS: CheckId[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 export function ChecksPanel({ checks, hasParcel, onRun }: { checks: ChecksRun; hasParcel: boolean; onRun?: () => void }) {
   const { t, code } = useI18n()
 
+  // Nothing has a result: eight "not run" cards would say nothing.
+  if (checks.ran.length === 0 && !Object.values(checks.reasons).some((r) => r.includes('changed since'))) return null
+
   const outcome = (id: CheckId) => {
     if (id === 'D' && !hasParcel)
       return <CheckOutcome check="D" state="cannot-run" reason="The land this case is about has not been declared." />

@@ -1,5 +1,3 @@
-import { IconBadge } from '@/components/hissa/icon-badge'
-import { Spotlight } from '@/components/ui/spotlight'
 import { motion, useReducedMotion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { Icon } from '@/components/hissa/icons'
@@ -49,7 +47,7 @@ function UploadPanel({ hasDeceased, uploading, onUpload }: { hasDeceased: boolea
   const input = useRef<HTMLInputElement>(null)
   const blocked = type === 'DEATH_CERT' && !hasDeceased
   return (
-    <section aria-label={t('upload')} className="card"><Spotlight />
+    <section aria-label={t('upload')} className="card">
       <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
         <label className="field-label">
           {t('documentType')}
@@ -112,11 +110,10 @@ function DocumentCard({ doc, running, actions }: { doc: CaseDocument; running: R
   const { t, code } = useI18n()
   const { status } = doc.extraction
   return (
-    <article data-document={doc.id} className="card flex flex-col gap-4"><Spotlight />
+    <article data-document={doc.id} className="card flex flex-col gap-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="card-title flex items-center gap-3">
-            <IconBadge name="doc" tone="accent" className="h-10 w-10" />
             {code(doc.document_type)}
             {doc.superseded && ` (${t('superseded')})`}
           </h2>

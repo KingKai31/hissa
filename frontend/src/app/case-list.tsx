@@ -1,4 +1,3 @@
-import { Spotlight } from '@/components/ui/spotlight'
 import { Load, type LoadQuery } from '@/components/hissa/load'
 import { StatusBadge } from '@/components/hissa/status-badge'
 import { useI18n } from '@/i18n'
@@ -17,7 +16,7 @@ export function CaseList({ query }: { query: LoadQuery<CaseSummary[]> }) {
           <ul className="flex flex-col gap-3">
             {cases.map((c) => (
               <li key={c.id}>
-                <a href={`/cases/${c.id}`} className="card flex flex-wrap items-center justify-between gap-4 hover:border-accent"><Spotlight />
+                <a href={`/cases/${c.id}`} className="card flex flex-wrap items-center justify-between gap-4 hover:border-accent">
                   <span>
                     <span className="card-title block">Case {c.id.slice(0, 8)}</span>
                     <span className="block text-sm text-text-secondary">

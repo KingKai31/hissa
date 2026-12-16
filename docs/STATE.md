@@ -21,3 +21,9 @@ Session 3
 - 2026-12-13 | Design system: magicui interactions + /welcome landing | button ripple/press, card spotlight, blur-fade (adapted from Magic UI); landing with three3d aurora-silk shader (MIT, recoloured, lazy chunk; removed loseContext which broke it under StrictMode) | Tests: 41 passed (per folder); tsc, build ok | Open: Investflow diff not done (no link or image supplied); landing copy English only; magicui has no input/badge/nav
 - 2026-12-13 | Design system: restyle to Investflow reference | accent #2365ff (sampled), cool page bg, pill buttons with arrow chip, borderless filled inputs, 18px soft-shadow cards, icon circles, Sign out as pill CTA; overrides the earlier no-pill/muted rules | Tests: 41 passed (per folder); tsc, build ok; 1440 light walked | Open: borderless inputs and faint secondary borders are below 3:1 non-text contrast; dark mode, kn/mr not re-screenshotted
 - 2026-12-13 | Design system: finishing pass | logo mark, saturated icon-circle tints, page wash, Plus Jakarta Sans headings (Latin only; chosen over DM Sans), h1 33px/600 with more space below | Tests: 41 passed (per folder); tsc, build ok; 1440 and 360 no overflow | Open: dark mode, kn/mr not screenshotted
+
+## ui-design-pass, 2026-12-16
+- Done: issue #30 strings (gate 56 -> 0 on en/kn/mr); design tokens, type, refusal, suspend, evidence card, mutation banner, epistemic badge, activity rail; 3D landing, glow and ripple removed.
+- Based on `s-ui-wire` (PR 36, unmerged); PR targets `ui-design-system`.
+- Open: kn/mr are model-written, no native review; no language switch in the app; epistemic badge has no API data yet; many screen headings are hardcoded English.
+- Next step: review PR 36, then this PR; native-speaker review.

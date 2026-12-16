@@ -1,4 +1,3 @@
-import { Spotlight } from '@/components/ui/spotlight'
 import { useState } from 'react'
 import { StatusBadge } from '@/components/hissa/status-badge'
 import { Button } from '@/components/ui/button'
@@ -11,7 +10,7 @@ export function ReversibilityNote({ stop }: { stop: string }) {
   const { t } = useI18n()
   const kind = reversibility(stop)
   return (
-    <p data-reversibility={kind} className={cn('text-sm font-semibold', kind === 'terminal' ? 'text-danger' : 'text-text-primary')}>
+    <p data-reversibility={kind} className={cn('text-sm font-semibold', kind === 'terminal' ? 'text-text-primary' : 'text-text-primary')}>
       {kind === 'terminal' && `This cannot be undone. ${t('terminal')}`}
       {kind === 'reversible' && `Reversible. ${t('reopenLater')}`}
       {kind === 'conditional' && `Reversible only on a condition. ${t('reopenByReplacing')}`}
@@ -78,11 +77,11 @@ export function StopControl({ available, onRecord }: {
   }
 
   return (
-    <section aria-labelledby="stop-heading" data-stop-control className="card border-2 border-danger"><Spotlight />
+    <section aria-labelledby="stop-heading" data-stop-control className="card">
       <h2 id="stop-heading" className="card-title">{t('stopHeading')}</h2>
       <p className="mt-1 text-sm text-text-secondary">{t('stopIntro')}</p>
       {!open ? (
-        <Button className="mt-3 border-danger" onClick={() => setOpen(true)}>
+        <Button className="mt-3 border-text-primary" onClick={() => setOpen(true)}>
           {t('stopOpen')}
         </Button>
       ) : (
@@ -91,7 +90,7 @@ export function StopControl({ available, onRecord }: {
             <legend className="font-medium">{t('whichStop')}</legend>
             <p className="text-xs text-text-secondary">{t('unverified')}</p>
             {STOPS.map((s) => (
-              <div key={s} className={cn('mt-2 rounded-card border p-3', s === stop ? 'border-danger' : 'border-border')}>
+              <div key={s} className={cn('mt-2 rounded-card border p-3', s === stop ? 'border-text-primary' : 'border-border')}>
                 <label className="flex min-h-touch gap-3">
                   <input
                     type="radio"
@@ -119,7 +118,7 @@ export function StopControl({ available, onRecord }: {
             ))}
           </fieldset>
 
-          <div data-commit className="mt-4 border-t-2 border-danger pt-4">
+          <div data-commit className="mt-4 border-t-2 border-text-primary pt-4">
             {stop === '' ? (
               <p className="text-sm text-text-secondary">Choose a stop above.</p>
             ) : (
@@ -153,7 +152,7 @@ export function StopControl({ available, onRecord }: {
             <div className="mt-3 flex flex-wrap gap-3">
               <Button
                 data-record
-                className="border-2 border-danger text-danger"
+                className="border-2 border-text-primary"
                 disabled={!ready}
                 // A key held down from the previous control must not click this one.
                 onKeyDown={(e) => e.repeat && e.preventDefault()}

@@ -24,7 +24,7 @@ type WireLifecycle = {
   open_suspends: WireSuspend[]
   next_step: { to: string; permitted: boolean; refusal: unknown } | null
   blocked_actions: string[]
-  deaths?: { refusals?: unknown[] }[]
+  deaths?: { name?: string | null; alleged?: { earliest: string; latest: string } | null; refusals?: unknown[] }[]
   history?: { on: string }[]
 }
 type WireCase = { parcel: { survey_no: string; village: string; hissa_no: string } }
@@ -70,8 +70,8 @@ export function toOverview(l: WireLifecycle, c: WireCase | null): Overview {
   if (!l.terminal) transitions.push(...RECORDABLE_STOPS.map((to_state) => ({ to_state, guard_met: true })))
   const last = l.history?.[l.history.length - 1]?.on ?? ''
   return {
-    deceasedName: null,
-    dateOfDeath: NOT_RECORDED, // the lifecycle view does not carry it
+    deceasedName: l.deaths?.[0]?.name ?? null,
+    dateOfDeath: deathDate(l.deaths?.[0]?.alleged),
     state: {
       state: l.phase,
       stop: isStop(l.phase) ? { stop_state: l.phase, reason: l.terminal_reason ?? null, stopped_at: last } : null,
@@ -85,6 +85,10 @@ export function toOverview(l: WireLifecycle, c: WireCase | null): Overview {
     refusals: dedupe(refusals),
   }
 }
+
+/** A day, or the range when only a range is known. */
+const deathDate = (a?: { earliest: string; latest: string } | null) =>
+  !a ? NOT_RECORDED : a.earliest === a.latest ? a.earliest : `${a.earliest} to ${a.latest}`
 
 const dedupe = (list: RefusalInfo[]) => list.filter((r, i) => list.findIndex((x) => x.code === r.code && x.detail === r.detail) === i)
 

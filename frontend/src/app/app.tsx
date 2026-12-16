@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
-import { IconBadge } from '@/components/hissa/icon-badge'
+import { ActivityRail } from '@/components/hissa/activity-rail'
+import { beginStep } from '@/lib/activity'
 import { Logo } from '@/components/hissa/logo'
 import { Button } from '@/components/ui/button'
 import type { LoadQuery } from '@/components/hissa/load'
@@ -30,7 +31,8 @@ function LiveOverview({ id }: { id: string }) {
   const [problem, setProblem] = useState<unknown>(null)
   const act = (run: () => Promise<unknown>) => {
     setProblem(null)
-    run().then(() => query.refetch(), (e: unknown) => { setProblem(e); query.refetch() })
+    const end = beginStep('activity.writing')
+    run().then(() => query.refetch(), (e: unknown) => { setProblem(e); query.refetch() }).finally(end)
   }
   return (
     <>
@@ -98,17 +100,18 @@ function Screens() {
   return (
     <>
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 sm:gap-x-6">
           <a href="/" className="flex min-h-touch items-center gap-2 text-xl font-semibold text-text-primary"><Logo />{t('app')}</a>
           <nav aria-label="Breadcrumb" className="flex flex-wrap gap-x-5">
             <a href="/" className="nav-link" aria-current={route.page === 'list' ? 'page' : undefined}>{t('cases')}</a>
             {known && 'id' in route && (
-              <a href={`/cases/${route.id}`} className="nav-link" aria-current={route.page === 'overview' ? 'page' : 'true'}>{route.id === CASE.id ? CASE.name : route.id}</a>
+              <a href={`/cases/${route.id}`} className="nav-link" aria-current={route.page === 'overview' ? 'page' : 'true'}>{route.id === CASE.id ? CASE.name : route.id.slice(0, 8)}</a>
             )}
           </nav>
-          <span className="ml-auto text-sm text-text-secondary">{user}</span>
+          <span className="ml-auto hidden text-sm text-text-secondary sm:inline">{user}</span>
           <Button
-            variant="primary"
+            variant="ghost"
+            className="ml-auto sm:ml-0"
             onClick={() => {
               sessionStorage.removeItem(SESSION)
               credential.clear()
@@ -118,12 +121,12 @@ function Screens() {
             {t('signOut')}
           </Button>
         </div>
-        <p role="note" className="flex items-center justify-center gap-2 border-y border-border bg-notice px-4 py-2.5 font-medium" style={{ fontSize: 13 }}>
-          <IconBadge name="info" tone="accent" />
+        <ActivityRail />
+        <p role="note" className="flex items-center justify-center gap-2 border-b border-border bg-notice px-4 py-2 text-xs">
           {t('demoBanner')}
         </p>
       </header>
-      <div className="wash min-h-screen">
+      <div className="min-h-screen">
       {route.page === 'list' ? (
         <LiveCaseList />
       ) : !known || route.page === 'unbuilt' ? (

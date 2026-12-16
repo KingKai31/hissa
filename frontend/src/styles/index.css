@@ -8,27 +8,19 @@
 /* Shared looks, so every screen draws cards, fields, links and headings the same way. */
 @layer components {
   .card {
-    @apply relative rounded-card border border-border bg-surface p-6 shadow-card sm:p-8;
+    @apply relative rounded-card border border-border bg-surface p-4 shadow-card sm:p-6;
   }
   .card-title {
     @apply mb-3 text-lg font-bold;
   }
   .page-title {
-    @apply text-3xl font-semibold;
-    letter-spacing: -0.02em;
-  }
-  /* A faint blue light at the top of a page, fading into the background. */
-  .wash {
-    background: radial-gradient(70% 420px at 50% 0, hsl(var(--color-accent) / 0.13), transparent 100%),
-      linear-gradient(180deg, hsl(var(--color-accent) / 0.05), transparent 360px);
-    background-repeat: no-repeat;
+    @apply text-2xl font-semibold;
   }
   .field-label {
-    @apply block font-medium text-text-secondary;
-    font-size: 13px;
+    @apply block text-sm font-medium text-text-secondary;
   }
   .field {
-    @apply mt-1.5 block min-h-touch w-full rounded-field border-0 bg-surface-muted px-4 py-3 text-base font-normal text-text-primary;
+    @apply mt-1.5 block min-h-touch w-full rounded-field border border-border-strong bg-surface px-4 py-3 text-base font-normal text-text-primary;
   }
   /* The ring replaces the outline; the transparent outline still shows in forced-colours mode. */
   .field:focus,
@@ -46,8 +38,7 @@
     @apply font-semibold text-text-primary;
   }
   .code-badge {
-    @apply inline-block break-all rounded-pill bg-surface-muted border border-border px-2.5 py-0.5 font-medium text-text-secondary;
-    font-size: 11px;
+    @apply inline-block break-all rounded-badge border border-border px-1.5 font-mono text-xs text-text-secondary;
   }
 }
 
@@ -57,18 +48,18 @@
   :lang(en),
   .font-latin {
     --font-sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', system-ui, sans-serif;
-    --font-heading: 'Plus Jakarta Sans', var(--font-sans);
+    --font-heading: var(--font-sans);
   }
   :lang(hi),
   :lang(mr),
   .font-devanagari {
     --font-sans: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
-    --font-heading: 'Noto Sans Devanagari', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --font-heading: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
   }
   :lang(kn),
   .font-kannada {
     --font-sans: 'Noto Sans Kannada', 'Inter', system-ui, sans-serif;
-    --font-heading: 'Noto Sans Kannada', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --font-heading: 'Noto Sans Kannada', 'Inter', system-ui, sans-serif;
   }
 
   [lang],
@@ -86,7 +77,13 @@
   :lang(hi),
   :lang(mr),
   :lang(kn) {
-    line-height: 1.7;
+    --lh-xs: 1.7;
+    --lh-sm: 1.75;
+    --lh-base: 1.8;
+    --lh-lg: 1.7;
+    --lh-xl: 1.6;
+    --lh-2xl: 1.55;
+    line-height: 1.8;
   }
 
   h1,
@@ -102,5 +99,14 @@
 
   :focus-visible {
     @apply outline outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -1,4 +1,3 @@
-import { Spotlight } from '@/components/ui/spotlight'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
@@ -18,7 +17,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string, secret: 
   // Spec: no autofill, suggestions or spellcheck.
   const plain = { autoComplete: 'off', autoCorrect: 'off', autoCapitalize: 'off', spellCheck: false, 'data-lpignore': 'true', 'data-1p-ignore': 'true' }
   return (
-    <div className="wash min-h-screen">
+    <div className="min-h-screen">
     <main className="mx-auto max-w-sm p-4 pt-16">
       <form
         autoComplete="off"
@@ -27,7 +26,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string, secret: 
           e.preventDefault()
           attempt(username, password)
         }}
-      ><Spotlight />
+      >
         <h1 className="page-title mb-8">{t('signIn')}</h1>
         <label className="field-label">
           {t('username')}
