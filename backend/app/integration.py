@@ -11,14 +11,16 @@ from sqlalchemy import select
 
 from . import assemble, paths  # noqa: F401
 from . import valuation
+from .domain.clock import SystemClock
+from .interface.pack_json import pack_to_json
+from .output import build_pack, render_family_view
 from .audit import append_event
 from .models import Case, Packet
 from .security import card_session, operator_session
 
 from hissa_case import Route, build_graph, triage  # noqa: E402
 from hissa_packets import (  # noqa: E402
-    FamilyViewInput, KAPacketInput, LendabilityInput, MHPacketInput, build_card, build_family_view,
-    build_ka_packet, build_mh_packet,
+    KAPacketInput, LendabilityInput, MHPacketInput, build_card, build_ka_packet, build_mh_packet,
 )
 from hissa_packets.revenue import Deceased as MHDeceased, Doc as MHDoc, Heir as MHHeir, TreeNode  # noqa: E402
 
@@ -46,6 +48,7 @@ class PacketPart(BaseModel):
 class PacketOut(BaseModel):
     revenue: PacketPart
     family_view: PacketPart
+    pack: dict  # the default pack the family view was built from; carries no figure
 
 
 def _case(s, case_id: UUID) -> Case:
@@ -96,7 +99,6 @@ def post_packet(case_id: UUID, s=Depends(operator_session)):
     p = case.parcel
     cid, parcel_id = str(case.id), f"{p.survey_no}-{p.hissa_no}".replace("/", "-")
     docs = assemble.documents(s, case.id)
-    people = {m.id: m for m in ci.family.members}
     if p.state == "MH":
         inp = MHPacketInput(
             case_id=cid, parcel_id=parcel_id,
@@ -115,9 +117,10 @@ def post_packet(case_id: UUID, s=Depends(operator_session)):
                                             taluka=p.taluka, district=p.district,
                                             deceased_name=ci.family.deceased.name, tree=nodes))
         kind = "Pauti Khate (KA)"
-    fam = build_family_view(FamilyViewInput(case_id=cid, family=g.case,
-                                            labels={k: v.name for k, v in people.items()}))
-    out = PacketOut(revenue=_store(s, case, kind, rev), family_view=_store(s, case, "family_view", fam))
+    pack = build_pack(s, case, SystemClock().now())
+    fam = render_family_view(pack, p.state)
+    out = PacketOut(revenue=_store(s, case, kind, rev), family_view=_store(s, case, "family_view", fam),
+                    pack=pack_to_json(pack))
     append_event(s, case.id, "packet_built", case.state.value, case.state.value, case.version,
                  f"operator:{s.info['operator_id']}",
                  {"packet_ids": [str(out.revenue.packet_id), str(out.family_view.packet_id)],

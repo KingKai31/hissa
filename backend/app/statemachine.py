@@ -1,4 +1,9 @@
-"""Pure case state machine. No DB, no I/O."""
+"""Legacy pure case state machine. No DB, no I/O.
+
+Deprecated: replaced by app.domain.lifecycle (scoped suspends). Cutover of the
+cases.state column and every service that reads it is tracked in issue #26.
+Do not import this module from new code; ci/check_statemachine_imports.py enforces it.
+"""
 from dataclasses import dataclass
 from enum import Enum
 from typing import Callable, Optional
@@ -71,13 +76,13 @@ def _need(cond: bool, msg: str) -> Optional[str]:
 GUARDS: dict[tuple[State, State], Guard] = {
     (S.DRAFT, S.INTAKE): lambda f, p: _need(f.has_parcel, "parcel required"),
     (S.INTAKE, S.HEIR_GRAPH): lambda f, p: _need(f.document_count >= 1, "at least one document required"),
-    (S.HEIR_GRAPH, S.REACH): lambda f, p: _need(f.heir_count >= 1, "at least one heir required"),
+    (S.HEIR_GRAPH, S.REACH): lambda f, p: _need(f.heir_count >= 1, "at least one family member required"),
     (S.REACH, S.SAMVAD): lambda f, p: _need(
-        f.heir_count >= 1 and f.heirs_noticed == f.heir_count, "every heir needs a notice record"
+        f.heir_count >= 1 and f.heirs_noticed == f.heir_count, "every family member needs a notice record"
     ),
     (S.SAMVAD, S.PACKET_READY): lambda f, p: _need(
         f.heir_count >= 1 and f.heirs_resolved == f.heir_count,
-        "every heir needs a granted consent or an explicit 'undetermined' route",
+        "every family member needs a granted consent or an explicit 'undetermined' route",
     ),
     (S.PACKET_READY, S.HANDED_OVER): lambda f, p: _need(f.has_packet, "packet required"),
     (S.HANDED_OVER, S.NOTICE_PERIOD): lambda f, p: None,

@@ -4,11 +4,15 @@ from typing import Any, Literal, Optional
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 
-from . import casework, integration, voice_wiring
+import os
+from contextlib import asynccontextmanager
+
+from . import case_reads, casework, integration, lifecycle_routes, lifecycle_wiring, output, voice_wiring
 from .casework import Refusal
 from .models import (
     Case, Channel, ConsentStatus, Event, Person, PersonRole, RelationKind,
@@ -19,6 +23,17 @@ from .services import (
     CaseNotFound, IdempotencyMismatch, StaleVersion, create_case, transition,
 )
 from .statemachine import State, TransitionError
+from .infrastructure.logging import configure_logging
+from .infrastructure.settings import load_settings
+from .interface.correlation import CorrelationIdMiddleware
+from .domain.propagation import CycleError
+from fastapi.exceptions import RequestValidationError
+from .domain.service_errors import ServiceError
+from .domain.refusals import RefusalError
+from .interface.errors import (
+    causal_cycle_response, internal_error_response, refusal_response, service_error_response,
+    validation_error_response,
+)
 
 class ParcelIn(BaseModel):
     state: Literal["MH", "KA"]
@@ -68,8 +83,8 @@ class EventOut(BaseModel):
     actor: str
     payload: dict
     created_at: Any
-    prev_hash: str
-    hash: str
+    prev_hash: str = Field(description="Internal-consistency link only; not proof the event was true or untampered.")
+    hash: str = Field(description="Internal-consistency digest only; not proof the event was true or untampered.")
 
 
 
@@ -257,8 +272,51 @@ def consent_out(c, token: Optional[str] = None) -> ConsentOut:
     )
 
 
-app = FastAPI(title="Hissa")
+@asynccontextmanager
+async def _lifespan(_: FastAPI):
+    """Single startup load of settings; a bad configuration stops the process."""
+    settings = load_settings(os.environ)
+    configure_logging(settings.log_level)
+    lifecycle_wiring.legal_context()  # a malformed rule pack stops the process here
+    _.state.cors_origin = settings.cors_origin
+    yield
+
+
+class _SingleOriginCORS:
+    """CORS for exactly one origin, taken from settings at startup; no origin configured = no CORS headers."""
+
+    def __init__(self, app):
+        self._app = app
+        self._inner = None
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            origin = scope["app"].state.cors_origin
+            if origin and self._inner is None:
+                self._inner = CORSMiddleware(
+                    self._app, allow_origins=[origin], allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+                    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-API-Key", "X-Correlation-Id"],
+                    allow_credentials=True, max_age=600,
+                )
+            if self._inner is not None:
+                return await self._inner(scope, receive, send)
+        return await self._app(scope, receive, send)
+
+
+app = FastAPI(title="Hissa", lifespan=_lifespan, debug=False)
+app.state.cors_origin = None
+app.add_middleware(_SingleOriginCORS)
+app.add_middleware(CorrelationIdMiddleware)
+app.add_exception_handler(Exception, internal_error_response)
+app.add_exception_handler(CycleError, causal_cycle_response)
+app.add_exception_handler(RefusalError, refusal_response)
+app.add_exception_handler(ServiceError, service_error_response)
+app.add_exception_handler(RequestValidationError, validation_error_response)
 app.include_router(integration.router)  # analysis, packet, GET lendability
+app.include_router(output.router)  # default pack, gated figure
+app.include_router(lifecycle_routes.list_router)
+app.include_router(lifecycle_routes.router)  # new lifecycle core, alongside the legacy state machine
+app.include_router(case_reads.router)  # GET documents, defects
 app.include_router(voice_wiring.voice_router())  # /voice/whatsapp/webhook
 
 

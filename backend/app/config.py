@@ -23,4 +23,7 @@ def database_url() -> str:
     url = os.environ.get("DATABASE_URL")
     if not url:
         raise RuntimeError("DATABASE_URL is not set")
+    # hosts (Render, Heroku-style) hand out plain postgresql:// URLs; the only installed driver is psycopg 3
+    if url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
     return url

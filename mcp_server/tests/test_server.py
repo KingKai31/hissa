@@ -4,7 +4,7 @@ from mcp import Client
 
 from hissa_mcp.auth import ApiKeyMiddleware, StaticTokenVerifier
 from hissa_mcp.backends import BackendClient, IntakeRegistry
-from hissa_mcp.schemas import (ConsentItem, ConsentStatusResult, PacketResult, StallCodeItem, StallCodesResult,
+from hissa_mcp.schemas import (FigureOut, GateUnmet, SharesResult, ConsentItem, ConsentStatusResult, PacketResult, StallCodeItem, StallCodesResult,
                                TransitionResult, ValueBandResult)
 from hissa_mcp.server import Deps, build_app, build_server
 
@@ -23,9 +23,18 @@ CASE = {
     ],
 }
 GOOD = {"w": "1/3", "s": "1/3", "d": "1/3"}
+OPEN = SharesResult(case_id="c1", available=True, unmet=[], figures=[
+    FigureOut(person_id=k, fraction=v, rules=["R1"]) for k, v in GOOD.items()])
+WITHHELD = SharesResult(case_id="c1", available=False, figures=[], unmet=[
+    GateUnmet(code="gate_jurisdiction_resolved", reason="r"), GateUnmet(code="gate_identity_linked", reason="r")])
 
 
 class FakeBackend:
+    figure = WITHHELD
+
+    async def gated_figure(self, case_id):
+        return self.figure
+
     async def consent_status(self, case_id):
         return ConsentStatusResult(case_id=case_id, consents=[ConsentItem(person_id="p1", status="granted")])
 
@@ -68,16 +77,42 @@ async def test_tool_schemas(server):
         assert t.description
 
 
-async def test_compute_shares(server):
-    r = await call(server, "compute_shares", {"case": CASE})
-    sc = r.structured_content
-    assert sc["status"] == "COMPUTED"
-    assert {s["person_id"]: s["share"] for s in sc["shares"]} == GOOD
+async def test_compute_shares_withholds_exactly_when_the_backend_withholds(server):
+    sc = (await call(server, "compute_shares", {"case_id": "c1"})).structured_content
+    assert sc["available"] is False and sc["figures"] == []
+    assert [u["code"] for u in sc["unmet"]] == ["gate_jurisdiction_resolved", "gate_identity_linked"]
+    assert "1/3" not in str(sc)
 
 
-async def test_compute_shares_rejects_bad_input(server):
-    r = await call(server, "compute_shares", {"case": {**CASE, "bogus": 1}})
-    assert r.is_error
+async def test_compute_shares_returns_the_figure_only_when_released():
+    srv = build_server(Deps(registry=IntakeRegistry(), backend=type("B", (FakeBackend,), {"figure": OPEN})(),
+                            valuation=FakeValuation()))
+    sc = (await call(srv, "compute_shares", {"case_id": "c1"})).structured_content
+    assert sc["available"] is True and {f["person_id"]: f["fraction"] for f in sc["figures"]} == GOOD
+
+
+async def test_compute_shares_no_longer_accepts_a_stateless_family_case(server):
+    assert (await call(server, "compute_shares", {"case": CASE})).is_error
+
+
+async def test_figure_never_leaks_through_the_http_adapter_when_the_backend_says_withheld():
+    def handler(req: httpx.Request) -> httpx.Response:
+        assert req.method == "GET" and req.url.path == "/cases/c1/gated-figure"
+        return httpx.Response(200, json={"available": False, "figures": [
+            {"person_id": "w", "fraction": "1/2", "rules": []}], "unmet": [{"code": "gate_x", "reason": "r"}]})
+
+    http = httpx.AsyncClient(base_url="http://backend", transport=httpx.MockTransport(handler))
+    srv = build_server(Deps(backend=BackendClient(client=http), valuation=FakeValuation()))
+    sc = (await call(srv, "compute_shares", {"case_id": "c1"})).structured_content
+    assert sc["available"] is False and sc["figures"] == [] and "1/2" not in str(sc)
+
+
+async def test_backend_error_is_reported_not_turned_into_a_figure():
+    http = httpx.AsyncClient(base_url="http://backend", transport=httpx.MockTransport(
+        lambda r: httpx.Response(404, json={"detail": "case not found"})))
+    srv = build_server(Deps(backend=BackendClient(client=http), valuation=FakeValuation()))
+    sc = (await call(srv, "compute_shares", {"case_id": "c1"})).structured_content
+    assert sc["available"] is False and sc["figures"] == [] and sc["error"]["code"] == "http_404"
 
 
 async def test_state_rules(server):
@@ -185,27 +220,30 @@ async def test_backend_adapters_http_shape():
 
 
 # ---- check_proposal -------------------------------------------------------------------------
-async def test_check_shares_accept(server):
-    r = await call(server, "check_proposal", {"proposal": {"kind": "shares", "case": CASE, "shares": GOOD}})
-    sc = r.structured_content
-    assert sc["verdict"] == "accepted" and sc["rule_ids"]
-
-
-async def test_check_shares_reject_wrong_numbers(server):
-    bad = {"w": "1/2", "s": "1/2", "d": "0"}  # LLM wrongly excludes the daughter
-    sc = (await call(server, "check_proposal", {"proposal": {"kind": "shares", "case": CASE, "shares": bad}})
+async def test_check_shares_is_rejected_while_the_figure_is_withheld(server):
+    sc = (await call(server, "check_proposal", {"proposal": {"kind": "shares", "case_id": "c1", "shares": GOOD}})
           ).structured_content
-    assert sc["verdict"] == "rejected" and "d" in sc["reason"] and sc["rule_ids"]
+    assert sc["verdict"] == "rejected" and sc["rule_ids"] == ["gate_jurisdiction_resolved", "gate_identity_linked"]
+    assert "1/3" not in str(sc)  # a correct proposal is not confirmed either: no oracle while withheld
 
 
-async def test_check_shares_reject_non_fraction_and_undetermined(server):
-    sc = (await call(server, "check_proposal", {"proposal": {"kind": "shares", "case": CASE,
-                                                              "shares": {"w": "lots"}}})).structured_content
-    assert sc["verdict"] == "rejected"
-    will = {**CASE, "flags": {"will_exists": True}}
-    sc = (await call(server, "check_proposal", {"proposal": {"kind": "shares", "case": will, "shares": GOOD}})
+async def test_check_shares_accept_and_reject_once_released():
+    srv = build_server(Deps(registry=IntakeRegistry(), backend=type("B", (FakeBackend,), {"figure": OPEN})(),
+                            valuation=FakeValuation()))
+    ok = (await call(srv, "check_proposal", {"proposal": {"kind": "shares", "case_id": "c1", "shares": GOOD}})
           ).structured_content
-    assert sc["verdict"] == "rejected" and "WILL_EXISTS" in sc["rule_ids"]
+    assert ok["verdict"] == "accepted"
+    bad = (await call(srv, "check_proposal", {"proposal": {"kind": "shares", "case_id": "c1",
+                                                           "shares": {"w": "1/2", "s": "1/2", "d": "0"}}})
+           ).structured_content
+    assert bad["verdict"] == "rejected" and "d" in bad["reason"] and "1/3" not in str(bad)
+
+async def test_check_shares_rejects_a_non_fraction_once_released():
+    srv = build_server(Deps(registry=IntakeRegistry(), backend=type("B", (FakeBackend,), {"figure": OPEN})(),
+                            valuation=FakeValuation()))
+    sc = (await call(srv, "check_proposal", {"proposal": {"kind": "shares", "case_id": "c1",
+                                                          "shares": {"w": "lots"}}})).structured_content
+    assert sc["verdict"] == "rejected" and "exact fraction" in sc["reason"]
 
 
 async def test_check_transition(server):

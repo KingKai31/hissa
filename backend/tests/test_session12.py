@@ -105,7 +105,7 @@ def test_end_to_end_demo(client, tmp_path, monkeypatch):
         lambda: httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t", headers=hdr),
         say=lines.append, lender=_lender_client())
     assert {"migrant_heir", "daughter_not_listed"} <= set(res["stall_codes"])
-    assert res["verdicts"] == ["rejected", "rejected", "accepted"]
+    assert res["verdicts"] == ["rejected", "rejected"]  # no figure is released, so no proposal is confirmed
     assert [res[k]["title_status"] for k in ("card_red", "card_amber", "card_green")] == ["red", "amber", "green"]
     assert res["card_green"]["value"]["grade"] != "ABSTAIN" and res["card_green"]["value_data_source"] == "synthetic"
     assert len(res["packet"]["content_sha256"]) == 64 and res["packet"]["state"] == "MH"
@@ -239,3 +239,16 @@ def test_outbox_disabled_without_url(monkeypatch):
     monkeypatch.delenv("LYZR_WEBHOOK_SECRET", raising=False)
     with pytest.raises(SystemExit):
         outbox.main()
+
+
+def test_seeded_cases_are_complete_on_a_fresh_run(client):
+    ids = _demo().seed_cases(client, say=lambda _: None)
+    for cid in ids:
+        death = client.get(f"/cases/{cid}/lifecycle").json()["deaths"][0]
+        assert death["name"] and death["alleged"]["earliest"]
+    pack = client.get(f"/cases/{ids[0]}/lifecycle/pack").json()["pack"]
+    assert [q["source"].split(",")[0] for q in pack["mutation_banner"]["quotes"]] == [
+        "Bhimabai Mahadeo Kambekar", "Karam Singh v. Amarjit Singh"]
+    assert pack["negative_searches"] == [
+        "searched Register of Mutations (synthetic) on 2025-12-01; no entry found"]
+    assert all(r["started"] for r in client.get("/cases").json() if r["id"] in ids)

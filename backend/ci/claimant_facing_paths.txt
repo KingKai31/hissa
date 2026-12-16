@@ -1,0 +1,1 @@
+# One backend-relative text path per line. Every line is scanned for banned words and banned phrases.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python
-"""Hissa stage demo (synthetic Akkalkot family). One command, from the repo root:
+"""Hissa demo seed. Default: the four synthetic cases the screens show. --stage: the Akkalkot family walk-through.
+One command, from the repo root:
 
     python -m uv run --project backend python scripts/demo_seed.py            # in-process against the dev DB
     python -m uv run --project backend python scripts/demo_seed.py --url http://127.0.0.1:8001
@@ -198,24 +199,20 @@ def run_demo(c, out_dir: Path, async_http_factory, say=print, lender=None) -> di
     assert all(x["status"] == "granted" for x in st["consents"])
 
     # 7 ------------------------------------------------------------------------------------
-    step("check_proposal: an LLM-proposed wrong share is rejected by the rules engine")
+    step("compute_shares and check_proposal: no figure is released until every precondition holds")
+    sh = mcp_call("compute_shares", {"case_id": cid})
+    assert sh["available"] is False and sh["figures"] == [] and sh["unmet"]
+    say(f"  compute_shares: withheld; {len(sh['unmet'])} preconditions unmet, e.g. {sh['unmet'][0]['code']}")
     ids = {k: v["id"] for k, v in people.items()}
-    fam = an["family_case"]
-    sh = mcp_call("compute_shares", {"case": fam})
-    eng = {s["person_id"]: s["share"] for s in sh["shares"]}
-    say(f"  engine ({sh['status']}): " + ", ".join(f"{k}={eng[ids[k]]}" for k in ids))
     wrong = {ids["Ramesh Patil"]: "1/2", ids["Sunil Patil"]: "1/2"}  # LLM leaves out widow and daughter
-    v = mcp_call("check_proposal", {"proposal": {"kind": "shares", "case": fam, "shares": wrong}})
-    say(f"  LLM proposes sons 1/2 + 1/2 only -> {v['verdict'].upper()}: {v['reason'][:110]}...")
-    assert v["verdict"] == "rejected"
-    wrong2 = {**eng, ids["Anita Kulkarni"]: "1/8"}  # 'daughters get a smaller share'
-    v2 = mcp_call("check_proposal", {"proposal": {"kind": "shares", "case": fam, "shares": wrong2}})
-    say(f"  LLM proposes daughter 1/8 -> {v2['verdict'].upper()}")
-    assert v2["verdict"] == "rejected"
-    v3 = mcp_call("check_proposal", {"proposal": {"kind": "shares", "case": fam, "shares": eng}})
-    say(f"  engine's own shares -> {v3['verdict'].upper()}")
-    assert v3["verdict"] == "accepted"
-    res["verdicts"] = [v["verdict"], v2["verdict"], v3["verdict"]]
+    guess = {ids["Ramesh Patil"]: "1/4", ids["Sunil Patil"]: "1/4", ids["Anita Kulkarni"]: "1/4"}
+    verdicts = []
+    for label, proposal in (("sons 1/2 + 1/2 only", wrong), ("a guess at the true split", guess)):
+        v = mcp_call("check_proposal", {"proposal": {"kind": "shares", "case_id": cid, "shares": proposal}})
+        say(f"  LLM proposes {label} -> {v['verdict'].upper()}: {v['reason'][:80]}")
+        assert v["verdict"] == "rejected" and "1/" not in v["reason"]
+        verdicts.append(v["verdict"])
+    res["verdicts"] = verdicts
 
     # 8 ------------------------------------------------------------------------------------
     step("Packet PDF (MH e-Hakk varas file) + family view")
@@ -243,10 +240,57 @@ def run_demo(c, out_dir: Path, async_http_factory, say=print, lender=None) -> di
     return res
 
 
+SCREEN_DEATH = "2012-03-12"
+# (survey, deceased, tribal status, corrected death date); created last-to-first so the first tops the case list
+SCREEN_CASES = [
+    ("118", "Basappa Gowda", "NOT_SCHEDULED_TRIBE", None),            # resolves; carries the mutation entry
+    ("119", "Madaiah Naika", "SCHEDULED_TRIBE", None),                # refuses by name
+    ("120", "Ningamma Shetty", "NOT_SCHEDULED_TRIBE", "2005-06-01"),  # suspends on the corrected date
+    ("121", "Ramaiah Hegde", "NOT_SCHEDULED_TRIBE", None),            # minor in the family, no court permission
+]
+MUTATION_SEARCH = {"register": "Register of Mutations (synthetic)", "searched_on": "2025-12-01"}
+
+
+def seed_cases(c, say=print) -> list[str]:
+    """The four cases of docs/DEMO_CASES.md, driven through the API. All people are synthetic."""
+    def ok(r, *codes):
+        assert r.status_code in (codes or (200, 201)), f"{r.request.url.path} -> {r.status_code} {r.text[:300]}"
+        return r.json()
+
+    ids: list[str] = []
+    for survey, name, tribe, corrected in reversed(SCREEN_CASES):
+        cid = ok(c.post("/cases", json={"parcel": dict(
+            state="KA", district="Mysuru", taluka="Nanjangud", village="Hullahalli",
+            survey_no=survey, hissa_no="1")}))["id"]
+        url = f"/cases/{cid}/lifecycle"
+        dead = ok(c.post(f"/cases/{cid}/persons", json={"name": name, "relation": "owner", "role": "deceased"}))["id"]
+        ok(c.put(f"{url}/route-facts", json={
+            "state": "Karnataka", "land_class": "AGRICULTURAL", "personal_law": "HINDU",
+            "tribal_status": tribe, "sixth_schedule": "NO"}))
+        ok(c.post(f"{url}/deaths", json={"person_id": dead, "alleged": {"earliest": SCREEN_DEATH}}))
+        if corrected:
+            ok(c.put(f"{url}/deaths/{dead}/date", json={"alleged": {"earliest": corrected}}))
+        facts: dict = {"in_heir_graph": [dead]}
+        if survey == "121":
+            widow = ok(c.post(f"/cases/{cid}/persons", json={"name": "Lakshmamma Hegde", "relation": "widow"}))["id"]
+            facts |= {"heir_ids": [widow], "has_minor_heir": True, "alienation_intended": True,
+                      "heir_recording": [{"person_id": widow, "status": "pending"}]}
+        ok(c.patch(f"{url}/facts", json=facts))
+        if survey == "118":
+            ok(c.post(f"/cases/{cid}/documents", json={
+                "type": "mutation", "sha256": hashlib.sha256(b"synthetic mutation entry").hexdigest(),
+                "source": "synthetic", "meta": {"negative_searches": [MUTATION_SEARCH]}}))
+        ok(c.post(f"{url}/advance"), 200, 409)  # a paused or refused case stays where it is
+        say(f"  survey {survey}: {name} -> {cid}")
+        ids.insert(0, cid)
+    return ids
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", help="live backend base URL (default: run the app in-process)")
     ap.add_argument("--out", default=str(ROOT / "data" / "demo"))
+    ap.add_argument("--stage", action="store_true", help="run the Maharashtra stage walk-through instead")
     a = ap.parse_args()
     key = os.environ.get("DEV_OPERATOR_KEY")
     if not key:
@@ -254,6 +298,15 @@ def main() -> None:
     import logging
     import httpx
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    if not a.stage:
+        if a.url:
+            seed_cases(httpx.Client(base_url=a.url, headers={"X-API-Key": key}, timeout=120))
+        else:
+            from fastapi.testclient import TestClient
+            from app.main import app
+            with TestClient(app, headers={"X-API-Key": key}) as client:
+                seed_cases(client)
+        return
     os.environ["VALUATION_DATA_DIR"] = tempfile.mkdtemp(prefix="hissa_demo_val_")
     write_demo_valuation(Path(os.environ["VALUATION_DATA_DIR"]))
     lkey = os.environ.get("DEV_LENDER_KEY") or _create_dev_lender()

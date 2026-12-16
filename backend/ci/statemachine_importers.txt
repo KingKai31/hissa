@@ -1,0 +1,8 @@
+# Modules allowed to import app.statemachine until the cutover in issue #26 lands.
+# Paths relative to backend/. Do not add entries; remove them as modules migrate.
+app/assemble.py
+app/main.py
+app/models.py
+app/services.py
+tests/test_api_db.py
+tests/test_statemachine.py
