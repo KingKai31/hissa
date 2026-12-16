@@ -39,7 +39,7 @@ function Problem({ error }: { error: unknown }) {
       <span>
         {code(key) === key ? t('err.INTERNAL') : code(key)}
         {field && <small className="block">{field}</small>}
-        {correlationId && <small className="block">Reference: {correlationId}</small>}
+        {correlationId && <small className="block">{t('reference', { id: correlationId })}</small>}
       </span>
     </p>
   )

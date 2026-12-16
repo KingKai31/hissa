@@ -1,6 +1,8 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ActivityRail } from '@/components/hissa/activity-rail'
 import { beginStep } from '@/lib/activity'
+import { LanguageSwitcher } from '@/components/hissa/language-switcher'
+import { useLang } from '@/lib/lang'
 import { Logo } from '@/components/hissa/logo'
 import { Button } from '@/components/ui/button'
 import type { LoadQuery } from '@/components/hissa/load'
@@ -101,16 +103,17 @@ function Screens() {
 
   return (
     <>
-      <a href="#content" className="sr-only focus:not-sr-only focus:block focus:p-3">Skip to content</a>
+      <a href="#content" className="sr-only focus:not-sr-only focus:block focus:p-3">{t('ui.skip')}</a>
       <header className="bg-surface">
-        <div className="shell flex items-center gap-1 py-2 sm:gap-4">
+        <div className="shell flex flex-wrap items-center gap-x-1 py-2 sm:gap-x-4">
           <a href="/" className="flex min-h-touch items-center gap-2 text-lg font-semibold"><Logo />{t('app')}</a>
-          <nav aria-label="Main" className="ml-3 sm:ml-4">
+          <nav aria-label={t('ui.navMain')} className="ml-3 sm:ml-4">
             <a href="/" className="nav-link text-sm" aria-current={route.page === 'list' ? 'page' : undefined}>{t('cases')}</a>
           </nav>
-          <span className="ml-auto hidden text-sm text-text-secondary sm:inline">{user}</span>
-          <Button variant="ghost" className="ml-auto px-3 text-sm sm:ml-0" aria-label="Dark theme" aria-pressed={theme === 'dark'} onClick={toggle}>
-            {theme === 'dark' ? 'Light' : 'Dark'}
+          <LanguageSwitcher className="ml-auto" />
+          <span className="hidden text-sm text-text-secondary sm:inline">{user}</span>
+          <Button variant="ghost" className="px-3 text-sm" aria-label={t('ui.darkTheme')} aria-pressed={theme === 'dark'} onClick={toggle}>
+            {t(theme === 'dark' ? 'ui.light' : 'ui.dark')}
           </Button>
           <Button
             variant="ghost"
@@ -134,7 +137,7 @@ function Screens() {
         <LiveCaseList />
       ) : !known || route.page === 'unbuilt' ? (
         <main className="shell py-10">
-          <p data-state="empty">{known ? 'This build holds nothing for this screen.' : t('notFoundPage')}</p>
+          <p data-state="empty">{t(known ? 'notBuilt' : 'notFoundPage')}</p>
           <a href="/" className="link mt-3 inline-block">{t('home')}</a>
         </main>
       ) : route.page === 'overview' ? (
@@ -175,8 +178,12 @@ function Screens() {
 }
 
 export function App() {
+  const [lang, setLang] = useLang()
+  useEffect(() => {
+    document.title = 'Hissa'
+  }, [])
   return (
-    <I18nProvider lang="en">
+    <I18nProvider lang={lang} setLang={setLang}>
       <Screens />
     </I18nProvider>
   )

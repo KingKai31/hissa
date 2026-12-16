@@ -27,7 +27,8 @@ export function StatusBadge({ value, tone, className, lead }: { value: string; c
       {lead}
       <span className="min-w-0">
         <span className="block">{label}</span>
-        {label !== value && <small className="block break-all font-normal" style={{ fontSize: 11 }}>{value}</small>}
+        {/* Only a machine code is repeated; a phrase with a space is not one. */}
+        {label !== value && !value.includes(' ') && <small className="block break-all font-normal" style={{ fontSize: 11 }}>{value}</small>}
       </span>
     </span>
   )

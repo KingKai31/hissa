@@ -14,17 +14,20 @@ Still static or inert, endpoint needed:
 
 Note: the lifecycle contract was read from branch `s-api-core` (commit 9488b9c); it was not yet on `origin/main` when this was written.
 
-## sign-in strings needing Kannada and Marathi
+## Known gap: server-worded text stays English
 
-Hardcoded English in `frontend/src/app/sign-in.tsx`. Add these keys to en/kn/mr and replace the literals with `t()`.
+Accepted for now. Translating it needs backend i18n. The front end shows these wire fields as sent:
 
-| Key | English |
+| Response | Fields |
 |---|---|
-| `signin.operatorKey` | Operator key |
-| `signin.missingFields` | Enter a username and an operator key. |
-| `signin.keyRejected` | Operator key rejected. Check that the whole key was pasted and has not been revoked. |
-| `signin.notOperatorKey` | This key is not an operator key. |
-| `signin.rateLimited` | Too many requests with this key. Wait a minute and try again. |
-| `signin.unreachable` | The server cannot be reached. The key was not checked. |
-| `signin.notConfigured` | This site has no server address configured. The key was not checked. |
-| `signin.checkFailed` | The server could not check the key. Try again. |
+| Refusal (error body; lifecycle `held`, `next_step.refusal`, `deaths[].refusals[]`; pack `lifecycle.held`) | `reason` (or legacy `message`), `detail`, `rests_on`, `resolving_document` |
+| Lifecycle and pack `open_suspends[]` | `reason`, `blocks[]` |
+| Lifecycle and pack `blocked_actions[]` | each entry |
+| Lifecycle `terminal_reason` | whole value (may be text a person typed) |
+| `GET /cases/{id}/lifecycle/pack`, `pack` | `evidence_card[]`, `mutation_banner.title`, `mutation_banner.body`, `mutation_banner.quotes[].source`, `mutation_banner.quotes[].text`, `negative_searches[]`, `record_check`, `standing_notes[]`, `note` |
+
+`rests_on` and `quotes[]` are quoted law: they need a sourced text in each language, not a fresh translation. Seed data (documents, defects) and machine codes also stay as they are.
+
+## Known limit: banned-word linter
+
+`backend/ci/banned_words.py` matches English words only, so a pass says nothing about the meaning of the Kannada or Marathi strings. A native-speaker reading of `kn.ts` and `mr.ts` is outstanding (owner).

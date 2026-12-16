@@ -3,12 +3,13 @@ import { expect, it } from 'vitest'
 import { beginStep, useActivity } from '@/lib/activity'
 import { ActivityRail } from './activity-rail'
 import { EPISTEMIC, EpistemicBadge } from './epistemic-badge'
+import { en } from '@/i18n/en'
 import { EvidenceCard } from './evidence-card'
-import { NO_DOCUMENT, RefusalNotice } from './refusal'
+import { RefusalNotice } from './refusal'
 
 it('a refusal shows all four parts, and says so when no document is named', () => {
   const out = html(<RefusalNotice refusal={{ code: 'X_CODE', reason: 'Because.', rests_on: 'S. 1', resolving_document: null }} />)
-  for (const text of ['Because.', 'S. 1', NO_DOCUMENT, 'X_CODE']) expect(out).toContain(text)
+  for (const text of ['Because.', 'S. 1', en['refusal.noDocument'], 'X_CODE']) expect(out).toContain(text)
   expect(out).not.toMatch(/danger|data-icon-badge/)
 })
 

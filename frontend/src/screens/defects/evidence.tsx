@@ -1,11 +1,11 @@
-import { useI18n } from '@/i18n'
+import { useI18n, type Key, type Vars } from '@/i18n'
 import type { Evidence } from './model'
 
 export type Side = { source: string; says: string; value: string }
 
 /** The two things that disagree, or the one observation where nothing is compared. */
 export function sides(defect: string, row: Evidence, words: {
-  t: (key: 'evidence.PRINTS' | 'evidence.LISTED' | 'evidence.NOT_LISTED_FIELD' | 'evidence.NOT_LISTED_PERSON' | 'evidence.DECLARED' | 'evidence.NO_MATCH' | 'evidence.SIGNATURE' | 'evidence.NO_DOCUMENT') => string
+  t: (key: Key, vars?: Vars) => string
   code: (key: string) => string
 }): Side[] {
   const { t, code } = words
@@ -14,24 +14,24 @@ export function sides(defect: string, row: Evidence, words: {
     ? `${code(row.document_type)}${row.document_year ? ` (${row.document_year})` : ''}`
     : t('evidence.NO_DOCUMENT')
   const subject = row.subject ?? '—'
-  if (row.observation === 'RECORD') return [{ source, says: 'Records', value: subject }]
+  if (row.observation === 'RECORD') return [{ source, says: t('side.records'), value: subject }]
   if (row.field === 'signature') return [{ source, says: t('evidence.SIGNATURE'), value: code(row.value ?? '') }]
   if (row.observation === 'PRINTS') {
     const printed = { source, says: `${t('evidence.PRINTS')} · ${field(row.field ?? '')}`, value: row.value ?? '—' }
     if (!row.subject) return [printed]
     const family = defect === 'WRONG_PARCEL'
-    return [printed, { source: family ? 'The family' : 'People on record', says: t(family ? 'evidence.DECLARED' : 'evidence.NO_MATCH'), value: row.subject }]
+    return [printed, { source: t(family ? 'side.family' : 'side.people'), says: t(family ? 'evidence.DECLARED' : 'evidence.NO_MATCH'), value: row.subject }]
   }
   if (row.observation === 'LISTED')
     return [
       { source, says: t('evidence.LISTED'), value: subject },
-      { source: 'The family', says: t('evidence.DECLARED'), value: `${subject} was not declared` },
+      { source: t('side.family'), says: t('evidence.DECLARED'), value: t('side.notDeclared', { name: subject }) },
     ]
   const missingField = defect === 'MISSING_FIELD'
   const value = missingField ? field(subject) : subject
   return [
     { source, says: t(missingField ? 'evidence.NOT_LISTED_FIELD' : 'evidence.NOT_LISTED_PERSON'), value },
-    { source: missingField ? 'What the check needs' : 'The family', says: missingField ? 'Needed on this record' : t('evidence.DECLARED'), value },
+    { source: t(missingField ? 'side.needs' : 'side.family'), says: missingField ? t('side.needed') : t('evidence.DECLARED'), value },
   ]
 }
 
@@ -51,7 +51,7 @@ export function EvidenceList({ defect, rows }: { defect: string; rows: Evidence[
             {pair.sides.map((side, i) => (
               <div key={i} data-side className="min-w-0 flex-1 rounded-field border border-border bg-bg p-4">
                 <p className="text-xs font-semibold uppercase text-text-secondary">
-                  {pair.sides.length > 1 ? `Side ${i + 1} · ` : ''}{side.source}
+                  {pair.sides.length > 1 ? `${t('side.number', { n: i + 1 })} · ` : ''}{side.source}
                 </p>
                 <p className="mt-2 text-sm text-text-secondary">{side.says}</p>
                 <p className="mt-2 break-words text-lg font-semibold">{side.value}</p>

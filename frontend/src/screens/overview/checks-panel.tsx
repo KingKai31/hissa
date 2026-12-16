@@ -14,13 +14,13 @@ export function ChecksPanel({ checks, hasParcel, onRun }: { checks: ChecksRun; h
 
   const outcome = (id: CheckId) => {
     if (id === 'D' && !hasParcel)
-      return <CheckOutcome check="D" state="cannot-run" reason="The land this case is about has not been declared." />
+      return <CheckOutcome check="D" state="cannot-run" reason={t('checks.noParcel')} />
     if (checks.ran.includes(id)) return <CheckOutcome check={id} state="examined" />
     const reason = checks.reasons[id]
     // The server words a stale result as "... changed since ...".
     if (reason?.includes('changed since')) return <CheckOutcome check={id} state="lapsed" onRerun={onRun} />
     // Untranslated server wording is shown as sent.
-    return <CheckOutcome check={id} state="cannot-run" reason={reason ? code(`notRun.${reason}`).replace(/^notRun\./, '') : 'Not run yet.'} />
+    return <CheckOutcome check={id} state="cannot-run" reason={reason ? code(`notRun.${reason}`).replace(/^notRun\./, '') : t('checks.notYet')} />
   }
 
   return (
@@ -37,10 +37,10 @@ export function ChecksPanel({ checks, hasParcel, onRun }: { checks: ChecksRun; h
               <div className="mt-2">
                 <Button disabled aria-describedby="check-d-why">
                   <Icon name="lock" />
-                  Run check D
+                  {t('checks.runD')}
                 </Button>
                 <p id="check-d-why" className="mt-1 text-sm text-text-secondary">
-                  Locked until the land details are saved. <a className="link" href="#parcel">Declare the parcel</a>
+                  {t('checks.lockedD')} <a className="link" href="#parcel">{t('checks.declare')}</a>
                 </p>
               </div>
             )}
