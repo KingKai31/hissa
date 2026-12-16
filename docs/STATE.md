@@ -50,3 +50,5 @@ Follow-up after PR 52: wording.ts removed (server wording fixed on main by PR 53
 - Done: local UI checked against :8000 (docs/LOCAL_UI_CHECK.md); parcel read errors no longer read as "no parcel"; excluded-and-refused case keeps "Outside the Act". 73 front-end tests pass.
 - Open: server-worded banned words; backend rate limit.
 - Next step: review and merge; restart the dev server.
+
+- Follow-up: rewrote server strings in backend/app/domain/refusals.py and wording.py; checked all cases in en/kn/mr against this branch on :8002. 109 pure backend tests and the word gate pass; DB tests not run.
