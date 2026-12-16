@@ -41,7 +41,7 @@ Not fixed. These strings did not appear on any demo screen, but can reach a read
 | `rules/hissa_rules/engine.py` | 17, 18, 19, 20, 27, 34 | owner |
 | `rules/hissa_rules/engine.py` | 25, 369, 373, 392 | share, shares |
 | `rules/hissa_rules/engine.py` | 28, 30, 35, 36, 37 | heir, heirs |
-| `rules/hissa_rules/engine.py` | 33 | owner |
+| `rules/hissa_rules/engine.py` | 32, 33 | heir (32), owner (33) |
 | `rules/hissa_rules/engine.py` | 396, 397, 407, 416 | owner, share, shares, heirs |
 | `rules/tables/hsa_s15_s16.yaml` | 11, 23, 29 | heirs |
 | `rules/tables/hsa_s6.yaml` | 17 | share |
