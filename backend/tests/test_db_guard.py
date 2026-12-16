@@ -12,32 +12,31 @@ from tests.db_guard import UnsafeTestDatabaseError, check_test_database
 REMOTE = "postgresql+psycopg://u:s3cret@db.example.invalid:5432/postgres"  # pragma: allowlist secret
 
 
-@pytest.mark.parametrize(("url", "override", "environ"), [
-    (REMOTE, None, {}),
-    (REMOTE, "", {}),
-    (REMOTE, "postgres", {}),
-    ("postgresql://u@localhost.evil.invalid/x", None, {}),
-    ("postgresql:///x", None, {}),
-    ("postgresql://u@localhost/x?host=db.example.invalid", None, {}),
-    ("postgresql://u@127.0.0.1/x", None, {"PGHOSTADDR": "203.0.113.1"}),
+@pytest.mark.parametrize(("url", "environ"), [
+    (REMOTE, {}),
+    (REMOTE, {"HISSA_TEST_DB": "hissa_test_disposable"}),
+    ("postgresql://u@localhost.evil.invalid/x", {}),
+    ("postgresql:///x", {}),
+    ("postgresql://u@localhost/x?host=db.example.invalid", {}),
+    ("postgresql://u@127.0.0.1/x", {"PGHOSTADDR": "203.0.113.1"}),
 ])
-def test_refused(url, override, environ) -> None:
+def test_refused(url, environ) -> None:
     with pytest.raises(UnsafeTestDatabaseError, match="REFUSING TO RUN TESTS") as e:
-        check_test_database(make_url(url), override, environ)
+        check_test_database(make_url(url), environ)
     assert "s3cret" not in str(e.value)
 
 
-@pytest.mark.parametrize(("url", "override"), [
-    ("postgresql://u@localhost/postgres", None),
-    ("postgresql://u@127.0.0.1:5433/postgres", None),
-    (REMOTE, "hissa_test_disposable"),
+@pytest.mark.parametrize("url", [
+    "postgresql://u@localhost/postgres",
+    "postgresql://u@127.0.0.1:5433/postgres",
+    "postgresql://u@[::1]:5432/postgres",
 ])
-def test_allowed(url, override) -> None:
-    check_test_database(make_url(url), override, {})
+def test_allowed(url) -> None:
+    check_test_database(make_url(url), {})
 
 
 def test_pytest_itself_stops_on_a_remote_url() -> None:
-    env = {k: v for k, v in os.environ.items() if k != "HISSA_TEST_DB"} | {"DATABASE_URL": REMOTE}
+    env = os.environ | {"DATABASE_URL": REMOTE, "HISSA_TEST_DB": "hissa_test_disposable"}
     r = subprocess.run([sys.executable, "-m", "pytest", "tests/test_db_guard.py", "--collect-only", "-q"],  # noqa: S603
                        cwd=Path(__file__).resolve().parents[1], env=env, capture_output=True, text=True, timeout=60)
     out = r.stdout + r.stderr
