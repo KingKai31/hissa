@@ -18,6 +18,11 @@ GRADE_RULES = dict(
     area_mismatch=0.10,   # |area - record_area| / record_area above -> ABSTAIN
     sigma_min=0.05,       # floor on local dispersion
     beta_max=0.5,         # cap on plot-size elasticity
+    shrink=0.7,           # weight on comps-based point vs guidance floor (1 = no shrink)
+    mid_p=0.20,           # conformal quantile used for the headline P50 (<0.5 = conservative)
+    p90_cap=1.8,          # cap on P90/P50 (None = off)
+    hard_floor=False,     # True: point/P50 never below guidance; False: comps may pull it below
+    p10_scale=1.0,        # lender P10 multiplier (<=1)
 )
 LO_P, HI_P = 0.10, 0.90
 
@@ -144,15 +149,17 @@ class ValuationModel:
                                self.area[i], exclude_village=True)
             if e is None or e[2] < self.rules["min_comps"]:
                 continue
-            pt = max(e[0], self._floor_log(self.rev[i], self.t[i]))
+            fl = self._floor_log(self.rev[i], self.t[i])
+            pt = fl + self.rules["shrink"] * ((max(e[0], fl) if self.rules["hard_floor"] else e[0]) - fl)
             scores.append((self.y[i] - pt) / e[1])
         self.n_cal = len(scores)
         if self.n_cal < 20:
-            self.q_lo = self.q_hi = None
+            self.q_lo = self.q_hi = self.q_mid = None
             return
         s = np.array(scores)
         self.q_lo = _conformal_q(s, LO_P, upper=False)
         self.q_hi = _conformal_q(s, HI_P, upper=True)
+        self.q_mid = _conformal_q(s, self.rules["mid_p"], upper=False) if self.rules["mid_p"] < 0.5             else float(np.median(s))
 
     # -- public ------------------------------------------------------------
     def _vt(self, when):
@@ -191,12 +198,16 @@ class ValuationModel:
                              "none" if e is None else e[3],
                              reasons + ["comps <5" if e is None else "calibration unavailable"])
         pt, sigma, n, pool = e
-        pt = max(pt, floor_log)
+        pt = floor_log + r["shrink"] * ((max(pt, floor_log) if r["hard_floor"] else pt) - floor_log)
         base = rate * area_ha
-        p10, p50, p90 = (base * math.exp(pt + q * sigma) for q in (self.q_lo, 0.0, self.q_hi))
-        p50 = max(p50, floor)
-        p10 = min(p10, p50)
-        ratio = p90 / p10
+        p10, p50, p90 = (base * math.exp(pt + q * sigma) for q in (self.q_lo, self.q_mid, self.q_hi))
+        if r["hard_floor"]:
+            p50 = max(p50, floor)
+        p10 = min(p10 * r["p10_scale"], p50)
+        ratio = max(p90, p50) / p10          # grade/abstain on the UNcapped band
+        if r["p90_cap"]:
+            p90 = min(p90, r["p90_cap"] * p50)
+        p90 = max(p90, p50)
         if n < r["min_comps"]:
             reasons.append("comps <5")
         if ratio > r["abstain_ratio"]:

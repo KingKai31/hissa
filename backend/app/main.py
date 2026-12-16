@@ -4,6 +4,7 @@ from typing import Any, Literal, Optional
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
@@ -20,6 +21,17 @@ from .services import (
     CaseNotFound, IdempotencyMismatch, StaleVersion, create_case, transition,
 )
 from .statemachine import State, TransitionError
+from .infrastructure.logging import configure_logging
+from .infrastructure.settings import load_settings
+from .interface.correlation import CorrelationIdMiddleware
+from .domain.propagation import CycleError
+from fastapi.exceptions import RequestValidationError
+from .domain.service_errors import ServiceError
+from .domain.refusals import RefusalError
+from .interface.errors import (
+    causal_cycle_response, internal_error_response, refusal_response, service_error_response,
+    validation_error_response,
+)
 
 class ParcelIn(BaseModel):
     state: Literal["MH", "KA"]
@@ -69,8 +81,8 @@ class EventOut(BaseModel):
     actor: str
     payload: dict
     created_at: Any
-    prev_hash: str
-    hash: str
+    prev_hash: str = Field(description="Internal-consistency link only; not proof the event was true or untampered.")
+    hash: str = Field(description="Internal-consistency digest only; not proof the event was true or untampered.")
 
 
 
@@ -184,6 +196,12 @@ class DocumentOut(BaseModel):
 class NoticeIn(Strict):
     channel: Channel
     via_initiator: bool = False
+    text: Optional[str] = Field(default=None, max_length=600)  # validated only: never states a share
+
+    @field_validator("text")
+    @classmethod
+    def _no_shares(cls, v):
+        return reject_share_text(v)
 
 
 class AckIn(Strict):

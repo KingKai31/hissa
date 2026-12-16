@@ -30,9 +30,107 @@ dependencies = [
     "mcp==2.3.0",  # demo/e2e call the MCP tools in-process (mcp_server/ on sys.path)
 ]
 
+[dependency-groups]
+dev = [
+    "ruff",
+    "mypy",
+    "import-linter",
+    "pip-audit",
+    "detect-secrets",
+    "types-PyYAML",
+]
+
 [tool.uv]
 package = false
+default-groups = ["dev"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "ci"]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = [
+    ".venv",
+    # Legacy flat modules, not yet moved into the four layers. Shrink plan and target layers: issue #23.
+    # Remove each entry as it is migrated; the list must end at ".venv" only.
+    "app/assemble.py",
+    "app/audit.py",
+    "app/casework.py",
+    "app/cli.py",
+    "app/config.py",
+    "app/crypto.py",
+    "app/db.py",
+    "app/integration.py",
+    "app/main.py",
+    "app/models.py",
+    "app/outbox.py",
+    "app/paths.py",
+    "app/protections.py",
+    "app/security.py",
+    "app/services.py",
+    "app/statemachine.py",
+    "app/valuation.py",
+    "app/voice_wiring.py",
+    "alembic/env.py",
+    "alembic/versions/0001_initial_schema.py",
+    "alembic/versions/0002_consent_security.py",
+    "alembic/versions/0003_integration.py",
+    "alembic/versions/0004_lender_role.py",
+    "tests/conftest.py",
+    "tests/test_api_db.py",
+    "tests/test_session12.py",
+    "tests/test_session6.py",
+    "tests/test_statemachine.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "BLE", "T20", "ERA", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S608", "ERA001"]
+"alembic/versions/**" = ["S608"]
+"ci/**" = ["T201"]
+"app/domain/refusals.py" = ["E501"]  # legal prose, one string per catalogue field
+"tests/test_router.py" = ["E501"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["app/domain"]
+plugins = []
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "domain depends on nothing"
+type = "forbidden"
+source_modules = ["app.domain"]
+forbidden_modules = [
+    "app.application", "app.infrastructure", "app.interface",
+    "app.main", "app.models", "app.db", "app.services", "app.casework", "app.integration",
+    "app.security", "app.audit", "app.config", "app.crypto", "app.assemble", "app.cli", "app.outbox",
+    "app.paths", "app.protections", "app.statemachine", "app.valuation", "app.voice_wiring",
+    "sqlalchemy", "pydantic", "fastapi", "starlette", "alembic", "psycopg", "cryptography",
+]
+
+[[tool.importlinter.contracts]]
+name = "infrastructure depends on domain only"
+type = "forbidden"
+source_modules = ["app.infrastructure"]
+forbidden_modules = ["app.application", "app.interface", "app.main"]
+
+[[tool.importlinter.contracts]]
+name = "application depends on domain only"
+type = "forbidden"
+source_modules = ["app.application"]
+forbidden_modules = ["app.infrastructure", "app.interface", "app.main", "sqlalchemy", "fastapi", "starlette"]
+
+[[tool.importlinter.contracts]]
+name = "interface depends on application, never on infrastructure"
+type = "forbidden"
+source_modules = ["app.interface"]
+forbidden_modules = ["app.infrastructure", "app.main"]

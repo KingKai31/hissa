@@ -71,7 +71,7 @@ def set_profile(s, case, actor, person_id: UUID, changes: dict) -> Person:
     """The heir's own flow fills the rest. Living heirs only after their notice is acknowledged."""
     p = _person(s, case, person_id)
     if p.role == PersonRole.heir and not _acknowledged(s, p.id):
-        raise Refusal("notice_not_acknowledged", "heir must acknowledge notice before profile data")
+        raise Refusal("notice_not_acknowledged", "a family member must acknowledge notice before profile data")
     for k, v in changes.items():
         setattr(p, k, v)
     s.flush()
@@ -117,7 +117,7 @@ def send_notice(s, case, actor, person_id: UUID, channel: str, via_initiator: bo
         raise Refusal("not_an_heir")
     if not channel_ok(needs_protection(p.gender, p.relation), channel, via_initiator):
         raise Refusal("protected_channel",
-                      "notice to a woman heir must go via sakhi or in_person, never via the initiator")
+                      "notice to a woman family member must go via sakhi or in_person, never via the initiator")
     n = Notice(case_id=case.id, person_id=p.id, channel=channel, via_initiator=via_initiator, sent_at=_now())
     s.add(n)
     s.flush()
@@ -131,7 +131,7 @@ def acknowledge_notice(s, case, actor, notice_id: UUID, via: str, via_initiator:
         raise Refusal("notice_not_found", status=404)
     p = s.get(Person, n.person_id)
     if not channel_ok(needs_protection(p.gender, p.relation), via, via_initiator):
-        raise Refusal("protected_channel", "a woman heir's acknowledgement cannot come via the initiator")
+        raise Refusal("protected_channel", "a woman family member's acknowledgement cannot come via the initiator")
     if n.acknowledged_at is None:
         n.acknowledged_at = _now()
         s.flush()
@@ -190,7 +190,7 @@ def create_consent(
     if decision == "granted":
         if channel is None or not channel_ok(protected, channel, via_initiator):
             raise Refusal("protected_channel",
-                          "consent from a woman heir must be taken via sakhi or in_person, never via the initiator")
+                          "consent from a woman family member must be taken via sakhi or in_person, never via the initiator")
         if not _acknowledged(s, p.id):
             raise Refusal("notice_not_acknowledged")
     if guardian_person_id is not None or (p.is_minor and decision == "granted"):

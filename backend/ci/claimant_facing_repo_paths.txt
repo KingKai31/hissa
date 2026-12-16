@@ -1,0 +1,5 @@
+# Repo-root-relative claimant-facing files that may not exist on every branch. Each is scanned only when present.
+# The front end copy catalogues arrive with the ui-design-system branch; see the linked issue.
+frontend/src/i18n/en.ts
+frontend/src/i18n/kn.ts
+frontend/src/i18n/mr.ts

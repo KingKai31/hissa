@@ -4,6 +4,7 @@ from datetime import date, datetime
 from typing import Optional
 
 import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from .crypto import EncryptedString
@@ -89,6 +90,8 @@ class Case(Base):
     women_baseline: Mapped[Optional[int]]
     women_at_packet: Mapped[Optional[int]]
     women_at_certification: Mapped[Optional[int]]
+    # New lifecycle core state, alongside (never replacing) `state`. NULL until first driven. Issue #26 owns cutover.
+    lifecycle: Mapped[Optional[dict]] = mapped_column(JSONB)
     parcel: Mapped[Optional["Parcel"]] = relationship(uselist=False, back_populates="case")
 
 
@@ -191,7 +194,11 @@ class Packet(Base):
 
 
 class Event(Base):
-    """Append-only audit log. hash = sha256(prev_hash + canonical(row))."""
+    """Case event log. hash = sha256(prev_hash + canonical(row)).
+
+The chain shows only that this database's own rows were not edited after the fact by
+someone who did not also recompute the chain. It does not show that any event was true,
+who really acted, or that the record was never altered by its holder."""
 
     __tablename__ = "events"
     __table_args__ = (

@@ -8,16 +8,9 @@ from pydantic import ValidationError
 from hissa_packets import *  # noqa
 from hissa_packets.api import router
 from hissa_packets.pdfkit import FONT_DIR, has_fraction, NO_GUARANTEE, qr_payload
-from hissa_rules import FamilyCase
 from conftest import pdf_text
 
 SHA = "a" * 64
-FAM = {"state": "MH", "deceased": {"id": "owner", "gender": "M", "death_date": "2015-03-01", "personal_law": "HINDU"},
-       "property_type": "separate",
-       "persons": [{"id": "W", "gender": "F", "alive": True, "spouse_ids": ["owner"]},
-                   {"id": "S", "gender": "M", "alive": True, "parent_ids": ["owner", "W"]},
-                   {"id": "D", "gender": "F", "alive": True, "parent_ids": ["owner", "W"]}]}
-
 
 def mh():
     return MHPacketInput(
@@ -88,15 +81,12 @@ def test_fonts_render_indic():
     assert "ರಾಮಪ್ಪ" in pdf_text(build_ka_packet(ka()).pdf)
 
 
-def test_family_view_computed_and_undetermined():
-    t = pdf_text(build_family_view(FamilyViewInput(case_id="CASE-FAM-ONE", family=FamilyCase(**FAM))).pdf)
-    assert "1/3" in t and "HSA_S10_R1" in t
-    bad = {**FAM, "deceased": {**FAM["deceased"], "personal_law": "MUSLIM"}}
-    p = build_family_view(FamilyViewInput(case_id="CASE-FAM-ONE", family=FamilyCase(**bad)))
-    t = "\n".join(l for l in pdf_text(p.pdf).splitlines() if "CASE-FAM-ONE" not in l and not l.startswith("Page"))
-    assert "Undetermined — free legal aid (DLSA)" in t
-    assert not re.search(r"\d", t)  # no numbers at all
-    assert "Default share" not in t
+def test_figure_producing_family_view_is_gone():
+    import hissa_packets
+    import importlib
+    assert not hasattr(hissa_packets, "build_family_view") and not hasattr(hissa_packets, "FamilyViewInput")
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("hissa_packets.family")
 
 
 def card_in(**kw):

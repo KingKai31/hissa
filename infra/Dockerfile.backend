@@ -1,11 +1,12 @@
 # Build context: repo root. Used by the `backend`, `outbox` and `mcp` compose services.
-FROM python:3.11-slim
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir uv
 WORKDIR /srv
 COPY backend/pyproject.toml backend/uv.lock backend/
 RUN cd backend && uv sync --frozen --no-dev
 COPY backend backend
+COPY data/legal data/legal
 COPY rules rules
 COPY casework casework
 COPY packets packets
@@ -14,5 +15,8 @@ COPY voice voice
 COPY intake intake
 COPY mcp_server mcp_server
 WORKDIR /srv/backend
+RUN useradd --system --uid 10001 --no-create-home hissa
+USER hissa
 ENV PATH="/srv/backend/.venv/bin:$PATH" PYTHONUNBUFFERED=1
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# migrate, then serve; PORT is injected by the host (Render), 8000 locally. Behind a TLS-terminating proxy.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

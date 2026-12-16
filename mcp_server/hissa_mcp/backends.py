@@ -12,7 +12,7 @@ from typing import Any, Optional, Protocol
 
 import httpx
 
-from .schemas import (ConsentItem, ConsentStatusResult, PacketResult, RegistryQuery, RegistryRecord,
+from .schemas import (FigureOut, GateUnmet, SharesResult, ConsentItem, ConsentStatusResult, PacketResult, RegistryQuery, RegistryRecord,
                       StallCodeItem, StallCodesResult, ToolError, TransitionInput, TransitionResult,
                       ValueBandInput, ValueBandResult)
 
@@ -103,6 +103,17 @@ class BackendClient:
         items = [ConsentItem(person_id=str(c["person_id"]), status=c["status"], channel=c.get("channel"))
                  for c in data]
         return ConsentStatusResult(case_id=case_id, consents=items)
+
+    async def gated_figure(self, case_id: str) -> SharesResult:
+        """The backend's gated figure: the only route by which a figure reaches the agent layer."""
+        data, err = await self._call("GET", f"/cases/{case_id}/gated-figure")
+        if err:
+            return SharesResult(case_id=case_id, available=False, unmet=[], figures=[], error=err)
+        return SharesResult(
+            case_id=case_id, available=bool(data["available"]),
+            unmet=[GateUnmet(code=u["code"], reason=u["reason"]) for u in data["unmet"]],
+            figures=[FigureOut(person_id=f["person_id"], fraction=f["fraction"], rules=f["rules"])
+                     for f in data.get("figures", [])] if data["available"] else [])
 
     async def stall_codes(self, case_id: str) -> StallCodesResult:
         data, err = await self._call("GET", f"/cases/{case_id}/analysis")

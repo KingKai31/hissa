@@ -1,0 +1,15 @@
+# Front-end only. Steps: docs/DEPLOY_FRONTEND.md
+[build]
+  base = "frontend"
+  publish = "dist" # relative to base
+  # VITE_API_BASE_URL has no default: it is baked in at build time, so a build without it fails here.
+  command = 'if [ -z "$VITE_API_BASE_URL" ]; then echo "VITE_API_BASE_URL is not set"; exit 1; fi; npm run build'
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Client-side routes (/cases/..., /welcome) are served by the app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

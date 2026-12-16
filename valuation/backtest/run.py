@@ -36,6 +36,7 @@ def _summ(rows) -> dict:
         out["p90_exceed_rate"] = float((act > p90).mean())          # target ~0.10
         out["coverage_p10_p90"] = float(((act >= p10) & (act <= p90)).mean())
         out["overestimate_rate"] = float((p50 > OVER * act).mean())
+        out["lender_overestimate_rate"] = float((p10 > OVER * act).mean())
         out["median_band_width"] = float(np.median((p90 - p10) / p50))
         gm = ~np.isnan(g)
         out["baseline_same_subset"] = {
@@ -51,52 +52,69 @@ def _summ(rows) -> dict:
     return out
 
 
-def temporal(guidance, comps, frac=0.7) -> dict:
+def temporal(guidance, comps, frac=0.7, rules=None) -> dict:
     comps = comps.sort_values("date").reset_index(drop=True)
     k = int(len(comps) * frac)
     train, test = comps.iloc[:k], comps.iloc[k:]
-    m = ValuationModel(guidance, train)
+    m = ValuationModel(guidance, train, rules)
     res = _summ(_eval(m, test))
     res.update(train_n=len(train), test_n=len(test), g_est=m.g_raw, beta=m.beta)
     return res
 
 
-def lovo(guidance, comps, min_comps=3) -> dict:
+def lovo(guidance, comps, min_comps=3, rules=None) -> dict:
     rows = []
     vs = comps["village"].value_counts()
     for v in vs[vs >= min_comps].index:
-        m = ValuationModel(guidance, comps[comps["village"] != v])
+        m = ValuationModel(guidance, comps[comps["village"] != v], rules)
         rows += _eval(m, comps[comps["village"] == v])
     res = _summ(rows)
     res["villages"] = int((vs >= min_comps).sum())
     return res
 
 
+LEGACY = dict(shrink=1.0, mid_p=0.5, p90_cap=None, hard_floor=True)   # pre-session-13 behaviour
+
+
+def _one(label, guidance, comps, rules=None) -> dict:
+    return {"data": label, "n_comps": len(comps), "temporal_split": temporal(guidance, comps, rules=rules),
+            "leave_one_village_out": lovo(guidance, comps, rules=rules)}
+
+
 def run(seed: int = 0, raw_dir: str = "../data/raw") -> dict:
+    """Real and synthetic are always reported separately; real is None if data/raw has no files."""
     real = load_real(raw_dir)
-    guidance, comps = real if real else generate(seed)
-    return {"data": "real" if real else f"synthetic(seed={seed})", "n_comps": len(comps),
-            "temporal_split": temporal(guidance, comps), "leave_one_village_out": lovo(guidance, comps)}
+    g, c = generate(seed)
+    return {"real": _one("real", *real) if real else None,
+            "synthetic": _one(f"synthetic(seed={seed})", g, c),
+            "synthetic_legacy_rules": _one(f"synthetic(seed={seed}) LEGACY rules", g, c, LEGACY)}
 
 
 def to_markdown(rep: dict) -> str:
-    cols = [("answered", "Answered"), ("abstain_rate", "Abstain rate"), ("p10_breach_rate", "P10 breach (target .10)"),
-            ("coverage_p10_p90", "P10-P90 coverage (target .80)"), ("overestimate_rate", "Overestimate >20%"),
+    cols = [("answered", "Answered"), ("abstain_rate", "Abstain rate"), ("p10_breach_rate", "Sales below P10 (target .10)"),
+            ("coverage_p10_p90", "P10-P90 coverage (target .80)"), ("overestimate_rate", "Overestimate >20% (P50)"),
+            ("lender_overestimate_rate", "Overestimate >20% (lender P10)"),
             ("median_band_width", "Median band width (P90-P10)/P50")]
-    L = [f"# Valuation backtest ({rep['data']}, {rep['n_comps']} comps)", ""]
-    for key, title in (("temporal_split", "Temporal split (train oldest 70%, test newest 30%)"),
-                       ("leave_one_village_out", "Leave-one-village-out")):
-        r = rep[key]
-        L += [f"## {title}", "", "| Method | " + " | ".join(c[1] for c in cols) + " |",
-              "|---|" + "---|" * len(cols)]
-        L.append("| Band (P10) | " + " | ".join(_f(r.get(c[0])) for c in cols) + " |")
-        for bk, name in (("baseline_same_subset", "Guidance alone (same cases)"), ("baseline_all", "Guidance alone (all cases)")):
-            b = r.get(bk)
-            if b:
-                L.append(f"| {name} | - | {_f(b['abstain_rate'])} | {_f(b['p10_breach_rate'])} | - | "
-                         f"{_f(b['overestimate_rate'])} | {_f(b['median_band_width'])} |")
-        L += ["", f"Grades: {r.get('grades')}; n={r['n']}", ""]
-    return "\n".join(L)
+    L = ["# Valuation backtest", ""]
+    if rep.get("real") is None:
+        L += ["## Real data: NOT AVAILABLE (portals blocked; see docs/state/session-13.md)", ""]
+    for key in ("real", "synthetic", "synthetic_legacy_rules"):
+        sec = rep.get(key)
+        if not sec:
+            continue
+        L += [f"## {sec['data']} ({sec['n_comps']} comps)", ""]
+        for k2, title in (("temporal_split", "Temporal split (train oldest 70%, test newest 30%)"),
+                          ("leave_one_village_out", "Leave-one-village-out")):
+            r = sec[k2]
+            L += [f"### {title}", "", "| Method | " + " | ".join(c[1] for c in cols) + " |", "|---|" + "---|" * len(cols)]
+            L.append("| Band | " + " | ".join(_f(r.get(c[0])) for c in cols) + " |")
+            for bk, name in (("baseline_same_subset", "Guidance alone (same cases)"), ("baseline_all", "Guidance alone (all cases)")):
+                b = r.get(bk)
+                if b:
+                    L.append(f"| {name} | - | {_f(b['abstain_rate'])} | {_f(b['p10_breach_rate'])} | - | "
+                             f"{_f(b['overestimate_rate'])} | {_f(b['overestimate_rate'])} | {_f(b['median_band_width'])} |")
+            L += ["", f"Grades: {r.get('grades')}; n={r['n']}", ""]
+    return chr(10).join(L)
 
 
 def _f(x):
