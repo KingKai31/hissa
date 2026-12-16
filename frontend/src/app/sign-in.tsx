@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { LanguageSwitcher } from '@/components/hissa/language-switcher'
 import { useI18n } from '@/i18n'
 import { DEMO } from './seed'
 
@@ -19,6 +20,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string, secret: 
   return (
     <div className="min-h-screen">
     <main className="mx-auto max-w-sm p-4 pt-16">
+      <div className="mb-4 flex justify-end"><LanguageSwitcher /></div>
       <form
         autoComplete="off"
         className="card"
@@ -36,7 +38,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string, secret: 
           {t('password')}
           <input {...plain} type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="field" />
         </label>
-        {refused && <p role="alert" className="mt-3 text-sm text-danger">The username or password is not right.</p>}
+        {refused && <p role="alert" className="mt-3 text-sm text-danger">{t('signIn.wrong')}</p>}
         <Button type="submit" variant="primary" className="mt-6 w-full">{t('signIn')}</Button>
         <Button
           className="mt-3 w-full"
@@ -46,11 +48,11 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string, secret: 
             attempt(DEMO.username, DEMO.password)
           }}
         >
-          Sign in as demo
+          {t('signIn.demo')}
         </Button>
       </form>
       <p className="mt-4 text-center text-sm">
-        <a href="/welcome" className="link">How Hissa works</a>
+        <a href="/welcome" className="link">{t('signIn.how')}</a>
       </p>
     </main>
     </div>

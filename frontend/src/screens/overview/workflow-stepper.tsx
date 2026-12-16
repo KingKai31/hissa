@@ -30,32 +30,32 @@ function Tile({ value, position, note, tone, step }: { value: string; position: 
 }
 
 export function WorkflowStepper({ state, onMove }: { state: CaseState; onMove: (to: string) => void }) {
-  const { code } = useI18n()
+  const { t, code } = useI18n()
   const stopped = isStop(state.state)
   // A stopped case does not report where it stood, so no stage is claimed as done.
   const at = WORKFLOW.indexOf(state.state as never)
   const position = (i: number): Position =>
     stopped ? 'pending' : i < at ? 'done' : i === at ? 'current' : 'pending'
-  const NOTE = { done: 'Completed', current: 'Current', pending: 'Not reached' }
+  const NOTE = { done: t('stage.completed'), current: t('stage.current'), pending: t('stage.pending') }
   // Stops have their own panel.
   const moves = state.transitions.filter((x) => !isStop(x.to_state))
 
   return (
     <section aria-labelledby="stages" className="card">
-      <h2 id="stages" className="card-title">Stages</h2>
-      {stopped && <p className="mt-1 text-sm text-text-secondary">The case has ended or stopped. The stage it had reached is not reported.</p>}
+      <h2 id="stages" className="card-title">{t('stage.heading')}</h2>
+      {stopped && <p className="mt-1 text-sm text-text-secondary">{t('stage.ended')}</p>}
       <ol className="mt-4 grid gap-3 sm:grid-cols-3">
         {WORKFLOW.map((value, i) => (
-          <Tile key={value} value={value} step={i + 1} position={position(i)} note={stopped ? 'Stage' : NOTE[position(i)]} />
+          <Tile key={value} value={value} step={i + 1} position={position(i)} note={stopped ? t('stage.label') : NOTE[position(i)]} />
         ))}
       </ol>
-      <h3 className="mt-4 border-t border-border pt-4 text-sm font-semibold">Branches</h3>
+      <h3 className="mt-4 border-t border-border pt-4 text-sm font-semibold">{t('stage.branches')}</h3>
       <ul className="mt-3 grid gap-3 sm:grid-cols-3">
         {stopped ? (
-          <Tile value={state.state} tone="warning" position="current" note="Current · case ended" />
+          <Tile value={state.state} tone="warning" position="current" note={t('stage.currentEnded')} />
         ) : (
           <li className="rounded-badge border border-border p-2 text-sm text-text-tertiary">
-            A stop can be recorded from any active stage.
+            {t('stage.anyStop')}
           </li>
         )}
       </ul>
@@ -64,10 +64,10 @@ export function WorkflowStepper({ state, onMove }: { state: CaseState; onMove: (
           {moves.map((x) => (
             <div key={x.to_state}>
               <Button variant="primary" disabled={!x.guard_met} onClick={() => onMove(x.to_state)}>
-                Move to: {code(x.to_state)}
+                {t('stage.moveTo', { stage: code(x.to_state) })}
               </Button>
               {!x.guard_met && (x.refusal ? <div className="mt-2"><RefusalNotice refusal={x.refusal} /></div> : (
-                <p className="mt-1 text-sm text-text-secondary">The conditions for this step are not met yet.</p>
+                <p className="mt-1 text-sm text-text-secondary">{t('stage.unmet')}</p>
               ))}
             </div>
           ))}

@@ -1,6 +1,8 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ActivityRail } from '@/components/hissa/activity-rail'
 import { beginStep } from '@/lib/activity'
+import { LanguageSwitcher } from '@/components/hissa/language-switcher'
+import { useLang } from '@/lib/lang'
 import { Logo } from '@/components/hissa/logo'
 import { Button } from '@/components/ui/button'
 import type { LoadQuery } from '@/components/hissa/load'
@@ -102,16 +104,16 @@ function Screens() {
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 sm:gap-x-6">
           <a href="/" className="flex min-h-touch items-center gap-2 text-xl font-semibold text-text-primary"><Logo />{t('app')}</a>
-          <nav aria-label="Breadcrumb" className="flex flex-wrap gap-x-5">
+          <nav aria-label={t('breadcrumb')} className="flex flex-wrap gap-x-5">
             <a href="/" className="nav-link" aria-current={route.page === 'list' ? 'page' : undefined}>{t('cases')}</a>
             {known && 'id' in route && (
               <a href={`/cases/${route.id}`} className="nav-link" aria-current={route.page === 'overview' ? 'page' : 'true'}>{route.id === CASE.id ? CASE.name : route.id.slice(0, 8)}</a>
             )}
           </nav>
-          <span className="ml-auto hidden text-sm text-text-secondary sm:inline">{user}</span>
+          <LanguageSwitcher className="ml-auto" />
+          <span className="hidden text-sm text-text-secondary sm:inline">{user}</span>
           <Button
             variant="ghost"
-            className="ml-auto sm:ml-0"
             onClick={() => {
               sessionStorage.removeItem(SESSION)
               credential.clear()
@@ -131,7 +133,7 @@ function Screens() {
         <LiveCaseList />
       ) : !known || route.page === 'unbuilt' ? (
         <main className="mx-auto max-w-6xl px-4 py-6">
-          <p data-state="empty">{known ? 'This screen is not built yet.' : t('notFoundPage')}</p>
+          <p data-state="empty">{t(known ? 'notBuilt' : 'notFoundPage')}</p>
         </main>
       ) : route.page === 'overview' ? (
         <LiveOverview key={route.id} id={route.id} />
@@ -171,8 +173,12 @@ function Screens() {
 }
 
 export function App() {
+  const [lang, setLang] = useLang()
+  useEffect(() => {
+    document.title = 'Hissa'
+  }, [])
   return (
-    <I18nProvider lang="en">
+    <I18nProvider lang={lang} setLang={setLang}>
       <Screens />
     </I18nProvider>
   )

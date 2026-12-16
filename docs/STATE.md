@@ -27,3 +27,7 @@ Session 3
 - Based on `s-ui-wire` (PR 36, unmerged); PR targets `ui-design-system`.
 - Open: kn/mr are model-written, no native review; no language switch in the app; epistemic badge has no API data yet; many screen headings are hardcoded English.
 - Next step: review PR 36, then this PR; native-speaker review.
+
+## UI language switcher (branch ui-i18n)
+- Done: header/sign-in/landing switcher (en, kn, mr), persisted as `hissa-lang`; component strings moved to the three catalogues.
+- Open: server-worded text (refusal reason/detail/provision, suspend reason, pack lines) and seed data stay English; `pages/` previews not translated; kn/mr not reviewed by a native speaker.

@@ -16,12 +16,17 @@ export type OverviewActions = {
 }
 
 const SCREENS = [
-  ['documents', 'Documents'], ['graph', 'Family'], ['identity', 'Identity reviews'], ['consent', 'Consent'],
-  ['computation', 'Computation'], ['defects', 'Defects'], ['packet', 'Packs'], ['reconciliation', 'Reconciliation'], ['ledger', 'Ledger'],
-]
+  ['documents', 'documents'], ['graph', 'nav.family'], ['identity', 'nav.identity'], ['consent', 'consent'],
+  ['computation', 'nav.computation'], ['defects', 'defects'], ['packet', 'nav.packs'], ['reconciliation', 'nav.reconciliation'], ['ledger', 'ledger'],
+] as const
 
 export function CaseOverview({ caseId, query, ...actions }: { caseId: string; query: LoadQuery<Overview> } & OverviewActions) {
   const { t } = useI18n()
+  // The adapter words an unknown date and a range in English; they are reworded here, on the way out.
+  const date = (value: string) => {
+    const [a, b] = value.split(' to ')
+    return b ? t('dateRange', { a, b }) : value === 'not recorded' ? t('notRecorded') : value
+  }
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <Load query={query}>
@@ -33,11 +38,11 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
           return (
             <>
               <h1 className="page-title mb-4">{data.deceasedName ?? t('overview')}</h1>
-              <p className="text-text-secondary">Date of death: {data.dateOfDeath}</p>
-              <nav aria-label="Case screens" className="mb-8 mt-3 flex flex-wrap gap-x-5">
+              <p className="text-text-secondary">{t('dateOfDeathIs', { date: date(data.dateOfDeath) })}</p>
+              <nav aria-label={t('nav.screens')} className="mb-8 mt-3 flex flex-wrap gap-x-5">
                 {SCREENS.map(([path, name]) => (
                   <a key={path} href={`/cases/${caseId}/${path}`} className="nav-link">
-                    {name}
+                    {t(name)}
                   </a>
                 ))}
               </nav>
