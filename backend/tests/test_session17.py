@@ -3,7 +3,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.main import NoticeIn
-from app.notice_text import reject_share_text, states_share
+from app.notice_text import reject_fraction_text, states_fraction
 
 BAD = [
     "Aap ko 1/2 milega", "तुम्हाला १/२ मिळेल", "ನಿಮಗೆ ೧/೩ ಸಿಗುತ್ತದೆ", "You get 50% of the land", "Your share is large",
@@ -18,14 +18,14 @@ OK = [
 
 @pytest.mark.parametrize("t", BAD)
 def test_bad_rejected(t):
-    assert states_share(t)
+    assert states_fraction(t)
     with pytest.raises(ValidationError):
         NoticeIn(channel="sakhi", text=t)
 
 
 @pytest.mark.parametrize("t", OK[:5])
 def test_ok_accepted(t):
-    assert reject_share_text(t) == t
+    assert reject_fraction_text(t) == t
     assert NoticeIn(channel="sakhi", text=t).text == t
 
 

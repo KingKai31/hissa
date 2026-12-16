@@ -58,7 +58,7 @@ def _tables(eng: sa.Engine) -> set[str]:
 
 def test_every_migration_upgrades_and_downgrades_with_seed_data_intact(cfg: Config) -> None:
     revisions = [s.revision for s in reversed(list(ScriptDirectory.from_config(cfg).walk_revisions()))]
-    assert revisions[0] == "0001" and revisions[-1] == "0006"
+    assert revisions[0] == "0001" and revisions[-1] == "0007"
     command.upgrade(cfg, "0001")
     eng = _engine(cfg)
     case_id = _seed(eng)
