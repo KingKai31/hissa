@@ -4,9 +4,6 @@ import type { Defect } from '@/screens/defects/model'
 import type { CaseDocument, Proposal } from '@/screens/documents/model'
 import { STOPS, type Overview } from '@/screens/overview/model'
 
-/** Demonstration sign-in only: there is no server behind this frontend. */
-export const DEMO = { username: 'demo', password: 'demo-operator' }
-
 export const CASE = { id: 'c7e1a2d4', name: 'Ramaiah (synthetic)', dateOfDeath: '2024-03-11', lastActivity: '2026-12-13' }
 
 export const OVERVIEW: Overview = {
