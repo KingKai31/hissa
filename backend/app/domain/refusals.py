@@ -109,7 +109,7 @@ class RefusalError(Exception):
 
 _S = RefusalSpec
 _C = RefusalCode
-_GATE = "Share gate: every precondition must hold before a figure is released (docs/OUTPUT_LAYERS.md)."
+_GATE = "Figure gate: every precondition must hold before a figure is released (docs/OUTPUT_LAYERS.md)."
 _UNSETTLED_HC = "A High Court or Supreme Court ruling settling the effect of the 2005 omission of HSA s.4(2)."
 
 CATALOGUE: dict[RefusalCode, RefusalSpec] = {
@@ -155,7 +155,7 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
             _C.PERSONAL_LAW_NOT_SUPPORTED,
             "No executable rule module exists for this personal law; only Hindu-law intestacy is supported.",
             "Muslim Personal Law (Shariat) Application Act 1937 s.2; Indian Succession Act 1925 ss.31-56.",
-            "A verified rule pack for that personal law.",
+            "A checked rule pack for that personal law.",
         ),
         _S(
             _C.TRIBAL_STATUS_UNKNOWN,
@@ -199,7 +199,7 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
         ),
         _S(
             _C.KERALA_SHARIAT_UNVERIFIED,
-            "The Kerala substitution of Shariat Act s.2 has no verified commencement date.",
+            "The Kerala substitution of Shariat Act s.2 has no checked commencement date.",
             "Muslim Personal Law (Shariat) Application Act 1937 s.2 (Kerala substitution; Kerala Act 42 of 1963).",
             settled_by_records=("Kerala:MPLSAA:2 (Kerala substitution)",),
         ),
@@ -207,13 +207,13 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
             _C.GOA_CIVIL_CODE_ROUTE,
             "Goa follows the Portuguese Civil Code, not the Hindu Succession Act.",
             "Goa follows the Portuguese Civil Code route (Hissa master record s.5.4; statute text not in the ledger).",
-            "A verified rule pack for the Goa Civil Code succession provisions.",
+            "A checked rule pack for the Goa Civil Code succession provisions.",
         ),
         _S(
             _C.UP_REVENUE_CODE_S108,
-            "Uttar Pradesh applies its own order of heirs to agricultural holdings, and whether the 2005 omission of HSA s.4(2) displaces it is unsettled between High Courts (Allahabad HC and Delhi HC differ); the system does not pick a side.",
+            "Uttar Pradesh applies its own order of succession to agricultural holdings, and whether the 2005 omission of HSA s.4(2) displaces it is unsettled between High Courts (Allahabad HC and Delhi HC differ); the system does not pick a side.",
             "Uttar Pradesh Revenue Code, s.108 (text not in the ledger); Hindu Succession Act 1956 s.4(2) (omitted 2005).",
-            "A verified rule pack for UP Revenue Code s.108.",
+            "A checked rule pack for UP Revenue Code s.108.",
         ),
         _S(
             _C.HSA_S4_2_UNSETTLED_BETWEEN_HIGH_COURTS,
@@ -227,7 +227,7 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
             _C.PRE_HSA_EVENT,
             "The event predates the Hindu Succession Act 1956; pre-Act law is not supported.",
             "Hindu Succession Act 1956, commencement 1956-06-17.",
-            "A verified rule pack for pre-1956 Hindu law.",
+            "A checked rule pack for pre-1956 Hindu law.",
         ),
         _S(
             _C.KARNATAKA_S6A_UNVERIFIED,
@@ -249,9 +249,9 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
         ),
         _S(
             _C.STATE_NOT_VERIFIED,
-            "No verified law is registered for this jurisdiction; the system does not claim coverage it lacks.",
-            "Hissa architecture: verified law grows one jurisdiction at a time.",
-            "A verified rule pack for the jurisdiction.",
+            "No checked law is registered for this jurisdiction; the system does not claim coverage it lacks.",
+            "Hissa architecture: checked law grows one jurisdiction at a time.",
+            "A checked rule pack for the jurisdiction.",
         ),
         _S(_C.NO_ROUTE, "No rule module matches this combination.", "Router contract: zero matches refuse."),
         _S(
@@ -308,9 +308,9 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
         ),
         _S(
             _C.PERIOD_NOT_CONFIGURED,
-            "No verified period is configured for this jurisdiction; the system assumes none.",
-            "KLRA ss.128, 129, 133 and 136 are not in the verified ledger; no default period exists.",
-            "A verified ledger record giving the period, added to the rule pack periods file.",
+            "No checked period is configured for this jurisdiction; the system assumes none.",
+            "KLRA ss.128, 129, 133 and 136 are not in the checked ledger; no default period exists.",
+            "A checked ledger record giving the period, added to the rule pack periods file.",
         ),
         _S(
             _C.PERIOD_INVALID,

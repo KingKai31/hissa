@@ -24,6 +24,7 @@ from .domain.clock import Clock, SystemClock
 from .domain.pack import DefaultPack, MutationBanner, NegativeSearch, standing
 from .domain.share_gate import GateFacts, evaluate
 from .interface.pack_json import pack_to_json
+from .lifecycle_wiring import lifecycle_service
 from .models import Case, Document, Packet
 from .security import operator_session
 
@@ -39,15 +40,15 @@ def get_clock() -> Clock:
     return SystemClock()
 
 
-def external_gate_facts() -> dict[str, bool | None]:
-    """Dependency: facts owned by the evidence, rule-pack, lifecycle and confirmation streams.
-
-    Empty until those streams are merged, so every precondition they own stays unmet."""
-    return {}
-
-
 OPERATOR = Depends(operator_session)
 CLOCK = Depends(get_clock)
+
+
+def external_gate_facts(case_id: UUID, s=OPERATOR, clock: Clock = CLOCK) -> dict:
+    """Dependency: facts owned by other streams. The lifecycle supplies its two; the rest stay absent (unmet)."""
+    return lifecycle_service(s, clock).gate_facts(case_id)
+
+
 EXTERNAL_FACTS = Depends(external_gate_facts)
 
 

@@ -14,8 +14,10 @@ from sqlalchemy.engine import make_url
 os.environ["FIELD_KEY"] = Fernet.generate_key().decode()  # throwaway test key
 
 from app.config import database_url  # noqa: E402  (loads root .env)
+from tests.db_guard import check_test_database  # noqa: E402
 
 _dev_url = make_url(database_url())
+check_test_database(_dev_url, os.environ)  # at import: no fixture or test runs if refused
 TEST_DB = os.environ.get("HISSA_TEST_DB", "hissa_test")  # a separate name lets concurrent sessions avoid each other
 TEST_URL = _dev_url.set(database=TEST_DB)
 os.environ["DATABASE_URL"] = TEST_URL.render_as_string(hide_password=False)

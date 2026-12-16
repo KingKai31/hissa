@@ -8,7 +8,9 @@ from app.domain.propagation import CycleError
 from app.interface.correlation import CORRELATION_HEADER, CorrelationIdMiddleware
 from app.interface.errors import (
     CAUSAL_CYCLE_ERROR_CODE,
+    CAUSAL_CYCLE_REASON,
     INTERNAL_ERROR_CODE,
+    INTERNAL_ERROR_REASON,
     causal_cycle_response,
     internal_error_response,
 )
@@ -40,7 +42,8 @@ def test_cycle_error_returns_stable_code_and_id_only() -> None:
     r = TestClient(_app(), raise_server_exceptions=False).get("/cycle")
     body = r.json()
     assert r.status_code == 500
-    assert body == {"error": {"code": CAUSAL_CYCLE_ERROR_CODE, "correlation_id": r.headers[CORRELATION_HEADER]}}
+    assert body == {"error": {"code": CAUSAL_CYCLE_ERROR_CODE, "reason": CAUSAL_CYCLE_REASON,
+                             "correlation_id": r.headers[CORRELATION_HEADER]}}
     assert "secret" not in r.text and "Traceback" not in r.text
 
 
@@ -63,6 +66,6 @@ def test_unhandled_error_returns_code_and_id_only(caplog) -> None:
     body = r.json()
     cid = r.headers[CORRELATION_HEADER]
     assert r.status_code == 500
-    assert body == {"error": {"code": INTERNAL_ERROR_CODE, "correlation_id": cid}}
+    assert body == {"error": {"code": INTERNAL_ERROR_CODE, "reason": INTERNAL_ERROR_REASON, "correlation_id": cid}}
     assert "SELECT" not in r.text and "/srv" not in r.text and "Traceback" not in r.text
     assert any(rec.exc_info for rec in caplog.records)
