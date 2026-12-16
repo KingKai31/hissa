@@ -98,7 +98,7 @@ def _competence_refusal(claim: ConfirmationClaim, c: Confirmer) -> ConfirmationD
             return _refuse(
                 RefusalCode.LEGAL_CHARACTERISATION_BY_LAY_INTERESTED_PARTY,
                 "A family member cannot confirm a legal characterisation such as ancestral "
-                "property, the governing Act, or a complete heir set.",
+                "property, the governing Act, or a complete set of family members.",
             )
         return _refuse(
             RefusalCode.LEGAL_CHARACTERISATION_NOT_A_CONFIRMATION,

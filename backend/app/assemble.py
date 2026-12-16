@@ -80,7 +80,7 @@ def build_case_input(s: Session, case: Case) -> tuple[CaseInput, dict[str, Perso
             continue
         g = gender_of(p)
         if g is None:
-            raise Incomplete("heir_gender_unknown", f"cannot tell the gender of heir relation '{p.relation}'")
+            raise Incomplete("heir_gender_unknown", f"cannot tell the gender of family relation '{p.relation}'")
         rel = norm_relation(p.relation)
         par = parent_of.get(p.id)
         sp = spouse_of.get(p.id)

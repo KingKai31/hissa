@@ -30,3 +30,6 @@ Session 3
 - Done: docs/RTC_FIELD_CHECK.md; issues #43-#46. No code.
 - Next step: review and merge.
 - case-docs-defects (branch case-docs-defects) | GET /cases/{id}/documents and /defects, tests, shapes in docs/UI_WIRING_NEEDS.md | Open: docs/HISSA_MASTER_RECORD_AND_PLAN.md is not in the repo; signature state is uploader-reported; no accept or settle endpoints; nothing writes stall_codes.
+
+## Server wording
+Reworded "verified" and "heir(s)" in API messages (refusals, lifecycle, notice, confirmation, assemble, state machine); refusals.py is now in the banned-word gate. DB tests not run locally (no Postgres); CI runs them. Next: merge; then frontend wording.ts is unnecessary.

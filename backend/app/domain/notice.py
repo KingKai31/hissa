@@ -78,7 +78,7 @@ def check_notice_service(
 ) -> NoticeReport:
     """Evaluate service and window. The window runs from the last service date."""
     if not heir_ids:
-        raise refuse(RefusalCode.NO_HEIRS_TO_NOTICE, "no heirs recorded; nothing to serve")
+        raise refuse(RefusalCode.NO_HEIRS_TO_NOTICE, "no family members recorded; nothing to serve")
     for n in notices:
         if not isinstance(n.mode, ServiceMode):
             raise refuse(RefusalCode.UNRECOGNISED_SERVICE_MODE, f"service mode {n.mode!r} is not recognised")

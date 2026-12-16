@@ -105,7 +105,7 @@ def advance(case: Case, facts: CaseFacts, ctx: EvalContext) -> Case:
     if blocking:
         raise refuse(RefusalCode.CASE_SUSPENDED, "blocked by: " + ", ".join(k.value for k in dict.fromkeys(blocking)))
     if target is Phase.NOTICE and not facts.heir_ids:
-        raise refuse(RefusalCode.INVALID_TRANSITION, "no heirs recorded")
+        raise refuse(RefusalCode.INVALID_TRANSITION, "no family members recorded")
     if target is Phase.ORDER_RECORDED and facts.order_recorded_on is None:
         raise refuse(RefusalCode.INVALID_TRANSITION, "no order recorded")
     entry = HistoryEntry(ctx.today, "advanced", target.value)

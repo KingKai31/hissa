@@ -5,3 +5,4 @@ app/domain/share_gate.py
 app/domain/pack.py
 app/interface/pack_json.py
 app/application/case_reads_view.py
+app/domain/refusals.py
