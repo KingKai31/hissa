@@ -13,4 +13,4 @@
 Case Overview preview: `?view=overview&scenario=active|<state>|<BLOCKED_code>&parcel=1`.
 Documents and Defects previews: `?view=documents` (`&delay=ms`), `?view=defects`.
 
-`/` is the app (demo sign-in, one synthetic case); the token test page is `?view=design`.
+`/` is the app (sign-in with an operator key); the token test page is `?view=design`.

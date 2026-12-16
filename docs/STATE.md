@@ -27,3 +27,8 @@ Session 3
 - Based on `s-ui-wire` (PR 36, unmerged); PR targets `ui-design-system`.
 - Open: kn/mr are model-written, no native review; no language switch in the app; epistemic badge has no API data yet; many screen headings are hardcoded English.
 - Next step: review PR 36, then this PR; native-speaker review.
+
+## s-signin-netlify, 2026-12-16
+- Done: password field is now "Operator key", checked with GET /cases at sign-in with named rejection messages; demo button and DEMO removed; netlify.toml and docs/DEPLOY_FRONTEND.md. Nothing deployed.
+- Open: new strings are English only (i18n owned elsewhere); a key revoked mid-session still shows err.NOT_AUTHENTICATED; docs/HISSA_MASTER_RECORD_AND_PLAN.md was not found, so it was not read.
+- Next step: review PR, then follow docs/DEPLOY_FRONTEND.md.
