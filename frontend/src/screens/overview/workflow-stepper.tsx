@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { RefusalNotice } from '@/components/hissa/refusal'
-import { plain } from '@/components/hissa/wording'
 import { cn } from '@/lib/cn'
 import { isStop, WORKFLOW, type CaseState } from './model'
 
@@ -41,7 +40,7 @@ export function WorkflowStepper({ state, onMove }: { state: CaseState; onMove: (
             <>
               <p className="text-sm">
                 <span className="font-semibold">{t('stage.next', { stage: code(x.to_state) })}</span>{' '}
-                <span lang={x.refusal ? 'en' : undefined} className="inline-block text-text-secondary first-letter:uppercase">{x.refusal ? plain((x.refusal.code === 'INVALID_TRANSITION' ? x.refusal.detail : null) ?? x.refusal.reason) : t('stage.unmet')}</span>
+                <span lang={x.refusal ? 'en' : undefined} className="inline-block text-text-secondary first-letter:uppercase">{x.refusal ? (x.refusal.code === 'INVALID_TRANSITION' ? x.refusal.detail : null) ?? x.refusal.reason : t('stage.unmet')}</span>
               </p>
               {x.refusal && (
                 <details className="mt-1">
