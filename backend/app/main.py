@@ -17,6 +17,7 @@ from .casework import Refusal
 from .models import (
     Case, Channel, ConsentStatus, Event, Person, PersonRole, RelationKind,
 )
+from .notice_text import reject_share_text
 from .protections import CHOICES, DEFAULT_CHOICE, PRIMARY_PURPOSE, PURPOSES
 from .security import operator_session
 from .services import (
@@ -198,6 +199,12 @@ class DocumentOut(BaseModel):
 class NoticeIn(Strict):
     channel: Channel
     via_initiator: bool = False
+    text: Optional[str] = Field(default=None, max_length=600)  # validated only: never states a share
+
+    @field_validator("text")
+    @classmethod
+    def _no_shares(cls, v):
+        return reject_share_text(v)
 
 
 class AckIn(Strict):

@@ -300,3 +300,14 @@ def test_case_list_rows() -> None:
     assert row["anything_open"] is True and row["open_suspend_count"] == 1
     store.state = {"v": 9}
     assert svc.list_cases(10)[0]["unreadable"] is True
+
+
+def test_a_scheduled_tribe_death_ends_the_case_as_refused() -> None:
+    svc, _, _ = make()
+    svc.set_route_facts(CASE, CaseRouteFacts("Karnataka", LandClass.AGRICULTURAL, PersonalLaw.HINDU,
+                                             TribalStatus.SCHEDULED_TRIBE, SixthSchedule.NO))
+    view = svc.add_death(CASE, DECEASED, DEATH)
+    assert (view["phase"], view["terminal"]) == ("refused", True)
+    assert view["terminal_reason"] == RefusalCode.SCHEDULED_TRIBE_EXCLUDED.value
+    assert view["open_suspends"] == []
+    assert view["deaths"][0]["refusals"][0]["code"] == RefusalCode.SCHEDULED_TRIBE_EXCLUDED.value
