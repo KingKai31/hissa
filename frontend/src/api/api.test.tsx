@@ -85,6 +85,12 @@ describe('adapter', () => {
     expect(o.refusals?.map((r) => r.code)).toEqual(['NO_ROUTE'])
     expect(o.parcel).toEqual({ survey: '118/2', village: 'Halli', hissa: '3' })
   })
+  it('carries the name and date of death, as a range when only a range is known', () => {
+    const at = (earliest: string, latest: string) => toOverview({ ...life, deaths: [{ name: 'N', alleged: { earliest, latest } }] }, null)
+    expect(at('2012-03-12', '2012-03-12')).toMatchObject({ deceasedName: 'N', dateOfDeath: '2012-03-12' })
+    expect(at('2012-01-01', '2012-02-01').dateOfDeath).toBe('2012-01-01 to 2012-02-01')
+    expect(toOverview(life, null).deceasedName).toBeNull()
+  })
   it('a terminal stop becomes a stop; completion is not a stop; no moves from a terminal state', () => {
     const t = toOverview({ ...life, phase: 'withdrawn', terminal: true, terminal_reason: 'family chose', next_step: null, open_suspends: [] }, null)
     expect(t.state.stop).toMatchObject({ stop_state: 'withdrawn', reason: 'family chose' })
