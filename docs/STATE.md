@@ -45,3 +45,8 @@ Session 3
 Merged ui-design-system (PR 50): all redesign strings are catalogue keys in en/kn/mr (model-written kn/mr, unreviewed); server text is tagged lang="en". Next: review and merge PR 52.
 
 Follow-up after PR 52: wording.ts removed (server wording fixed on main by PR 53), open-case sentence rewritten, frontend CI added. Next: review and merge.
+
+## fix/ui-local-render, 2026-12-16
+- Done: local UI checked against :8000 (docs/LOCAL_UI_CHECK.md); parcel read errors no longer read as "no parcel"; excluded-and-refused case keeps "Outside the Act". 73 front-end tests pass.
+- Open: server-worded banned words; backend rate limit.
+- Next step: review and merge; restart the dev server.

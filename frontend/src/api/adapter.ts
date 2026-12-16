@@ -9,7 +9,7 @@ import type { Overview, Suspend, Transition } from '@/screens/overview/model'
 import { isStop, RECORDABLE_STOPS } from '@/screens/overview/model'
 import type { CaseSummary } from '@/app/case-list'
 import { DEFECTS, DOCUMENTS } from '@/app/seed'
-import { post, request, toRefusal } from './client'
+import { ApiError, post, request, toRefusal } from './client'
 
 const NOT_RECORDED = 'not recorded'
 const LIST_LIMIT = 100
@@ -97,7 +97,8 @@ export async function getOverview(id: string, signal?: AbortSignal): Promise<Ove
     request<WireLifecycle>(`/cases/${enc(id)}/lifecycle`, {}, signal),
     // The parcel comes from the case record; a missing one must not hide the lifecycle.
     request<WireCase>(`/cases/${enc(id)}`, {}, signal).catch((e: unknown) => {
-      if (signal?.aborted) throw e
+      // Only "not there" means no parcel: a throttled or failed read must not offer to record one.
+      if (signal?.aborted || !(e instanceof ApiError && e.status === 404)) throw e
       return null
     }),
   ])
