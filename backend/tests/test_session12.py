@@ -239,3 +239,16 @@ def test_outbox_disabled_without_url(monkeypatch):
     monkeypatch.delenv("LYZR_WEBHOOK_SECRET", raising=False)
     with pytest.raises(SystemExit):
         outbox.main()
+
+
+def test_seeded_cases_are_complete_on_a_fresh_run(client):
+    ids = _demo().seed_cases(client, say=lambda _: None)
+    for cid in ids:
+        death = client.get(f"/cases/{cid}/lifecycle").json()["deaths"][0]
+        assert death["name"] and death["alleged"]["earliest"]
+    pack = client.get(f"/cases/{ids[0]}/lifecycle/pack").json()["pack"]
+    assert [q["source"].split(",")[0] for q in pack["mutation_banner"]["quotes"]] == [
+        "Bhimabai Mahadeo Kambekar", "Karam Singh v. Amarjit Singh"]
+    assert pack["negative_searches"] == [
+        "searched Register of Mutations (synthetic) on 2025-12-01; no entry found"]
+    assert all(r["started"] for r in client.get("/cases").json() if r["id"] in ids)

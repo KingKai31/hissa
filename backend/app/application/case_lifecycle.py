@@ -202,12 +202,19 @@ class CaseLifecycleService:
                 "personal_law": st.route.personal_law.value, "tribal_status": st.route.tribal_status.value,
                 "sixth_schedule": st.route.sixth_schedule.value,
             },
-            "deaths": [self._death_json(st, d) for d in st.facts.deaths],
+            "deaths": self._deaths_json(case_id, st),
             "history": [{"on": h.on.isoformat(), "kind": h.kind, "detail": h.detail} for h in live.history],
         }
 
-    def _death_json(self, st: Stored, d: DeathFact) -> dict[str, Any]:
-        out: dict[str, Any] = {"person_id": d.person_id, "module_id": None, "refusals": []}
+    def _deaths_json(self, case_id: UUID, st: Stored) -> list[dict[str, Any]]:
+        names = self._store.person_names(case_id) if st.facts.deaths else {}
+        return [self._death_json(st, d, names.get(d.person_id)) for d in st.facts.deaths]
+
+    def _death_json(self, st: Stored, d: DeathFact, name: str | None) -> dict[str, Any]:
+        alleged = None if d.alleged is None else {
+            "earliest": d.alleged.earliest.isoformat(), "latest": d.alleged.latest.isoformat()}
+        out: dict[str, Any] = {"person_id": d.person_id, "name": name, "alleged": alleged,
+                               "module_id": None, "refusals": []}
         if d.alleged is None:
             return out
         outcome = self._selector(st.route).select(d.alleged)
