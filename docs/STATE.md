@@ -31,3 +31,8 @@ Session 3
 ## UI language switcher (branch ui-i18n)
 - Done: header/sign-in/landing switcher (en, kn, mr), persisted as `hissa-lang`; component strings moved to the three catalogues.
 - Open: server-worded text (refusal reason/detail/provision, suspend reason, pack lines) and seed data stay English; `pages/` previews not translated; kn/mr not reviewed by a native speaker.
+
+## s-signin-netlify, 2026-12-16
+- Done: password field is now "Operator key", checked with GET /cases at sign-in with named rejection messages; demo button and DEMO removed; netlify.toml and docs/DEPLOY_FRONTEND.md. Nothing deployed.
+- Open: new strings are English only (i18n owned elsewhere); a key revoked mid-session still shows err.NOT_AUTHENTICATED; docs/HISSA_MASTER_RECORD_AND_PLAN.md was not found, so it was not read.
+- Next step: review PR, then follow docs/DEPLOY_FRONTEND.md.

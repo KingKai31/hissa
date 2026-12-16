@@ -748,5 +748,13 @@ export const en = {
   "pack.back": "Back to the case",
   "pack.stale": "This pack may be out of date",
   "pack.nothing": "Searches that found nothing",
+  "signin.operatorKey": "Operator key",
+  "signin.missingFields": "Enter a username and an operator key.",
+  "signin.keyRejected": "Operator key rejected. Check that the whole key was pasted and has not been revoked.",
+  "signin.notOperatorKey": "This key is not an operator key.",
+  "signin.rateLimited": "Too many requests with this key. Wait a minute and try again.",
+  "signin.unreachable": "The server cannot be reached. The key was not checked.",
+  "signin.notConfigured": "This site has no server address configured. The key was not checked.",
+  "signin.checkFailed": "The server could not check the key. Try again.",
 };
 export type Key = keyof typeof en;

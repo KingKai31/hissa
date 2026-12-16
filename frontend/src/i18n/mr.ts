@@ -750,4 +750,12 @@ export const mr: Record<Key, string> = {
   "pack.back": "प्रकरणाकडे परत",
   "pack.stale": "हा पॅक जुना झालेला असू शकतो",
   "pack.nothing": "काहीही न सापडलेले शोध",
+  "signin.operatorKey": "ऑपरेटर की",
+  "signin.missingFields": "वापरकर्तानाव आणि ऑपरेटर की भरा.",
+  "signin.keyRejected": "ऑपरेटर की नाकारली. संपूर्ण की पेस्ट केली आहे आणि ती रद्द केलेली नाही हे तपासा.",
+  "signin.notOperatorKey": "ही ऑपरेटर की नाही.",
+  "signin.rateLimited": "या कीवरून खूप विनंत्या आल्या. एक मिनिट थांबून पुन्हा प्रयत्न करा.",
+  "signin.unreachable": "सर्व्हरशी संपर्क होत नाही. की तपासली नाही.",
+  "signin.notConfigured": "या साइटवर सर्व्हरचा पत्ता सेट केलेला नाही. की तपासली नाही.",
+  "signin.checkFailed": "सर्व्हरला की तपासता आली नाही. पुन्हा प्रयत्न करा.",
 };

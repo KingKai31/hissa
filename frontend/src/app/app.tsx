@@ -82,8 +82,7 @@ function Screens() {
   if (!user)
     return (
       <SignIn
-        onSignedIn={(name, secret) => {
-          credential.set(secret)
+        onSignedIn={(name) => {
           sessionStorage.setItem(SESSION, name)
           setUser(name)
         }}
