@@ -193,7 +193,7 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
         _S(
             _C.KERALA_JHF_ABOLISHED,
             "The joint Hindu family was abolished in Kerala in 1976; coparcenary logic does not apply.",
-            "Joint Hindu family abolished in Kerala in 1976 (Hissa master record s.5.4; statute text not in the ledger); Kerala amendment to HSA s.15 is unverified.",
+            "Joint Hindu family abolished in Kerala in 1976 (Hissa master record s.5.4; statute text not in the ledger); the commencement of the Kerala amendment to HSA s.15 is not established.",
             "The abolition statute (text not in ledger); Kerala Gazette notification commencing Kerala Act 17 of 2016, s.2.",
             settled_by_records=("Kerala:HSA:15 (Kerala amendment)",),
         ),
@@ -231,13 +231,13 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
         ),
         _S(
             _C.KARNATAKA_S6A_UNVERIFIED,
-            "For events before 2005-09-09 the Karnataka s.6A amendment may govern and its commencement is unverified.",
+            "For events before 2005-09-09 the Karnataka s.6A amendment may govern, and its commencement date is not established.",
             "Hindu Succession Act 1956 s.6A (Karnataka amendment), Karnataka Act 23 of 1994.",
             settled_by_records=("Karnataka:HSA:6A (Karnataka amendment)",),
         ),
         _S(
             _C.TAMIL_NADU_S29A_UNVERIFIED,
-            "Tamil Nadu amendment s.29-A has an unverified commencement (1989 vs 1990 conflict).",
+            "Tamil Nadu amendment s.29-A has no established commencement date (1989 vs 1990 conflict).",
             "Hindu Succession Act 1956 s.29-A (Tamil Nadu amendment), Tamil Nadu Act 1 of 1990.",
             settled_by_records=("Tamil Nadu:HSA:29-A (Tamil Nadu amendment)",),
         ),
@@ -266,7 +266,7 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
         ),
         _S(
             _C.MODULE_RECORD_MISSING,
-            "A record the selected module depends on is absent, unverified or not in force.",
+            "A record the selected module depends on is absent, not yet checked against its source, or not in force.",
             "Rule-pack loader contract.",
         ),
         _S(
@@ -320,7 +320,7 @@ CATALOGUE: dict[RefusalCode, RefusalSpec] = {
         _S(
             _C.UNRECOGNISED_SERVICE_MODE,
             "The way the notice was served is not a recognised mode.",
-            "Service modes are an unconfirmed assumption; an unknown mode never passes.",
+            "The list of service modes is an assumption with no source yet; an unknown mode never passes.",
         ),
         _S(
             _C.GATE_JURISDICTION_RESOLVED,

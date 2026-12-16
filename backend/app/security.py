@@ -34,6 +34,18 @@ def create_operator(s: Session, name: str, phone: Optional[str] = None,
     return op, key
 
 
+def add_key(s: Session, existing: str, new: str) -> UUID:
+    """A second key for the operator who holds `existing`, so both see the same cases. Idempotent."""
+    op_id, role = authenticate_role(s, existing)
+    row = s.execute(select(ApiKey.operator_id, ApiKey.revoked_at).where(ApiKey.key_hash == hash_key(new))).first()
+    if row is None:
+        s.add(ApiKey(operator_id=op_id, key_hash=hash_key(new), role=role))
+        s.flush()
+    elif row[0] != op_id or row[1] is not None:
+        raise ValueError("that key is already on record for another operator, or was revoked")
+    return op_id
+
+
 def authenticate_role(s: Session, key: Optional[str]) -> tuple[UUID, str]:
     """Look up the key as table owner (api_keys is not readable by the app role)."""
     if not key:

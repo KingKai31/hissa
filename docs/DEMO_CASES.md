@@ -13,7 +13,7 @@ Karnataka, Hindu, not a Scheduled Tribe, death on 2012-03-12 (on or after 2005-0
   2. "An office recorded an entry"
   3. "The entry does not settle who holds the right"
 - Mutation banner title: "About a mutation entry"
-- Mutation banner body: "A mutation entry records that an office noted a change. It is a revenue record, not a decision on ownership."
+- Mutation banner body: "A mutation entry records that an office noted a change. It is kept for revenue purposes and does not decide who holds the right."
 - Banner quotes:
   - *Bhimabai Mahadeo Kambekar*: "does not create or extinguish the title over such land"
   - *Karam Singh v. Amarjit Singh, 2025 INSC 1238*: "mutation entries do not confer title"
@@ -45,7 +45,7 @@ Karnataka, Hindu, not a Scheduled Tribe. Death date corrected across 2005-09-09 
 - Previous rule at the correction: `ka.hsa_intestate.post_2005`.
 - Advance while suspended: `CASE_SUSPENDED`, "blocked by: awaiting_route".
 - Route refusal for the early date: `KARNATAKA_S6A_UNVERIFIED`
-  - Reason: "For events before 2005-09-09 the Karnataka s.6A amendment may govern and its commencement is unverified."
+  - Reason: "For events before 2005-09-09 the Karnataka s.6A amendment may govern, and its commencement date is not established."
   - Rests on: "Hindu Succession Act 1956 s.6A (Karnataka amendment), Karnataka Act 23 of 1994."
   - Resolving document: "Karnataka Gazette notification commencing Karnataka Act 23 of 1994, s.2; the consolidation prints the text and citation but no commencement date."
 - History:

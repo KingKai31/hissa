@@ -18,6 +18,10 @@ const OUTSIDE_ACT = /^(SCHEDULED_TRIBE_EXCLUDED|SIXTH_SCHEDULE_BARRED|PERSONAL_L
 const UNSETTLED = /(UNVERIFIED|UNSETTLED|CONFLICT)/
 
 export function verdict({ state, refusals = [], suspends = [] }: Pick<Overview, 'state' | 'refusals' | 'suspends'>): Verdict {
+  // A case the server closed as refused because the Act never applied keeps that label.
+  if (state.state === 'refused' && refusals.some((r) => OUTSIDE_ACT.test(r.code))) {
+    return { kind: 'refused', short: 'verdict.outside', headline: 'verdict.outsideLine', change: 'verdict.endedChange' }
+  }
   if (isStop(state.state)) {
     const referred = state.state === 'referred'
     return {

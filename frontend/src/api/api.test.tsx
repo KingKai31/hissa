@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Load } from '@/components/hissa/load'
 import { Suspended } from '@/components/hissa/refusal'
 import { I18nProvider } from '@/i18n'
-import { toCaseSummary, toOverview } from './adapter'
+import { verdict } from '@/app/verdict'
+import { getOverview, toCaseSummary, toOverview } from './adapter'
 import { ApiError, credential, parseRefusal, request, toRefusal } from './client'
 import { apiBase, ConfigError } from './config'
 
@@ -130,4 +131,25 @@ describe('states', () => {
     expect(out).toContain('data-blocked')
     expect(out).toContain('build_pack')
   })
+})
+
+it('a throttled parcel read fails the overview; only a 404 means no parcel', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'https://api.test')
+  vi.stubGlobal('sessionStorage', { getItem: () => null })
+  const lifecycle = { phase: 'intake', events: [], transitions: [], open_suspends: [], blocked_actions: [], refusals: [] }
+  const serve = (status: number) =>
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url.endsWith('/lifecycle') ? new Response(JSON.stringify(lifecycle)) : new Response('{}', { status }))))
+  serve(429)
+  await expect(getOverview('a')).rejects.toMatchObject({ reason: 'RATE_LIMITED' })
+  serve(404)
+  await expect(getOverview('a')).resolves.toMatchObject({ parcel: null })
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+it('a case closed as refused for being outside the Act says so, and that nothing reopens it', () => {
+  const state = { state: 'refused', stop: null, transitions: [] }
+  const refusals = [{ code: 'SCHEDULED_TRIBE_EXCLUDED', reason: 'r', rests_on: null, resolving_document: 'd', detail: null, correlation_id: null }]
+  expect(verdict({ state, refusals, suspends: [] })).toMatchObject({ short: 'verdict.outside', change: 'verdict.endedChange' })
+  expect(verdict({ state, refusals: [], suspends: [] }).short).toBe('verdict.ended')
 })
