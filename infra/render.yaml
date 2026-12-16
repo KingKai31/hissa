@@ -1,0 +1,45 @@
+# Render Blueprint: backend (Docker web service) + front end (static site). Database is the existing Supabase project.
+# Dashboard: New > Blueprint > Blueprint Path = infra/render.yaml. Paths below are relative to the repo root
+# (staticPublishPath is relative to rootDir). No secrets here: sync:false values are entered in the dashboard.
+# Steps: docs/DEPLOY.md
+services:
+  - type: web
+    name: hissa-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./infra/Dockerfile.backend
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: FIELD_KEY
+        sync: false
+      - key: HISSA_CORS_ORIGIN
+        sync: false
+      - key: HISSA_ENV
+        value: production
+      - key: HISSA_DEBUG
+        value: "false"
+      - key: HISSA_LOG_LEVEL
+        value: INFO
+
+  - type: web
+    name: hissa-frontend
+    runtime: static
+    rootDir: frontend
+    # VITE_API_BASE_URL is baked in at build time, so a build without it fails here.
+    buildCommand: 'if [ -z "$VITE_API_BASE_URL" ]; then echo "VITE_API_BASE_URL is not set"; exit 1; fi; npm ci && npm run build'
+    staticPublishPath: dist
+    autoDeployTrigger: "off"
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: NODE_VERSION
+        value: "22"
+    # Client-side routes (/cases/..., /welcome) are served by the app.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
