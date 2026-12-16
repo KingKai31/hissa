@@ -67,6 +67,14 @@ def test_cors_allows_only_the_configured_origin(monkeypatch: pytest.MonkeyPatch)
     assert "access-control-allow-origin" not in bad.headers
 
 
+def test_cors_preflight_allows_the_api_key_header(monkeypatch: pytest.MonkeyPatch) -> None:
+    _env(monkeypatch, "production", "https://app.example.test")
+    with TestClient(app) as c:
+        r = c.options("/cases", headers={"Origin": "https://app.example.test", "Access-Control-Request-Method": "GET",
+                                         "Access-Control-Request-Headers": "x-api-key"})
+    assert r.status_code == 200 and "x-api-key" in r.headers["access-control-allow-headers"].lower()
+
+
 @pytest.mark.parametrize("origin", [None, "*", "https://*.example.test", "https://a.test/path", "ftp://a.test"])
 def test_deployed_env_refuses_missing_or_wildcard_origin(monkeypatch: pytest.MonkeyPatch, origin: str | None) -> None:
     _env(monkeypatch, "production", origin)
