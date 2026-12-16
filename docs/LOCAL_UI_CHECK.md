@@ -23,7 +23,29 @@ Method: headless Edge against a fresh Vite server and the backend on :8000, all 
 | 429 on case read showed an empty "record the land" form | frontend | Fixed: only 404 means no parcel |
 | 429 under fast navigation (limit `RATE_LIMIT_PER_MIN`, default 120; list costs 9 reads) | backend | Open; a throttled screen now shows an error |
 | Excluded case closed as refused was labelled "Ended" | frontend | Fixed |
-| Banned words in server text | backend | Fixed in this branch; code `KARNATAKA_S6A_UNVERIFIED` kept. The backend on :8000 needs this commit and a restart |
+| Banned words in server text | backend | Fixed in this branch; code `KARNATAKA_S6A_UNVERIFIED` kept. Live on :8000 after restart; overview 3 and pack 1 rechecked in en/kn/mr |
 | `ERR_ABORTED` requests | none | Expected: cancelled on navigation and remount |
 
 No CORS or 401 failures. Front-end string catalogues pass the banned-word test.
+
+## Known gap: banned words outside the screens checked
+
+Not fixed. These strings did not appear on any demo screen, but can reach a reader through packet PDFs or rules engine output. Line numbers at 463ba00.
+
+| File | Lines | Words |
+|---|---|---|
+| `packets/hissa_packets/revenue.py` | 16 | "not verified by Hissa" |
+| `packets/hissa_packets/revenue.py` | 17, 151, 178, 181, 203, 204, 205 | owner, heir, Heirs |
+| `packets/hissa_packets/revenue.py` | 150 | share ("share transfer") |
+| `packets/hissa_packets/lendability.py` | 147, 150, 195 | Heir, heirs |
+| `rules/hissa_rules/engine.py` | 17, 18, 19, 20, 27, 34 | owner |
+| `rules/hissa_rules/engine.py` | 25, 369, 373, 392 | share, shares |
+| `rules/hissa_rules/engine.py` | 28, 30, 35, 36, 37 | heir, heirs |
+| `rules/hissa_rules/engine.py` | 33 | owner |
+| `rules/hissa_rules/engine.py` | 396, 397, 407, 416 | owner, share, shares, heirs |
+| `rules/tables/hsa_s15_s16.yaml` | 11, 23, 29 | heirs |
+| `rules/tables/hsa_s6.yaml` | 17 | share |
+
+## Known limitation: the word gate matches whole words only
+
+`backend/ci/banned_words.py` matches `\b(verified|confirmed|official|clear|heir|share|owner)\b`. It does not match "unverified", "unconfirmed", "ownership", "heirs", "shares" or "owners", which is why "unverified" and "ownership" passed it and reached the screen. It also scans only `backend/` and the paths listed in its manifests, not the packet or rules code above. A passing gate is not evidence that no banned word reaches a reader. The front-end test (`frontend/src/i18n/banned.test.ts`) also allows only a plural "s".
