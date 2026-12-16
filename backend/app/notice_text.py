@@ -13,13 +13,13 @@ _WORDS = re.compile(
 )
 
 
-def states_share(text: str) -> bool:
+def states_fraction(text: str) -> bool:
     t = unicodedata.normalize("NFKC", _DIGIT(text))
     t = "".join(c for c in t if unicodedata.category(c) != "Cf")
     return bool(_FRACTION.search(_LAND_RECORD.sub("", t)) or _WORDS.search(t))
 
 
-def reject_share_text(text: str | None) -> str | None:
-    if text is not None and states_share(text):
-        raise ValueError("notice must not state shares, fractions or percentages")
+def reject_fraction_text(text: str | None) -> str | None:
+    if text is not None and states_fraction(text):
+        raise ValueError("notice must not contain fractions or percentages")
     return text
