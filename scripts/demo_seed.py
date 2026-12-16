@@ -241,12 +241,12 @@ def run_demo(c, out_dir: Path, async_http_factory, say=print, lender=None) -> di
 
 
 SCREEN_DEATH = "2012-03-12"
-# (survey, deceased, tribal status, corrected death date); created last-to-first so the first tops the case list
+# (survey, deceased, gender, tribal status, corrected death date); created last-to-first so the first tops the case list
 SCREEN_CASES = [
-    ("118", "Basappa Gowda", "NOT_SCHEDULED_TRIBE", None),            # resolves; carries the mutation entry
-    ("119", "Madaiah Naika", "SCHEDULED_TRIBE", None),                # refuses by name
-    ("120", "Ningamma Shetty", "NOT_SCHEDULED_TRIBE", "2005-06-01"),  # suspends on the corrected date
-    ("121", "Ramaiah Hegde", "NOT_SCHEDULED_TRIBE", None),            # minor in the family, no court permission
+    ("118", "Basappa Gowda", "M", "NOT_SCHEDULED_TRIBE", None),            # resolves; carries the mutation entry
+    ("119", "Madaiah Naika", "M", "SCHEDULED_TRIBE", None),                # refuses by name
+    ("120", "Ningamma Shetty", "F", "NOT_SCHEDULED_TRIBE", "2005-06-01"),  # suspends on the corrected date
+    ("121", "Ramaiah Hegde", "M", "NOT_SCHEDULED_TRIBE", None),            # minor in the family, no court permission
 ]
 MUTATION_SEARCH = {"register": "Register of Mutations (synthetic)", "searched_on": "2025-12-01"}
 
@@ -258,18 +258,24 @@ def seed_cases(c, say=print) -> list[str]:
         return r.json()
 
     ids: list[str] = []
-    for survey, name, tribe, corrected in reversed(SCREEN_CASES):
+    for survey, name, gender, tribe, corrected in reversed(SCREEN_CASES):
         cid = ok(c.post("/cases", json={"parcel": dict(
             state="KA", district="Mysuru", taluka="Nanjangud", village="Hullahalli",
             survey_no=survey, hissa_no="1")}))["id"]
         url = f"/cases/{cid}/lifecycle"
         dead = ok(c.post(f"/cases/{cid}/persons", json={"name": name, "relation": "owner", "role": "deceased"}))["id"]
+        ok(c.put(f"/cases/{cid}/persons/{dead}/profile",
+                 json={"gender": gender, "alive": False, "death_date": corrected or SCREEN_DEATH}))
         ok(c.put(f"{url}/route-facts", json={
             "state": "Karnataka", "land_class": "AGRICULTURAL", "personal_law": "HINDU",
             "tribal_status": tribe, "sixth_schedule": "NO"}))
         ok(c.post(f"{url}/deaths", json={"person_id": dead, "alleged": {"earliest": SCREEN_DEATH}}))
         if corrected:
             ok(c.put(f"{url}/deaths/{dead}/date", json={"alleged": {"earliest": corrected}}))
+        if tribe == "SCHEDULED_TRIBE":  # refused outright: an ended case takes no further facts
+            say(f"  survey {survey}: {name} -> {cid}")
+            ids.insert(0, cid)
+            continue
         facts: dict = {"in_heir_graph": [dead]}
         if survey == "121":
             widow = ok(c.post(f"/cases/{cid}/persons", json={"name": "Lakshmamma Hegde", "relation": "widow"}))["id"]

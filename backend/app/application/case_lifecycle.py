@@ -133,6 +133,17 @@ class CaseLifecycleService:
     def _settle(self, st: Stored) -> Stored:
         return replace(st, case=core.reconcile(st.case, st.facts, self._ctx(st)))
 
+    def _exclude(self, st: Stored) -> Stored:
+        """End the case when the law itself excludes it; no later fact could lift such a refusal."""
+        selector = self._selector(st.route)
+        for d in st.facts.deaths:
+            outcome = None if d.alleged is None else selector.select(d.alleged)
+            if isinstance(outcome, Refused):
+                for r in outcome.refusals:
+                    if r.code in core.PERMANENT_REFUSAL_CODES:
+                        return replace(st, case=core.refuse_permanently(st.case, r.code, self._today()))
+        return st
+
     def _mutate(self, case_id: UUID, step: Any) -> dict[str, Any]:
         st = self._load(case_id, lock=True)
         new: Stored = step(st)
@@ -269,7 +280,7 @@ class CaseLifecycleService:
         def step(st: Stored) -> Stored:
             self._live(st)
             moved = replace(st, route=route)
-            return self._settle(replace(moved, facts=self._select_all(moved)))
+            return self._exclude(self._settle(replace(moved, facts=self._select_all(moved))))
         return self._mutate(case_id, step)
 
     @_enriched
@@ -281,7 +292,7 @@ class CaseLifecycleService:
         def step(st: Stored) -> Stored:
             self._live(st)
             moved = replace(st, facts=core.add_death(st.facts, person_id, alleged))
-            return self._settle(replace(moved, facts=self._select_all(moved)))
+            return self._exclude(self._settle(replace(moved, facts=self._select_all(moved))))
         return self._mutate(case_id, step)
 
     @_enriched
