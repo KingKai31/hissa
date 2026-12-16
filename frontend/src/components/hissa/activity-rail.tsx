@@ -12,7 +12,7 @@ export function ActivityRail() {
         {label && (
           <>
             <span className="absolute inset-y-0 left-0 w-full origin-left bg-accent transition-transform duration-200" style={{ transform: `scaleX(${(done + 0.25) / started})` }} />
-            <span key={started} data-travel className="absolute inset-y-0 left-0 w-1/4 animate-travel bg-gradient-to-r from-transparent via-surface to-transparent" />
+            <span key={started} data-travel className="absolute inset-y-0 left-0 w-1/4 animate-travel bg-surface/60" />
           </>
         )}
       </div>

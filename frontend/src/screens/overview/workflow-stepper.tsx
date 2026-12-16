@@ -1,78 +1,58 @@
-import { IconBadge } from '@/components/hissa/icon-badge'
-import { StatusBadge } from '@/components/hissa/status-badge'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { RefusalNotice } from '@/components/hissa/refusal'
+import { plain } from '@/components/hissa/wording'
+import { cn } from '@/lib/cn'
 import { isStop, WORKFLOW, type CaseState } from './model'
 
 type Position = 'done' | 'current' | 'pending'
-
-function Tile({ value, position, note, tone, step }: { value: string; position: Position; note: string; tone?: 'warning'; step?: number }) {
-  const current = position === 'current'
-  return (
-    <li data-position={position} aria-current={current ? 'step' : undefined}>
-      <StatusBadge
-        value={value}
-        tone={current ? (tone ?? 'accent') : position}
-        className={`flex w-full items-start gap-2 p-3 ${current ? 'border-2 font-semibold shadow-card' : ''}`}
-        lead={step && (
-          <span data-step-number className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[50%] border ${current ? 'border-accent bg-accent text-accent-contrast' : 'border-border-strong bg-surface text-text-secondary'}`}>
-            {step}
-          </span>
-        )}
-      />
-      <span className={`mt-1 flex items-center gap-1 text-xs ${current ? 'font-semibold text-text-primary' : 'text-text-tertiary'}`}>
-        {position === 'done' && <IconBadge name="check" tone="success" />}
-        {note}
-      </span>
-    </li>
-  )
-}
 
 export function WorkflowStepper({ state, onMove }: { state: CaseState; onMove: (to: string) => void }) {
   const { code } = useI18n()
   const stopped = isStop(state.state)
   // A stopped case does not report where it stood, so no stage is claimed as done.
   const at = WORKFLOW.indexOf(state.state as never)
-  const position = (i: number): Position =>
-    stopped ? 'pending' : i < at ? 'done' : i === at ? 'current' : 'pending'
-  const NOTE = { done: 'Completed', current: 'Current', pending: 'Not reached' }
+  const position = (i: number): Position => (stopped ? 'pending' : i < at ? 'done' : i === at ? 'current' : 'pending')
   // Stops have their own panel.
   const moves = state.transitions.filter((x) => !isStop(x.to_state))
 
   return (
     <section aria-labelledby="stages" className="card">
-      <h2 id="stages" className="card-title">Stages</h2>
-      {stopped && <p className="mt-1 text-sm text-text-secondary">The case has ended or stopped. The stage it had reached is not reported.</p>}
-      <ol className="mt-4 grid gap-3 sm:grid-cols-3">
-        {WORKFLOW.map((value, i) => (
-          <Tile key={value} value={value} step={i + 1} position={position(i)} note={stopped ? 'Stage' : NOTE[position(i)]} />
-        ))}
+      <h2 id="stages" className="card-title">Where the case stands</h2>
+      {stopped && <p className="mb-3 text-sm text-text-secondary">The case has ended. The stage it had reached is not reported.</p>}
+      <ol className="grid gap-x-2 gap-y-2 sm:grid-cols-7">
+        {WORKFLOW.map((value, i) => {
+          const p = position(i)
+          return (
+            <li key={value} data-position={p} aria-current={p === 'current' ? 'step' : undefined}
+              className={cn('border-l-2 pl-3 text-sm sm:border-l-0 sm:border-t-2 sm:pl-0 sm:pt-2',
+                p === 'current' ? 'border-accent font-semibold' : p === 'done' ? 'border-text-primary' : 'border-border text-text-tertiary')}>
+              {code(value)}
+              {p !== 'pending' && <span className="ml-2 text-xs font-normal text-text-secondary sm:ml-0 sm:block">{p === 'done' ? 'Done' : 'Now'}</span>}
+            </li>
+          )
+        })}
       </ol>
-      <h3 className="mt-4 border-t border-border pt-4 text-sm font-semibold">Branches</h3>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-3">
-        {stopped ? (
-          <Tile value={state.state} tone="warning" position="current" note="Current · case ended" />
-        ) : (
-          <li className="rounded-badge border border-border p-2 text-sm text-text-tertiary">
-            A stop can be recorded from any active stage.
-          </li>
-        )}
-      </ul>
-      {moves.length > 0 && (
-        <div className="mt-4 flex flex-col items-start gap-2 border-t border-border pt-4">
-          {moves.map((x) => (
-            <div key={x.to_state}>
-              <Button variant="primary" disabled={!x.guard_met} onClick={() => onMove(x.to_state)}>
-                Move to: {code(x.to_state)}
-              </Button>
-              {!x.guard_met && (x.refusal ? <div className="mt-2"><RefusalNotice refusal={x.refusal} /></div> : (
-                <p className="mt-1 text-sm text-text-secondary">The conditions for this step are not met yet.</p>
-              ))}
-            </div>
-          ))}
+      {moves.map((x) => (
+        <div key={x.to_state} className="mt-5 border-t border-border pt-4">
+          {x.guard_met ? (
+            <Button variant="primary" onClick={() => onMove(x.to_state)}>Move to: {code(x.to_state)}</Button>
+          ) : (
+            <>
+              <p className="text-sm">
+                <span className="font-semibold">Next stage, {code(x.to_state)}: not open yet.</span>{' '}
+                <span className="inline-block text-text-secondary first-letter:uppercase">{plain((x.refusal?.code === 'INVALID_TRANSITION' ? x.refusal.detail : null) ?? x.refusal?.reason ?? 'The conditions for this step are not met yet.')}</span>
+              </p>
+              {x.refusal && (
+                <details className="mt-1">
+                  <summary className="link w-fit text-sm">Provision and what would settle it</summary>
+                  <div className="mt-2"><RefusalNotice refusal={x.refusal} /></div>
+                </details>
+              )}
+            </>
+          )}
         </div>
-      )}
+      ))}
     </section>
   )
 }

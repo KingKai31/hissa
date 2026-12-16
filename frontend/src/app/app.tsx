@@ -18,6 +18,7 @@ import { PackScreen } from '@/screens/pack/pack-screen'
 import { useLoad } from '@/api/use-load'
 import { CASE, DEFECTS, DOCUMENTS, PROPOSALS } from './seed'
 import { SignIn } from './sign-in'
+import { useTheme } from '@/lib/theme'
 
 const loaded = <T,>(data: T): LoadQuery<T> => ({ data, isError: false, error: null, fetchStatus: 'idle', refetch: () => {} })
 // Its own chunk, so the case screens never download the 3D.
@@ -37,7 +38,7 @@ function LiveOverview({ id }: { id: string }) {
   return (
     <>
       {problem !== null && (
-        <div className="mx-auto max-w-6xl px-4 pt-6">
+        <div className="shell pt-6">
           <Load query={{ data: undefined, isError: true, error: problem, fetchStatus: 'idle', refetch: () => setProblem(null) }}>{() => null}</Load>
         </div>
       )}
@@ -58,12 +59,14 @@ function LiveCaseList() {
 }
 
 function LivePack({ id }: { id: string }) {
-  return <PackScreen caseId={id} query={useLoad((signal) => getPack(id, signal), [id])} />
+  const overview = useLoad((signal) => getOverview(id, signal), [id])
+  return <PackScreen caseId={id} query={useLoad((signal) => getPack(id, signal), [id])} overview={overview.data} />
 }
 
 function Screens() {
   const route = match(usePath())
   const { t } = useI18n()
+  const { theme, toggle } = useTheme()
   const [user, setUser] = useState(() => sessionStorage.getItem(SESSION))
   const [documents, setDocuments] = useState(DOCUMENTS)
   const [defects, setDefects] = useState(DEFECTS)
@@ -98,19 +101,20 @@ function Screens() {
 
   return (
     <>
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 sm:gap-x-6">
-          <a href="/" className="flex min-h-touch items-center gap-2 text-xl font-semibold text-text-primary"><Logo />{t('app')}</a>
-          <nav aria-label="Breadcrumb" className="flex flex-wrap gap-x-5">
-            <a href="/" className="nav-link" aria-current={route.page === 'list' ? 'page' : undefined}>{t('cases')}</a>
-            {known && 'id' in route && (
-              <a href={`/cases/${route.id}`} className="nav-link" aria-current={route.page === 'overview' ? 'page' : 'true'}>{route.id === CASE.id ? CASE.name : route.id.slice(0, 8)}</a>
-            )}
+      <a href="#content" className="sr-only focus:not-sr-only focus:block focus:p-3">Skip to content</a>
+      <header className="bg-surface">
+        <div className="shell flex items-center gap-1 py-2 sm:gap-4">
+          <a href="/" className="flex min-h-touch items-center gap-2 text-lg font-semibold"><Logo />{t('app')}</a>
+          <nav aria-label="Main" className="ml-3 sm:ml-4">
+            <a href="/" className="nav-link text-sm" aria-current={route.page === 'list' ? 'page' : undefined}>{t('cases')}</a>
           </nav>
           <span className="ml-auto hidden text-sm text-text-secondary sm:inline">{user}</span>
+          <Button variant="ghost" className="ml-auto px-3 text-sm sm:ml-0" aria-label="Dark theme" aria-pressed={theme === 'dark'} onClick={toggle}>
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </Button>
           <Button
             variant="ghost"
-            className="ml-auto sm:ml-0"
+            className="px-3 text-sm"
             onClick={() => {
               sessionStorage.removeItem(SESSION)
               credential.clear()
@@ -121,16 +125,17 @@ function Screens() {
           </Button>
         </div>
         <ActivityRail />
-        <p role="note" className="flex items-center justify-center gap-2 border-b border-border bg-notice px-4 py-2 text-xs">
+        <p role="note" className="border-b border-border bg-notice px-4 py-1 text-center text-xs text-text-secondary">
           {t('demoBanner')}
         </p>
       </header>
-      <div className="min-h-screen">
+      <div id="content" className="min-h-screen">
       {route.page === 'list' ? (
         <LiveCaseList />
       ) : !known || route.page === 'unbuilt' ? (
-        <main className="mx-auto max-w-6xl px-4 py-6">
-          <p data-state="empty">{known ? 'This screen is not built yet.' : t('notFoundPage')}</p>
+        <main className="shell py-10">
+          <p data-state="empty">{known ? 'This build holds nothing for this screen.' : t('notFoundPage')}</p>
+          <a href="/" className="link mt-3 inline-block">{t('home')}</a>
         </main>
       ) : route.page === 'overview' ? (
         <LiveOverview key={route.id} id={route.id} />

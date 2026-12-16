@@ -32,3 +32,8 @@ Session 3
 - Done: password field is now "Operator key", checked with GET /cases at sign-in with named rejection messages; demo button and DEMO removed; netlify.toml and docs/DEPLOY_FRONTEND.md. Nothing deployed.
 - Open: new strings are English only (i18n owned elsewhere); a key revoked mid-session still shows err.NOT_AUTHENTICATED; docs/HISSA_MASTER_RECORD_AND_PLAN.md was not found, so it was not read.
 - Next step: review PR, then follow docs/DEPLOY_FRONTEND.md.
+
+## UI redesign (branch ui-redesign, from ui-design-system)
+- Done: light-first theme; verdict line on overview and pack; refusal and pause panels rebuilt; nine dead tabs replaced by Conclusion and Pack; case list shows each conclusion. Screenshots in docs/screenshots/ui-redesign/.
+- Open: server strings say "verified" and "heirs" (reworded at display in components/hissa/wording.ts; fix in backend); no language switcher, new copy is English only; documents and defects screens are seed data and unlinked.
+- Next step: review and merge.

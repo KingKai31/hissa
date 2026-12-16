@@ -1,6 +1,6 @@
+import { CaseHead, VerdictLine } from '@/app/case-head'
 import { Load, type LoadQuery } from '@/components/hissa/load'
 import { RefusalNotice, Suspended } from '@/components/hissa/refusal'
-import { useI18n } from '@/i18n'
 import { BlockedNotice } from './blocked-notice'
 import { ChecksPanel } from './checks-panel'
 import { isStop, reversibility, type Overview, type Parcel } from './model'
@@ -15,15 +15,9 @@ export type OverviewActions = {
   onDeclareParcel: (parcel: Parcel) => void
 }
 
-const SCREENS = [
-  ['documents', 'Documents'], ['graph', 'Family'], ['identity', 'Identity reviews'], ['consent', 'Consent'],
-  ['computation', 'Computation'], ['defects', 'Defects'], ['packet', 'Packs'], ['reconciliation', 'Reconciliation'], ['ledger', 'Ledger'],
-]
-
 export function CaseOverview({ caseId, query, ...actions }: { caseId: string; query: LoadQuery<Overview> } & OverviewActions) {
-  const { t } = useI18n()
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
+    <main className="shell py-4">
       <Load query={query}>
         {(data) => {
           const { state } = data
@@ -32,30 +26,24 @@ export function CaseOverview({ caseId, query, ...actions }: { caseId: string; qu
           const final = stopped && reversibility(state.state) === 'terminal'
           return (
             <>
-              <h1 className="page-title mb-4">{data.deceasedName ?? t('overview')}</h1>
-              <p className="text-text-secondary">Date of death: {data.dateOfDeath}</p>
-              <nav aria-label="Case screens" className="mb-8 mt-3 flex flex-wrap gap-x-5">
-                {SCREENS.map(([path, name]) => (
-                  <a key={path} href={`/cases/${caseId}/${path}`} className="nav-link">
-                    {name}
-                  </a>
-                ))}
-              </nav>
-              <div className="grid items-start gap-8 lg:grid-cols-3">
-                <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-                  {state.stop && <StopSummary stop={state.stop} />}
-                  {data.refusals?.map((r) => <RefusalNotice key={r.code} refusal={r} />)}
-                  {data.suspends && data.suspends.length > 0 && <Suspended suspends={data.suspends} blocked={data.blockedActions} />}
-                  {data.block && <BlockedNotice code={data.block} />}
-                  <WorkflowStepper state={state} onMove={actions.onMove} />
-                  {(data.parcel || !final) && <ParcelPanel parcel={data.parcel} onDeclare={actions.onDeclareParcel} />}
-                  <ChecksPanel checks={data.checks} hasParcel={data.parcel !== null} onRun={final ? undefined : actions.onRunChecks} />
-                </div>
-                {/* Its own column (last on a phone), away from the step buttons. */}
+              <CaseHead caseId={caseId} page="overview" data={data} title={data.deceasedName ?? 'Case'}
+                purpose="What Hissa concluded about this inheritance case, why, and what would change it." />
+              <div className="flex flex-col gap-6 pb-10 pt-6">
+                <VerdictLine data={data} />
+                {state.stop && <StopSummary stop={state.stop} />}
+                {data.refusals?.map((r) => <RefusalNotice key={r.code} refusal={r} />)}
+                {data.suspends && data.suspends.length > 0 && <Suspended suspends={data.suspends} blocked={data.blockedActions} />}
+                {data.block && <BlockedNotice code={data.block} />}
+                <WorkflowStepper state={state} onMove={actions.onMove} />
+                {!data.parcel && !final && <ParcelPanel parcel={null} onDeclare={actions.onDeclareParcel} />}
+                <ChecksPanel checks={data.checks} hasParcel={data.parcel !== null} onRun={final ? undefined : actions.onRunChecks} />
                 {!stopped && (
-                  <aside className="border-t border-border pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                    <StopControl available={state.transitions.map((x) => x.to_state).filter(isStop)} onRecord={actions.onStop} />
-                  </aside>
+                  <details className="border-t border-border pt-4">
+                    <summary className="w-fit text-sm font-medium text-text-secondary">End this case (withdraw or refer)</summary>
+                    <div className="mt-3 max-w-2xl">
+                      <StopControl available={state.transitions.map((x) => x.to_state).filter(isStop)} onRecord={actions.onStop} />
+                    </div>
+                  </details>
                 )}
               </div>
             </>

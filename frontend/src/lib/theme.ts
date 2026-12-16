@@ -10,9 +10,9 @@ export function readTheme(): Theme {
     const stored = localStorage.getItem(THEME_KEY)
     if (stored === 'light' || stored === 'dark') return stored
   } catch {
-    // storage blocked: fall through to the OS preference
+    // storage blocked: fall through to light
   }
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'light'
 }
 
 export function applyTheme(theme: Theme) {

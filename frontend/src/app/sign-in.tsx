@@ -3,6 +3,8 @@ import { getCaseList } from '@/api/adapter'
 import { ApiError, credential } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
+import { Logo } from '@/components/hissa/logo'
+import { PURPOSE } from './purpose'
 
 const REJECTED = 'Operator key rejected. Check that the whole key was pasted and has not been revoked.'
 const PROBLEMS: Record<string, string> = {
@@ -46,17 +48,23 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string) => void 
   // Spec: no autofill, suggestions or spellcheck.
   const plain = { autoComplete: 'off', autoCorrect: 'off', autoCapitalize: 'off', spellCheck: false, 'data-lpignore': 'true', 'data-1p-ignore': 'true' }
   return (
-    <div className="min-h-screen">
-    <main className="mx-auto max-w-sm p-4 pt-16">
+    <main className="shell grid min-h-screen content-center items-center gap-8 py-8 md:grid-cols-[1.2fr_1fr] md:gap-16">
+      <div>
+        <p className="flex items-center gap-2 text-lg font-semibold"><Logo />{t('app')}</p>
+        <h1 className="mt-5 text-xl font-semibold sm:text-2xl">{PURPOSE}</h1>
+        <p className="mt-4 text-sm"><a href="/welcome" className="link">How Hissa works, with an example refusal</a></p>
+        <p className="mt-2 text-sm text-text-secondary">{t('demoBanner')}</p>
+      </div>
+      <div>
       <form
         autoComplete="off"
-        className="card"
+        className="rounded-card border border-border bg-surface p-6 shadow-raised"
         onSubmit={(e) => {
           e.preventDefault()
           if (!checking) void attempt()
         }}
       >
-        <h1 className="page-title mb-8">{t('signIn')}</h1>
+        <h2 className="card-title mb-5">{t('signIn')}</h2>
         <label className="field-label">
           {t('username')}
           <input {...plain} type="text" value={username} onChange={(e) => setUsername(e.target.value)} className="field" />
@@ -69,10 +77,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (username: string) => void 
         {problem && <p role="alert" className="mt-3 text-sm text-danger">{problem}</p>}
         <Button type="submit" variant="primary" className="mt-6 w-full" disabled={checking}>{t('signIn')}</Button>
       </form>
-      <p className="mt-4 text-center text-sm">
-        <a href="/welcome" className="link">How Hissa works</a>
-      </p>
+      </div>
     </main>
-    </div>
   )
 }

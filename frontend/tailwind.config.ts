@@ -67,7 +67,7 @@ export default {
       16: '64px',
     },
     // Semantic only.
-    borderRadius: { none: '0px', badge: '3px', field: '4px', card: '6px', control: '4px', pill: '9999px' },
+    borderRadius: { none: '0px', badge: '6px', field: '8px', card: '12px', control: '8px', pill: '9999px' },
     fontSize: {
       xs: ['12px', { lineHeight: 'var(--lh-xs, 1.5)' }],
       sm: ['14px', { lineHeight: 'var(--lh-sm, 1.55)' }],
@@ -75,6 +75,7 @@ export default {
       lg: ['18px', { lineHeight: 'var(--lh-lg, 1.5)' }],
       xl: ['22px', { lineHeight: 'var(--lh-xl, 1.4)' }],
       '2xl': ['28px', { lineHeight: 'var(--lh-2xl, 1.3)' }],
+      '3xl': ['36px', { lineHeight: 'var(--lh-3xl, 1.2)' }],
     },
     fontWeight: { normal: '400', medium: '500', semibold: '600', bold: '700' },
     extend: {
@@ -86,9 +87,9 @@ export default {
       // 44px touch target; not part of the spacing scale.
       minHeight: { touch: '44px' },
       boxShadow: {
-        button: '0 1px 1px rgb(0 0 0 / 0.05)',
-        card: '0 1px 3px rgb(0 0 0 / 0.07)',
-        raised: '0 4px 12px rgb(0 0 0 / 0.10)',
+        button: '0 1px 2px rgb(16 24 40 / 0.06)',
+        card: '0 1px 3px rgb(16 24 40 / 0.07), 0 1px 2px rgb(16 24 40 / 0.04)',
+        raised: '0 12px 28px -8px rgb(16 24 40 / 0.14), 0 4px 8px -4px rgb(16 24 40 / 0.06)',
       },
       transitionTimingFunction: { DEFAULT: 'cubic-bezier(0, 0, 0.2, 1)' },
       // One-shot only, never looped. Opacity and transform.

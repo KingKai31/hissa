@@ -36,10 +36,10 @@ export function StopMeaning({ stop }: { stop: string }) {
 export function StopSummary({ stop }: { stop: Stop }) {
   const { t } = useI18n()
   return (
-    <section data-stop-summary className="rounded-card border-2 border-warning bg-warning-subtle p-5 shadow-card sm:p-6">
+    <section data-stop-summary className="rounded-card border border-border-strong bg-surface p-5 shadow-card sm:p-6">
       <h2 className="card-title">{stop.stop_state === REFERRAL ? 'This case has ended' : t('stopped')}</h2>
       <div className="mt-2">
-        <StatusBadge value={stop.stop_state} tone="warning" />
+        <StatusBadge value={stop.stop_state} tone="neutral" />
       </div>
       {stop.reason && (
         <p className="mt-2">
