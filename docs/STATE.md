@@ -72,3 +72,10 @@ Follow-up after PR 52: wording.ts removed (server wording fixed on main by PR 53
 
 Backend starts clean from backend/.venv with the root .env; no code changes. Evidence, start command and open items: docs/LOCAL_BACKEND_CHECK.md. Next step: none.
 - Case 119 now ends as refused (service calls refuse_permanently); seeded deceased records completed. Next step: none.
+
+## Submission fixes, 2026-12-16
+- Done: case list rows show a loading state until read; the repeated headline on sign-in is gone. 73 front-end tests pass.
+- Local backend: use `backend\.venv` (`uv sync --frozen`).
+- The shared Python 3.11 had FastAPI raised 0.111.0 -> 0.162.0 and Starlette 1.7.0 -> 1.10.0. To revert (`--no-deps` is required: pip refuses the old pair otherwise, and `app.main` does not import with it):
+  `& "C:\Program Files\Python311\python.exe" -m pip install --user --no-deps fastapi==0.111.0 starlette==1.7.0`
+- Next step: owner reviews and merges PR 58.

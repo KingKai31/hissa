@@ -49,3 +49,10 @@ Not fixed. These strings did not appear on any demo screen, but can reach a read
 ## Known limitation: the word gate matches whole words only
 
 `backend/ci/banned_words.py` matches `\b(verified|confirmed|official|clear|heir|share|owner)\b`. It does not match "unverified", "unconfirmed", "ownership", "heirs", "shares" or "owners", which is why "unverified" and "ownership" passed it and reached the screen. It also scans only `backend/` and the paths listed in its manifests, not the packet or rules code above. A passing gate is not evidence that no banned word reaches a reader. The front-end test (`frontend/src/i18n/banned.test.ts`) also allows only a plural "s".
+
+## Left as is for the submission, 2026-12-16
+
+Known and deliberately not fixed:
+- The Basappa case reads as empty: it says nothing is refused or paused, then "no family members recorded".
+- Internal codes are on screen, for example `KARNATAKA_S6A_UNVERIFIED` and `alienation_court_permission`.
+- Refusal and pause explanations stay in English in Kannada and Marathi.

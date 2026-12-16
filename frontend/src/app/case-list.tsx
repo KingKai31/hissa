@@ -11,9 +11,19 @@ export type CaseSummary = { id: string; jurisdiction: string | null; state: stri
 /** The list endpoint names no one and gives no conclusion, so each started case is read once more. */
 function CaseRow({ c }: { c: CaseSummary }) {
   const { t, code } = useI18n()
-  const { data } = useLoad((signal) => (c.state ? getOverview(c.id, signal) : Promise.resolve(null)), [c.id])
+  const { data, isError } = useLoad((signal) => (c.state ? getOverview(c.id, signal) : Promise.resolve(null)), [c.id])
   const v = data ? verdict(data) : null
   const parcel = data?.parcel
+  // Until the case has been read there is no name or label to show, so say so instead of a bare number.
+  if (c.state && data === undefined && !isError)
+    return (
+      <li>
+        <a href={`/cases/${c.id}`} data-state="loading" className="block px-5 py-4">
+          <span className="block h-5 w-48 rounded bg-surface-muted motion-safe:animate-pulse" />
+          <span className="mt-2 block text-sm text-text-secondary">{t('loading')}</span>
+        </a>
+      </li>
+    )
   return (
     <li>
       <a href={`/cases/${c.id}`} className="grid gap-x-6 gap-y-2 px-5 py-4 transition-colors duration-150 hover:bg-accent-subtle sm:grid-cols-[1fr_1.5fr_10rem] sm:items-center">
