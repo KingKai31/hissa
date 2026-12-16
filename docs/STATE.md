@@ -24,3 +24,4 @@ Session 3
 ## fix/backend-local
 
 Backend starts clean from backend/.venv with the root .env; no code changes. Evidence, start command and open items: docs/LOCAL_BACKEND_CHECK.md. Next step: none.
+- Case 119 now ends as refused (service calls refuse_permanently); seeded deceased records completed. Next step: none.
